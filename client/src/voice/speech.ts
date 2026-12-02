@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranscribeMutation, useTtsMutation } from "../api";
 import { pickRecordingType, filenameFor, audioConstraints, toSpeechText } from "./helpers";
+import { TTS_CLIP_GAP_MS } from "../constants";
 
 // ============================ TTS — the OUTPUT adapter ============================
 // SpeechSynthesis + SpeechSynthesisUtterance ARE in TypeScript's DOM lib, so no extra typing.
@@ -116,7 +117,11 @@ export function useSpeak(engine: TtsEngine): {
             audio.onended = () => {
                 URL.revokeObjectURL(url)
                 if (currentRef.current?.audio === audio) currentRef.current = null
-                playFrom(k + 1)
+                // A beat before the NEXT clip (none after the last, so the mic unlocks right away).
+                // `active` stays on through the pause; a sequence superseded during it is caught by
+                // playFrom's token check when the timer fires.
+                if (k + 1 < segments.length) window.setTimeout(() => playFrom(k + 1), TTS_CLIP_GAP_MS)
+                else playFrom(k + 1)
             }
             currentRef.current = { audio, url, interrupt: done }
             try {

@@ -305,6 +305,13 @@ export const EDITOR_KEYMAPS: { value: EditorKeymap; label: string }[] = [
 export const EDITOR_SETTINGS_STORAGE_KEY = "ih.editorSettings";
 
 /**
+ * The pause between an interviewer reply's spoken clips (remark, then question) on the OpenAI voice.
+ * Without it the next clip starts the instant the last one ends, which sounds clipped; a beat reads as
+ * the interviewer finishing a thought before asking. The browser voice queues its utterances natively.
+ */
+export const TTS_CLIP_GAP_MS = 600;
+
+/**
  * What the interviewer SAYS (and the live transcript shows) in place of a coding problem's statement —
  * the full statement lives in the coding panel, and reading a problem aloud is useless to a candidate.
  * The detail page still shows the stored full text.
