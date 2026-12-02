@@ -492,6 +492,19 @@ export function cueProblem(message: string, problemText: string | undefined, cue
 }
 
 /**
+ * An interviewer reply split into the clips it's spoken as: the remark, then the rest (the question,
+ * follow-up or closing line). One clip when there's no remark, or when `message` doesn't start with it.
+ *
+ *   splitReply("Nice tradeoff.\n\nLet's move on to the next question. Why us?", "Nice tradeoff.")
+ *     -> ["Nice tradeoff.", "Let's move on to the next question. Why us?"]
+ *   splitReply("Could you clarify X?", undefined) -> ["Could you clarify X?"]
+ */
+export function splitReply(message: string, reaction: string | undefined): string[] {
+    if (!reaction || !message.startsWith(reaction)) return [message];
+    return [reaction, message.slice(reaction.length).trim()];
+}
+
+/**
  * The interview ids the user has "Ignore"d on the resume banner (see IGNORED_INTERVIEWS_STORAGE_KEY).
  * Stored as a JSON array of slugs; a malformed/missing value reads as an empty list. Ignoring hides
  * the banner for THAT interview only — it stays resumable, and a newer unfinished one still shows.

@@ -54,17 +54,43 @@ export default function VoiceColumn({
                 (compact ? "gap-7 px-8" : "gap-[34px] px-[60px]")
             }
         >
-            {/* Current question — the latest interviewer turn, or "thinking…" while we wait on the next */}
-            <div className="max-w-[680px] text-center">
-                <div className="kicker">{thinking ? "Interviewer is thinking" : "Interviewer asked"}</div>
-                <p
+            {/* Current headline: the latest interviewer turn's `prompt`, or "thinking…" while we wait on
+                the next. It follows the voice: the remark while the remark is spoken (`remark` set), then
+                the question once its clip starts, so the two never share the screen (a long remark plus
+                the question pushed the controls below the fold). The full reply is in the transcript
+                rail. Lines without a prompt (the opening question, resumed turns) are already
+                question-only, so they fall back to `text`.
+                FIXED-HEIGHT SLOT: the headline swaps between "thinking…", a long remark and a short
+                question, and with a content-sized box every swap re-centred the column and jumped the
+                cells + controls. The slot's height never changes, so nothing below it moves; its text is
+                centred inside (justify-center-safe, as above) and scrolls within the slot if it overflows.
+                The remark is set smaller and muted (it's commentary; the question is the headline), so a
+                long one usually fits without scrolling. */}
+            <div className="w-full max-w-[860px] text-center">
+                <div className="kicker">
+                    {thinking ? "Interviewer is thinking" : question?.remark ? "Interviewer" : "Interviewer asked"}
+                </div>
+                <div
                     className={
-                        "mt-2 whitespace-pre-wrap font-heading font-medium [text-wrap:pretty] " +
-                        (compact ? "text-[22px] leading-[1.3]" : "text-[31px] leading-[1.18]")
+                        "mt-2 flex flex-col justify-center-safe overflow-y-auto h-[200px]"
                     }
                 >
-                    {thinking || !question?.text ? <LoadingDots className="text-[26px]" /> : question.text}
-                </p>
+                    <p
+                        className={
+                            "m-0 whitespace-pre-wrap font-heading font-medium [text-wrap:pretty] " +
+                            (question?.remark && !thinking
+                                ? "text-neutral-300 " +
+                                  (compact ? "text-[17px] leading-[1.45]" : "text-[21px] leading-[1.4]")
+                                : "text-[22px] leading-[1.3]")
+                        }
+                    >
+                        {thinking || !question?.text ? (
+                            <LoadingDots className="text-[26px]" />
+                        ) : (
+                            question.prompt || question.text
+                        )}
+                    </p>
+                </div>
             </div>
 
             {/* Two participant cells — each pulses its icon while that participant is actually making

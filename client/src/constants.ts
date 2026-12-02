@@ -243,6 +243,12 @@ export type TranscriptLine = {
     id: number;
     who: "interviewer" | "you";
     text: string;
+    // interviewer lines only: the question alone, without the reaction. Voice mode headlines it so a
+    // long reaction can't push the controls off screen; `text` (the full reply) still fills the rail.
+    prompt?: string;
+    // true while the headline is showing the interviewer's REMARK (spoken before the question): `prompt`
+    // holds the remark until the question's clip starts and swaps it in. Drives the kicker's wording.
+    remark?: boolean;
     pending?: boolean;
     diagramUpdated?: boolean;
 };
