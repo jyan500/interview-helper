@@ -243,6 +243,12 @@ export type TranscriptLine = {
     id: number;
     who: "interviewer" | "you";
     text: string;
+    // interviewer lines only: the question alone, without the reaction. Voice mode headlines it so a
+    // long reaction can't push the controls off screen; `text` (the full reply) still fills the rail.
+    prompt?: string;
+    // true while the headline is showing the interviewer's REMARK (spoken before the question): `prompt`
+    // holds the remark until the question's clip starts and swaps it in. Drives the kicker's wording.
+    remark?: boolean;
     pending?: boolean;
     diagramUpdated?: boolean;
 };
@@ -297,6 +303,13 @@ export const EDITOR_KEYMAPS: { value: EditorKeymap; label: string }[] = [
     { value: "emacs", label: "Emacs" },
 ];
 export const EDITOR_SETTINGS_STORAGE_KEY = "ih.editorSettings";
+
+/**
+ * The pause between an interviewer reply's spoken clips (remark, then question) on the OpenAI voice.
+ * Without it the next clip starts the instant the last one ends, which sounds clipped; a beat reads as
+ * the interviewer finishing a thought before asking. The browser voice queues its utterances natively.
+ */
+export const TTS_CLIP_GAP_MS = 600;
 
 /**
  * What the interviewer SAYS (and the live transcript shows) in place of a coding problem's statement —

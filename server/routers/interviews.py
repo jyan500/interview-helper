@@ -296,6 +296,10 @@ ANSWER_CODE_MAX_CHARS = 20_000
 ANSWER_REQUEST_REPLY = ("I can't give you the answer, since that part's yours. I'd like to hear how you'd "
                         "approach it: talk me through your thinking, even if it's rough.")
 
+# The closing line once the plan is exhausted. A constant because it's both the tail of `message` and
+# the whole of `prompt` on the END branch.
+INTERVIEW_END_LINE = "That's the end of the interview. Thank you for your time!"
+
 
 @router.post("/answer")
 async def submit_answer(
@@ -412,13 +416,14 @@ async def _finish_turn(req: AnswerRequest, state: dict, text: str, result, time_
         # only the clock moves (and only when timed, so an untimed turn here stays write-free)
         if time_used_ms is not None:
             await save_interview_state(req.interview_id, time_used_ms=time_used_ms)
-        return {"message": ANSWER_REQUEST_REPLY, "done": False}
+        return {"message": ANSWER_REQUEST_REPLY, "prompt": ANSWER_REQUEST_REPLY, "done": False}
 
     #    A SKIP request is never a clarification, whatever the model set: it falls through to record +
     #    advance below, so "let's move on" can't strand the candidate on the question.
     if decision.is_clarification and not decision.skip_requested:
         await save_interview_state(req.interview_id, message_history=new_history, time_used_ms=time_used_ms)
-        return {"message": decision.reaction, "done": False}
+        # the clarification IS what they asked for, so it's also the headline
+        return {"message": decision.reaction, "prompt": decision.reaction, "done": False}
 
     # 4. RECORD — it's a real answer, so COMPLETE the open turn (the one presented last, either
     #    the bank question at start/advance or the probe we opened in the follow-up branch).
@@ -436,6 +441,13 @@ async def _finish_turn(req: AnswerRequest, state: dict, text: str, result, time_
     #    Crucially the ADVANCE/END paths use `reaction` ONLY, never `followup` — so a probe the
     #    model wanted but we can't grant (cap reached) is dropped instead of being shown next to
     #    the next question (the two-questions-in-one-turn bug).
+    #
+    #    Every branch returns `message` (the full reply: transcript + TTS) AND `prompt` (just the
+    #    question on the table, without the reaction). Voice mode headlines `prompt`, so a long
+    #    reaction can't push the mic controls off screen; the reaction stays in the transcript rail.
+    #    The three branches below that put a remark BEFORE a question also return `reaction`, so the
+    #    client can speak remark and question as two clips and switch the headline between them.
+    #    (Clarification / answer-request above don't: their whole message is the headline.)
     #
     #    (a) FOLLOW-UP — probe once more on the SAME question, if wanted AND under the cap.
     #        current_qid stays put, so the next answer records under the SAME id and the
@@ -461,7 +473,8 @@ async def _finish_turn(req: AnswerRequest, state: dict, text: str, result, time_
                           followups_used=followups_used, message_history=new_history,
                           time_used_ms=time_used_ms,
                           open_qid=state["current_qid"], open_prompt=decision.followup)
-        return {"message": f"{decision.reaction}\n\n{decision.followup}", "done": False}
+        return {"message": f"{decision.reaction}\n\n{decision.followup}", "prompt": decision.followup,
+                "reaction": decision.reaction, "done": False}
 
     #    (b) ADVANCE — the CLIENT moves to the next question in the FROZEN PLAN (never the model).
     #        Phase G: the plan replaced "the next unasked at-or-below-level bank question". The next
@@ -490,6 +503,8 @@ async def _finish_turn(req: AnswerRequest, state: dict, text: str, result, time_
                           time_used_ms=time_used_ms,
                           open_qid=next_qid, open_prompt=next_question["text"])
         return {"message": f"{decision.reaction}\n\nLet's move on to the next question. {next_question['text']}",
+                "prompt": next_question["text"],
+                "reaction": decision.reaction,
                 "done": False,
                 # the new plan question (the coding panel swaps its problem statement to this), with
                 # its type's flags: the workspace and the voice mode follow it
@@ -503,8 +518,8 @@ async def _finish_turn(req: AnswerRequest, state: dict, text: str, result, time_
     await commit_turn(req.interview_id,
                       answered_qid=state["current_qid"], answer=text,
                       message_history=new_history, done=True, time_used_ms=time_used_ms)
-    return {"message": f"{decision.reaction}\n\nThat's the end of the interview. "
-                       f"Thank you for your time!", "done": True}
+    return {"message": f"{decision.reaction}\n\n{INTERVIEW_END_LINE}", "prompt": INTERVIEW_END_LINE,
+            "reaction": decision.reaction, "done": True}
 
 
 def _time_is_up(state: dict) -> bool:

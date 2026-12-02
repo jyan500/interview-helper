@@ -54,6 +54,7 @@ import {
     loadStoredCodeLanguage,
     saveStoredCodeLanguage,
     sentCodeByLanguage,
+    splitReply,
     withCodeFence,
 } from "../helpers";
 import { CODING_PROBLEM_CUE, DIAGRAM_ONLY_ANSWER, type CodeLanguage, type TranscriptLine } from "../constants";
@@ -159,7 +160,7 @@ export default function SessionPage() {
     // Which TTS engine speaks the interviewer's turns. "openai" = neural (spends tokens),
     // "browser" = free/robotic (handy for debugging without burning credit). useSpeak(engine)
     // dispatches; the Settings modal flips it, mid-session is fine.
-    const { speak, speaking } = useSpeak(ttsEngine);
+    const { speak, speakSequence, speaking } = useSpeak(ttsEngine);
 
     // Which microphone to capture from (micDeviceId, from useInterviewSettings above). "" = system
     // default; a real deviceId pins that exact mic — the picker exists because a wrong default mic
@@ -230,9 +231,15 @@ export default function SessionPage() {
     // onReady, i.e. exactly when audio begins. Matches by id so it hits the right bubble. This is also
     // the SINGLE place `preparing` is cleared on the happy path: the interviewer's turn is now on
     // screen and audible, so the flow is over.
-    function revealLine(id: number, text: string) {
-        setTranscript((t) => t.map((l) => (l.id === id ? { ...l, text, pending: false } : l)));
+    // `prompt` is what voice mode headlines; `remark` marks it as the interviewer's remark, which
+    // showQuestion swaps for the question once the voice reaches it.
+    function revealLine(id: number, text: string, prompt?: string, remark = false) {
+        setTranscript((t) => t.map((l) => (l.id === id ? { ...l, text, prompt, remark, pending: false } : l)));
         setPreparing(false);
+    }
+    // The question's clip just started: switch that line's headline from the remark to the question.
+    function showQuestion(id: number, prompt: string | undefined) {
+        setTranscript((t) => t.map((l) => (l.id === id ? { ...l, prompt, remark: false } : l)));
     }
 
     // Seed the session ONCE. Two entry paths (see SessionNavState): a FRESH start seeds the first
@@ -403,9 +410,13 @@ export default function SessionPage() {
         // have it. The DiagramPanel is keyed by the question, so the new problem remounts it from the
         // blank `diagram`.
         let message = res.message;
+        let prompt = res.prompt;
         if (res.question) {
             // a coding problem isn't read aloud: the interviewer points at the panel instead
-            if (res.question.has_code_editor) message = cueProblem(message, res.question.text, CODING_PROBLEM_CUE);
+            if (res.question.has_code_editor) {
+                message = cueProblem(message, res.question.text, CODING_PROBLEM_CUE);
+                if (prompt) prompt = cueProblem(prompt, res.question.text, CODING_PROBLEM_CUE);
+            }
             if (res.question.slug !== problem?.slug) {
                 setProblem(res.question);
                 setHasDiagramCanvas(res.question.has_diagram_canvas);
@@ -418,8 +429,16 @@ export default function SessionPage() {
                 setLastSentCode("");
             }
         }
-        // Reveal the pending bubble's text in sync with the voice via onReady.
-        speak(message, () => revealLine(pendingId, message));
+        // Speak the reply as clips (remark, then question) and follow the voice:
+        //   1. the remark's clip starts -> reveal the full reply in the rail; the headline shows the remark
+        //   2. the question's clip starts -> the headline switches to the question
+        // A reply without a remark (clarification, answer request) is one clip headlining `prompt`.
+        const segments = splitReply(message, res.reaction);
+        const remark = segments.length > 1 ? segments[0] : undefined;
+        speakSequence(segments, (index) => {
+            if (index === 0) revealLine(pendingId, message, remark ?? prompt, remark !== undefined);
+            else showQuestion(pendingId, prompt);
+        });
         if (res.done) setDone(true);
     }
 

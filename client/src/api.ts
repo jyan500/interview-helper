@@ -174,6 +174,9 @@ export interface SaveQuestionsRequest {
 }
 export interface AnswerResponse {
     message: string; // feedback + the next question
+    prompt?: string; // the question alone (no reaction): voice mode's headline
+    // the remark spoken BEFORE the prompt (follow-up / advance / end only). `message` starts with it.
+    reaction?: string;
     done?: boolean; // true once the client-driven loop exhausts the question bank
     question?: PlanQuestion; // present only when the turn ADVANCED to the next plan question
 }

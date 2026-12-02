@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranscribeMutation, useTtsMutation } from "../api";
 import { pickRecordingType, filenameFor, audioConstraints, toSpeechText } from "./helpers";
+import { TTS_CLIP_GAP_MS } from "../constants";
 
 // ============================ TTS — the OUTPUT adapter ============================
 // SpeechSynthesis + SpeechSynthesisUtterance ARE in TypeScript's DOM lib, so no extra typing.
@@ -40,108 +41,135 @@ export type TtsEngine = "openai" | "browser";
 // is byte-for-byte the same and the loop still never learns the interviewer's turn was spoken. Auth
 // (the Bearer JWT) and the origin come FREE from api.ts's prepareHeaders/baseUrl — no token handling
 // lives here. That centralization is the whole reason this beats a raw fetch in a module function.
-export function useSpeak(engine: TtsEngine): { speak: (text: string, onReady?: () => void) => Promise<void>; speaking: boolean } {
-    // isLoading covers the SYNTHESIS gap — the exact "text is up but no audio yet" window (#5) we're
-    // masking. `playing` extends the signal through actual playback so the indicator reads as
-    // "the interviewer is speaking" for the whole utterance, not just the wait.
-    const [tts, { isLoading: synthesizing }] = useTtsMutation();
-    const [playing, setPlaying] = useState(false);
+// ---- Segments ----
+// A reply can be spoken as SEVERAL clips in order (the interviewer's remark, then the question), and the
+// caller learns the instant each one STARTS via onSegmentStart(i). That's how voice mode switches its
+// headline from the remark to the question exactly when the voice gets there: a real start event per
+// clip, not a guess from playback progress. A single-text speak() is just a one-segment sequence.
+//
+// THE RULE: every index's callback fires exactly once, in order, on EVERY path (played, failed to
+// synthesize, failed to play, empty, superseded). A callback that never fires leaves a "thinking…"
+// bubble hanging, so failures reveal instead of stalling.
+type Segment = { index: number; text: string }; // a non-empty spoken segment and its caller-side index
+
+export function useSpeak(engine: TtsEngine): {
+    speak: (text: string, onReady?: () => void) => void;
+    speakSequence: (segments: string[], onSegmentStart: (index: number) => void) => void;
+    speaking: boolean;
+} {
+    const [tts] = useTtsMutation();
+    // ONE flag for the whole audible window: on when a sequence starts (so the synth wait counts), off
+    // when its LAST segment ends or fails. Not `isLoading || playing`: with two clips the mic would unlock
+    // in the gap between them, and with parallel synth requests RTK's isLoading only tracks the latest.
+    const [active, setActive] = useState(false);
+    // Bumped by every speakSequence. A step that sees a newer value belongs to a superseded sequence
+    // (barge-in): it stops advancing and must not touch `active`, which the newer sequence now owns.
+    const seqRef = useRef(0);
     // Barge-in + leak-free cleanup: hold the playing clip AND its object URL together, so replacing
     // it can revoke the url it's dropping. pause() never fires `ended`, so an interrupted clip can't
-    // self-clean via onended — pairing the url here (Option A) is what closes that leak. A ref (not
-    // state) because nothing renders it.
-    const currentRef = useRef<{ audio: HTMLAudioElement; url: string } | null>(null);
+    // self-clean via onended — pairing the url here is what closes that leak. A ref (not state)
+    // because nothing renders it. `interrupt` ends the clip's sequence when a NEWER one pauses it
+    // (that pause means no `ended`, so the old sequence would otherwise never reveal its later segments).
+    const currentRef = useRef<{ audio: HTMLAudioElement; url: string; interrupt: () => void } | null>(null);
     // Cancels a DEFERRED first browser utterance (one still waiting on `voiceschanged`, below) if a newer
     // speak supersedes it before it starts — barge-in for that wait window. null when nothing is pending.
     const pendingBrowserSpeakRef = useRef<(() => void) | null>(null);
 
-    // --- Engine A: OpenAI neural TTS (spends tokens). The Phase F path, unchanged.
-    // useCallback so the returned fn identity is stable across renders (safe to list in effect deps
-    // and to pass down without causing churn).
-    // onReady fires the moment audio ACTUALLY starts (or, on any failure, right away). The caller uses
-    // it to REVEAL the interviewer's text in sync with the voice — instead of showing text 1-2s before
-    // the sound. It MUST fire on every exit path below, or a "thinking…" bubble would hang forever.
-    const speakOpenAI = useCallback(async (text: string, onReady?: () => void): Promise<void> => {
-        if (!text.trim()) { onReady?.(); return } // nothing to say -> reveal immediately
+    // --- Engine A: OpenAI neural TTS (spends tokens).
+    // 1. Start EVERY segment's synthesis at once, so the question clip is usually ready by the time the
+    //    remark ends (no extra gap), and the first clip waits only on its own, shorter synth.
+    // 2. Play the clips one after another: await clip k, stop whatever's still playing (barge-in), play,
+    //    reach(k) the moment play() resolves, and on `ended` move to k+1.
+    // 3. A clip that failed to synthesize or play is revealed anyway and skipped.
+    // 4. After the last clip: reach the end (any trailing empty segments) and drop `active`.
+    // A synth error for a NEW line never stops the clip still playing; only a ready new clip replaces it.
+    const speakOpenAI = useCallback((segments: Segment[], reach: (index: number) => void, done: () => void, seq: number): void => {
+        const clips = segments.map((s) =>
+            tts({ text: s.text }).unwrap().catch((e) => {
+                console.error(e)
+                return null // synth failed -> this segment just has no audio
+            }),
+        )
 
-        // 1) SYNTHESIZE. If this fails, return WITHOUT touching the clip that may still be playing —
-        //    a synth error for the next line must not kill the current one. `synthesizing` is true
-        //    for this whole await (useTtsMutation's isLoading) — that IS the masked gap.
-        let blob: Blob
-        try{
-            blob = await tts({text}).unwrap()
-        }
-        catch (e){
-            console.error(e)
-            onReady?.() // synth failed -> reveal the text anyway (this turn just has no audio)
-            return
-        }
+        const playFrom = async (k: number): Promise<void> => {
+            if (seqRef.current !== seq) { done(); return } // superseded -> reveal the rest, stop
+            if (k >= segments.length) { done(); return }
+            const blob = await clips[k]
+            if (seqRef.current !== seq) { done(); return }
+            if (!blob) {
+                reach(segments[k].index)
+                return playFrom(k + 1)
+            }
 
-        // 2) BARGE-IN. Stop the previous clip and revoke ITS url now: pause() never fires `ended`,
-        //    so that clip's onended (below) would never run to clean it up. Leave `playing` true —
-        //    the new clip takes over immediately, so the indicator shouldn't flicker off between them.
-        if (currentRef.current){
-            currentRef.current.audio.pause()
-            URL.revokeObjectURL(currentRef.current.url)
-            currentRef.current = null
-        }
-
-        // 3) PLAY the new clip.
-        const url = URL.createObjectURL(blob)
-        const audio = new Audio(url)
-        // Natural completion cleans itself up. The guard avoids nulling a ref a LATER clip installed
-        // (same reason it avoids a stale clip switching the indicator off mid-utterance).
-        audio.onended = () => {
-            URL.revokeObjectURL(url)
-            if (currentRef.current?.audio === audio){
+            // BARGE-IN: stop an older sequence's clip still playing and revoke ITS url now, since pause()
+            // means its onended never runs to clean up; interrupt() ends that sequence. (This sequence's
+            // own previous clip already cleared the ref in its onended.)
+            if (currentRef.current) {
+                const previous = currentRef.current
                 currentRef.current = null
-                setPlaying(false)
+                previous.audio.pause()
+                URL.revokeObjectURL(previous.url)
+                previous.interrupt()
+            }
+
+            const url = URL.createObjectURL(blob)
+            const audio = new Audio(url)
+            audio.onended = () => {
+                URL.revokeObjectURL(url)
+                if (currentRef.current?.audio === audio) currentRef.current = null
+                // A beat before the NEXT clip (none after the last, so the mic unlocks right away).
+                // `active` stays on through the pause; a sequence superseded during it is caught by
+                // playFrom's token check when the timer fires.
+                if (k + 1 < segments.length) window.setTimeout(() => playFrom(k + 1), TTS_CLIP_GAP_MS)
+                else playFrom(k + 1)
+            }
+            currentRef.current = { audio, url, interrupt: done }
+            try {
+                await audio.play()
+                reach(segments[k].index) // playing NOW -> reveal this segment as its voice starts
+            } catch (e) {
+                // Autoplay blocked / interrupted before playback -> no `ended` will come; revoke and move on.
+                console.error(e)
+                URL.revokeObjectURL(url)
+                if (currentRef.current?.audio === audio) currentRef.current = null
+                reach(segments[k].index)
+                playFrom(k + 1)
             }
         }
-        currentRef.current = {audio, url}
-        try{
-            await audio.play()
-            onReady?.() // playing NOW -> reveal the text at the same instant the voice starts
-            setPlaying(true)
-        }
-        catch (e){
-            // Autoplay blocked / interrupted before playback -> this clip won't reach `ended`; revoke now.
-            URL.revokeObjectURL(url)
-            if (currentRef.current?.audio === audio){
-                currentRef.current = null
-                setPlaying(false)
-            }
-            onReady?.() // couldn't play -> still reveal the text so the bubble doesn't hang on "thinking…"
-            console.error(e)
-        }
+        playFrom(0)
     }, [tts]);
 
-    // --- Engine B: browser SpeechSynthesis (FREE, robotic). The pre-Phase-F path, restored as the
-    // token-saving / debug option. No network, so onReady fires on the utterance's `start` event — the
-    // "thinking…" gap is effectively instant. Reads the shared voicePrefs the auto-pick effect sets.
-    const speakBrowser = useCallback((text: string, onReady?: () => void): void => {
-        if (!("speechSynthesis" in window)) { onReady?.(); return } // unsupported -> just reveal the text
+    // --- Engine B: browser SpeechSynthesis (FREE, robotic). The token-saving / debug option. No network:
+    // every segment is queued as its own utterance and the browser plays them in order; each one's
+    // `start` event reaches its segment. Reads the shared voicePrefs the auto-pick effect sets.
+    const speakBrowser = useCallback((segments: Segment[], reach: (index: number) => void, done: () => void): void => {
+        if (!("speechSynthesis" in window)) { done(); return } // unsupported -> just reveal the text
         const synth = window.speechSynthesis
         // Barge-in: drop any utterance still queued/speaking AND any first utterance still WAITING on
-        // voices (below), so a newer line supersedes cleanly.
+        // voices (below), so a newer line supersedes cleanly. cancel() fires the old utterances'
+        // onerror, which reveals whatever they hadn't reached yet.
         pendingBrowserSpeakRef.current?.()
         pendingBrowserSpeakRef.current = null
         synth.cancel()
 
-        // Build + speak, resolving the voice off the LIVE list at the moment we actually speak. Prefer
+        // Build + queue, resolving the voice off the LIVE list at the moment we actually speak. Prefer
         // the explicitly-set voicePrefs (auto-pick effect / a picker); else fall back to the same
         // pickPreferredVoice heuristic so we still get a good voice, not the OS default.
         const speakNow = () => {
-            const utterance = new SpeechSynthesisUtterance(text)
             const voices = synth.getVoices()
             const chosen = voices.find(v => v.voiceURI === voicePrefs.voiceURI) ?? pickPreferredVoice(voices)
-            if (chosen) utterance.voice = chosen
-            utterance.rate = voicePrefs.rate
-            utterance.pitch = voicePrefs.pitch
-            utterance.onstart = () => { setPlaying(true); onReady?.() } // reveal text as speech begins
-            utterance.onend = () => setPlaying(false)
-            utterance.onerror = () => { setPlaying(false); onReady?.() } // reveal even if it fails to speak
-            synth.speak(utterance)
+            segments.forEach((s, k) => {
+                const utterance = new SpeechSynthesisUtterance(s.text)
+                if (chosen) utterance.voice = chosen
+                utterance.rate = voicePrefs.rate
+                utterance.pitch = voicePrefs.pitch
+                const last = k === segments.length - 1
+                utterance.onstart = () => reach(s.index) // reveal this segment as its speech begins
+                utterance.onend = () => { if (last) done() }
+                // reveal even if it fails to speak; a failed LAST one ends the sequence
+                utterance.onerror = () => { reach(s.index); if (last) done() }
+                synth.speak(utterance)
+            })
         }
 
         // getVoices() is populated ASYNCHRONOUSLY and is often [] for the very first call right after
@@ -160,7 +188,7 @@ export function useSpeak(engine: TtsEngine): { speak: (text: string, onReady?: (
             window.clearTimeout(timer)
             pendingBrowserSpeakRef.current = null
             if (proceed) speakNow()
-            else onReady?.() // superseded before speaking -> reveal the text so the bubble doesn't hang
+            else done() // superseded before speaking -> reveal the text so the bubble doesn't hang
         }
         const onVoices = () => { if (synth.getVoices().length > 0) finish(true) }
         const timer = window.setTimeout(() => finish(true), 1500) // fallback: speak anyway, best-effort voice
@@ -168,23 +196,53 @@ export function useSpeak(engine: TtsEngine): { speak: (text: string, onReady?: (
         pendingBrowserSpeakRef.current = () => finish(false) // barge-in canceller for the wait window
     }, []);
 
-    // Dispatch on the chosen engine — SAME (text, onReady) contract either way, so App stays engine-blind
-    // (the whole edge-adapter thesis: the loop never learns WHICH voice engine spoke). Wrap the browser
-    // path in Promise.resolve so both branches satisfy the Promise<void> return.
-    // The markdown is stripped HERE, once, for both engines: the model's `code` / *emphasis* marks are
-    // formatting for the eye, and a voice reads them out literally ("backtick … backtick").
-    const speak = useCallback((text: string, onReady?: () => void): Promise<void> => {
-        const spoken = toSpeechText(text)
-        // All code, nothing to say -> reveal now (an empty utterance may never fire the browser's onstart)
-        if (!spoken) { onReady?.(); return Promise.resolve() }
-        return engine === "browser"
-            ? Promise.resolve(speakBrowser(spoken, onReady))
-            : speakOpenAI(spoken, onReady)
+    // Speak `segments` in order; onSegmentStart(i) fires as segment i's voice starts. Dispatches on the
+    // engine with the SAME contract either way, so the page stays engine-blind (the edge-adapter thesis).
+    //   1. Strip markdown per segment, HERE, once for both engines: `code` / *emphasis* marks are for
+    //      the eye, and a voice reads them out literally ("backtick … backtick").
+    //   2. Drop segments left empty (all code): they're never voiced, and reach() reveals them in order
+    //      when a later segment starts or the sequence ends.
+    //   3. Nothing left to say -> reveal everything now (an empty utterance may never fire onstart).
+    //   4. Otherwise claim the sequence token, raise `active`, and hand off to the engine.
+    const speakSequence = useCallback((texts: string[], onSegmentStart: (index: number) => void): void => {
+        // reach(i) fires every not-yet-fired callback up to and including i, in order, so each index
+        // fires exactly once whatever path got there (played, failed, skipped as empty, superseded).
+        let fired = 0
+        const reach = (index: number) => {
+            while (fired <= index) {
+                onSegmentStart(fired)
+                fired++
+            }
+        }
+
+        const segments: Segment[] = []
+        texts.forEach((text, index) => {
+            const spoken = toSpeechText(text)
+            if (spoken) segments.push({ index, text: spoken })
+        })
+        if (segments.length === 0) { reach(texts.length - 1); return }
+
+        seqRef.current++
+        const seq = seqRef.current
+        // The end of THIS sequence: reveal anything not yet reached, and drop the flag unless a newer
+        // sequence has taken over (it owns `active` now).
+        const done = () => {
+            reach(texts.length - 1)
+            if (seqRef.current === seq) setActive(false)
+        }
+        setActive(true)
+        if (engine === "browser") speakBrowser(segments, reach, done)
+        else speakOpenAI(segments, reach, done, seq)
     }, [engine, speakOpenAI, speakBrowser]);
 
-    // speaking = the whole audible window (synth wait OR playback). The synth half masks the latency
-    // you saw; the playback half just keeps the indicator honest until the voice actually stops.
-    return { speak, speaking: synthesizing || playing };
+    // The one-text form every other caller uses: a one-segment sequence whose start is onReady.
+    // onReady fires the moment audio ACTUALLY starts (or, on any failure, right away), so the caller can
+    // reveal the interviewer's text in sync with the voice instead of 1-2s before the sound.
+    const speak = useCallback((text: string, onReady?: () => void): void => {
+        speakSequence([text], () => onReady?.())
+    }, [speakSequence]);
+
+    return { speak, speakSequence, speaking: active };
 }
 
 /**
