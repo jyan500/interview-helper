@@ -6,10 +6,18 @@ wallet-gated behind require_user.
 """
 from __future__ import annotations
 
+import logging
 import os
 import time
+from collections.abc import AsyncGenerator
+from contextlib import aclosing
 
-from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile
+import httpx
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi.responses import StreamingResponse
+from google import genai
+from google.genai import errors as genai_errors
+from google.genai import types as genai_types
 from openai import AsyncOpenAI
 from pydantic import BaseModel
 
@@ -18,15 +26,14 @@ from perf import log_perf
 
 router = APIRouter(tags=["audio"])
 
+# uvicorn's logger, so a failed TTS call shows up beside its request line.
+log = logging.getLogger("uvicorn.error")
+
 
 # Phase F — the /api/tts request. Unlike /api/transcribe (whose request is raw multipart audio,
 # so it has no BaseModel), TTS goes the OTHER way: a plain JSON body carrying the text to speak.
 class TtsRequest(BaseModel):
     text: str
-    # OPTIONAL later: let the client pick the voice/model per session. Leave it out for now —
-    # a fixed default keeps the speak(text) contract dead simple. (If you add it, thread it into
-    # the create() call below and mirror the field in api.ts's TtsRequest.)
-    # voice: str = "alloy"
 
 
 # ===========================================================================
@@ -65,8 +72,8 @@ def get_openai_client() -> AsyncOpenAI:
 # It's about protecting your WALLET. An open transcribe endpoint is a stranger's free
 # Whisper account billed to your OPENAI_API_KEY, found by anyone who scans your deployed
 # origin. Any route that spends money on someone's behalf needs to know whose behalf.
-# (`user_id` will be unused in the body — that's fine and normal for a gate. Once Phase F
-# adds /api/tts, it gets the same treatment for the same reason.)
+# (`user_id` will be unused in the body — that's fine and normal for a gate. /api/tts gets the
+# same treatment for the same reason.)
 # The STT model. whisper-1 and the gpt-4o-*-transcribe family shut down 2027-02-26 (OpenAI
 # deprecations page); gpt-transcribe is the listed drop-in: same /v1/audio/transcriptions call
 # shape, $0.0045/min vs whisper's $0.006.
@@ -104,60 +111,96 @@ async def transcribe(
 
 
 # ===========================================================================
-# SCAFFOLD (Phase F) — POST /api/tts : the neural-TTS OUTPUT edge adapter, server side.
+# POST /api/tts : the neural-TTS OUTPUT edge adapter, server side. Text in, audio out, STREAMED.
 #
-# THIS IS THE MIRROR OF /api/transcribe. Transcribe is audio-in / text-out (the INPUT seam);
-# this is text-in / audio-out (the OUTPUT seam). The thesis one more time: the interview loop
-# (routers/interviews.py) never learns that the interviewer's turn was SPOKEN. In the browser `speak(text)` used
-# to lean on the OS's robotic SpeechSynthesis; now it POSTs text HERE and plays the neural audio
-# that comes back. The entire server-side cost of that swap is this one route — text in, mp3 out.
+# The mirror of /api/transcribe: the interview loop never learns that the interviewer's turn was spoken.
+# Gemini sends audio as it's synthesized and we forward each piece, so the browser starts playing after
+# the FIRST piece instead of after the whole clip.
 #
-# REUSE what transcribe already stood up, don't reinvent it:
-#   - get_openai_client()  — the same lazy AsyncOpenAI singleton (reads OPENAI_API_KEY on first use).
-#   - Depends(require_user) — the same WALLET gate. An open TTS proxy is a stranger's OpenAI bill
-#     billed to your key, found by scanning your deployed origin. `user_id` goes unused in the body
-#     (there's no row to own) — that's fine and normal for a money-spending gate, exactly like
-#     transcribe. Any route that spends money on someone's behalf must know whose behalf.
+# The body is headerless PCM: 24 kHz, 16-bit signed little-endian, mono. client/src/voice/pcmClip.ts
+# plays exactly that (TTS_SAMPLE_RATE in constants.ts), so a new model must produce the same format.
 #
-# VERIFIED CALL SHAPE (openai 2.46.0, AsyncSpeech.create — args are KEYWORD-ONLY):
-#     resp = await get_openai_client().audio.speech.create(
-#         model="gpt-4o-mini-tts",   # newer + steerable; "tts-1" is the cheaper classic
-#         voice="alloy",             # alloy | echo | fable | onyx | nova | shimmer | ...
-#         input=text,
-#         response_format="mp3",     # mp3 | opus | aac | flac | wav | pcm
-#     )
-#     audio_bytes = await resp.aread()   # HttpxBinaryResponseContent -> bytes.
-#                                        # NOTE: aread(), the ASYNC read — plain .read() is the
-#                                        # sync client's method and won't await here.
-# Then hand the bytes back as a BINARY body FastAPI won't try to JSON-encode (that's why the
-# route returns fastapi.Response, not a dict):
-#     return Response(content=audio_bytes, media_type="audio/mpeg")   # audio/mpeg == mp3
-#
-# GUARDRAILS to mirror from transcribe (fill these in — they're the whole point of a proxy you own):
-#   - empty text -> 400 (nothing to synthesize; don't spend a cent on "").
-#   - very long text -> 413. A runaway 20k-char answer read aloud is real money + latency; pick a
-#     sane character ceiling (transcribe caps bytes at 10MB — do the char equivalent here).
+# Why Gemini: OpenAI shuts down every /v1/audio/speech model (tts-1 included) on 2027-01-06.
+TTS_MODEL = "gemini-3.8-flash-lite-tts"
+TTS_VOICE = "Charon"    # any prebuilt Gemini voice: Kore, Aoede, Puck, ...
+TTS_MAX_CHARS = 4096
+# A ceiling on one clip's cost. Audio is 25 tokens a second, so this is about 5 minutes of speech,
+# more than TTS_MAX_CHARS takes to read.
+TTS_MAX_OUTPUT_TOKENS = 8192
+
+# Lazy singleton, for the same reason as get_openai_client: the text-only flow never needs it.
+_gemini_client: genai.Client | None = None
+
+
+def get_gemini_client() -> genai.Client:
+    global _gemini_client
+    if _gemini_client is None:
+        if not os.environ.get("GEMINI_API_KEY"):
+            raise HTTPException(status_code=500, detail="GEMINI_API_KEY is not set in server/.env")
+        _gemini_client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+    return _gemini_client
+
+
+async def synthesize(client: genai.Client, text: str) -> AsyncGenerator[bytes]:
+    """Yield `text` as PCM pieces, as Gemini produces them."""
+    stream = await client.aio.models.generate_content_stream(
+        model=TTS_MODEL,
+        contents=text,
+        config=genai_types.GenerateContentConfig(
+            response_modalities=["AUDIO"],
+            max_output_tokens=TTS_MAX_OUTPUT_TOKENS,
+            speech_config=genai_types.SpeechConfig(
+                voice_config=genai_types.VoiceConfig(
+                    prebuilt_voice_config=genai_types.PrebuiltVoiceConfig(voice_name=TTS_VOICE)
+                )
+            ),
+        ),
+    )
+    # aclosing: when the browser hangs up mid-clip, close the Gemini stream too
+    async with aclosing(stream):
+        async for chunk in stream:
+            # some chunks carry no audio (e.g. one that only holds the finish reason)
+            for part in chunk.parts or []:
+                if part.inline_data and part.inline_data.data:
+                    yield part.inline_data.data
+
+
 @router.post("/tts")
 async def tts(
     req: TtsRequest,
     user_id: str = Depends(require_user),
-) -> Response:
+) -> StreamingResponse:
     text = req.text.strip()
 
     if len(text) == 0:
         raise HTTPException(status_code=400, detail="No text found")
 
-    if len(text) > 4096:
+    if len(text) > TTS_MAX_CHARS:
         raise HTTPException(status_code=413, detail="Text is too long to process")
 
+    # 1. Wait for the first piece BEFORE responding. The status can't change once the body has started,
+    #    so this is what lets a Gemini failure reach the client as a real 502.
     started = time.perf_counter()
-    resp = await get_openai_client().audio.speech.create(
-        model="tts-1",
-        voice="alloy", # alloy, echo, fable, nova, etc
-        input=text,
-        response_format="mp3", # mp3 | opus | aac | flac | wav | pcm
-    )
+    audio = synthesize(get_gemini_client(), text)
+    try:
+        first = await anext(audio, None)
+    except (genai_errors.APIError, httpx.HTTPError) as exc:
+        log.warning("tts failed: %s", exc)
+        raise HTTPException(status_code=502, detail="could not synthesize speech") from exc
+    if first is None:
+        raise HTTPException(status_code=502, detail="speech synthesis returned no audio")
+    first_byte = time.perf_counter() - started
 
-    audio_bytes = await resp.aread()
-    log_perf("tts: tts=%.2fs chars=%s bytes=%s", time.perf_counter() - started, len(text), len(audio_bytes))
-    return Response(content=audio_bytes, media_type="audio/mpeg")
+    # 2. Forward that piece, then the rest as they arrive. A failure from here on breaks the connection,
+    #    and the client plays what it already has.
+    async def body() -> AsyncGenerator[bytes]:
+        sent = len(first)
+        async with aclosing(audio):
+            yield first
+            async for piece in audio:
+                sent += len(piece)
+                yield piece
+        log_perf("tts: first_byte=%.2fs total=%.2fs chars=%s bytes=%s",
+                 first_byte, time.perf_counter() - started, len(text), sent)
+
+    return StreamingResponse(body(), media_type="audio/pcm")

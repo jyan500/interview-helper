@@ -6,7 +6,7 @@
  *   - Microphone   — which input the recorder captures from, PLUS a live "test your mic" meter
  *                    (<MicMeter>) so you can confirm the right device is picked BEFORE it's your turn to
  *                    answer.
- *   - Voice        — the TTS engine (neural OpenAI vs. free browser).
+ *   - Voice        — the TTS engine (neural vs. free browser).
  *
  * The values live in the caller's react-hook-form, read here through useFormContext (the caller wraps
  * this in a <FormProvider> of InterviewSettingsValues). Both controls are custom (a button row and a
@@ -37,7 +37,7 @@ const MODE_OPTIONS: { value: AnswerMode; label: string }[] = [
 
 // The TTS engine picker options (react-select shape). Static, so module scope.
 const TTS_ENGINE_OPTIONS: EngineOption[] = [
-    { value: "openai", label: "OpenAI (neural, uses tokens)" },
+    { value: "neural", label: "Neural (natural, uses tokens)" },
     { value: "browser", label: "Browser (free, robotic)" },
 ];
 

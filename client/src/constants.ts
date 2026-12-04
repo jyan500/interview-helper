@@ -305,11 +305,27 @@ export const EDITOR_KEYMAPS: { value: EditorKeymap; label: string }[] = [
 export const EDITOR_SETTINGS_STORAGE_KEY = "ih.editorSettings";
 
 /**
- * The pause between an interviewer reply's spoken clips (remark, then question) on the OpenAI voice.
+ * The pause between an interviewer reply's spoken clips (remark, then question) on the neural voice.
  * Without it the next clip starts the instant the last one ends, which sounds clipped; a beat reads as
  * the interviewer finishing a thought before asking. The browser voice queues its utterances natively.
  */
 export const TTS_CLIP_GAP_MS = 600;
+
+/**
+ * Playing the neural voice while it downloads (voice/pcmClip.ts).
+ *
+ *   TTS_SAMPLE_RATE            — Hz of the audio /api/tts streams. Must match what TTS_MODEL produces
+ *                                (server/routers/audio.py), or the voice plays at the wrong speed.
+ *   TTS_PREBUFFER_SECONDS      — audio to collect before starting. RAISE if the voice stutters on a slow
+ *                                connection, LOWER to start sooner.
+ *   TTS_SCHEDULE_LEAD_SECONDS  — how far ahead to schedule the first piece, or the next one after a stall.
+ *   TTS_AUTOPLAY_TIMEOUT_MS    — how long to wait for the browser to allow sound before showing the text
+ *                                without it.
+ */
+export const TTS_SAMPLE_RATE = 24_000;
+export const TTS_PREBUFFER_SECONDS = 0.2;
+export const TTS_SCHEDULE_LEAD_SECONDS = 0.05;
+export const TTS_AUTOPLAY_TIMEOUT_MS = 1000;
 
 /**
  * What the interviewer SAYS (and the live transcript shows) in place of a coding problem's statement —

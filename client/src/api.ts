@@ -433,11 +433,11 @@ export interface TranscribeResponse {
     text: string;
 }
 
-// Phase F neural TTS — the /api/tts request. A plain JSON body ({ text }), UNLIKE transcribe's
-// FormData (transcribe ships raw audio; this ships text). The RESPONSE has no interface here: it's
-// binary audio (a Blob), not JSON — see the `tts` endpoint's responseHandler below.
+// Phase F neural TTS — the /api/tts request. Only `text` is sent. The RESPONSE is streamed audio, not
+// JSON: `onChunk` gets each piece of raw PCM as it arrives (see the `tts` endpoint below).
 export interface TtsRequest {
     text: string;
+    onChunk: (bytes: Uint8Array) => void;
 }
 
 // ===========================================================================
@@ -618,18 +618,27 @@ export const interviewApi = createApi({
         transcribe: builder.mutation<TranscribeResponse, FormData>({
             query: (body) => ({ url: "/transcribe", method: "POST", body }),
         }),
-        // Phase F neural TTS — synthesize one interviewer line via /api/tts (OpenAI TTS). A mutation
-        // (POST with a side effect), same instinct as transcribe, and its OUTPUT-seam mirror. The one
-        // thing that differs from every other endpoint here: the RESPONSE is binary audio, not JSON.
-        // fetchBaseQuery defaults to `r.json()`, which would choke on mp3 bytes — so `responseHandler`
-        // hands back a Blob instead, and the result type is `Blob`. useSpeak() (voice/speech.ts) plays
-        // it. Auth rides along via prepareHeaders exactly like the others — the win over a raw fetch.
-        tts: builder.mutation<Blob, TtsRequest>({
-            query: (body) => ({
+        // Phase F neural TTS — synthesize one interviewer line via /api/tts. A mutation (POST with a side
+        // effect), same instinct as transcribe, and its OUTPUT-seam mirror. The audio is STREAMED:
+        //   - fetchBaseQuery only resolves once the whole body is in, but it hands responseHandler the live
+        //     Response right away, so the pieces are read there and passed to onChunk. The mutation
+        //     resolving just means "no more audio".
+        //   - An error response is JSON, never audio, so it's returned as the error and onChunk isn't called.
+        // Auth, the 401 retry and abort() work as for every other endpoint: the win over a raw fetch.
+        tts: builder.mutation<null, TtsRequest>({
+            query: ({ text, onChunk }) => ({
                 url: "/tts",
                 method: "POST",
-                body,
-                responseHandler: (response) => response.blob(),
+                body: { text },
+                responseHandler: async (response) => {
+                    if (!response.ok || !response.body) return response.text();
+                    const reader = response.body.getReader();
+                    while (true) {
+                        const { done, value } = await reader.read();
+                        if (done) return null;
+                        onChunk(value);
+                    }
+                },
             }),
         }),
         getMyInterviews: builder.query<Page<InterviewSummary>, QueryParams | void>({
