@@ -9,7 +9,6 @@ import type { TranscriptLine } from "../../constants";
    Voice mode — centre column (mock 2a), wired
    ══════════════════════════════════════════════════════════════════════ */
 export default function VoiceColumn({
-    compact,
     question,
     listening,
     userSpeaking,
@@ -24,8 +23,6 @@ export default function VoiceColumn({
     onSwitch,
     onEnd,
 }: {
-    // Beside the coding panel: half the width, so a smaller question and tighter gutters.
-    compact: boolean;
     question?: TranscriptLine;
     listening: boolean;
     userSpeaking: boolean;
@@ -50,8 +47,7 @@ export default function VoiceColumn({
     return (
         <div
             className={
-                "flex min-h-0 flex-col items-center justify-center-safe overflow-y-auto py-8 " +
-                (compact ? "gap-7 px-8" : "gap-[34px] px-[60px]")
+                "flex min-h-0 flex-col items-center justify-center-safe overflow-y-auto py-8 gap-7 px-8"
             }
         >
             {/* Current headline: the latest interviewer turn's `prompt`, or "thinking…" while we wait on
@@ -76,13 +72,7 @@ export default function VoiceColumn({
                     }
                 >
                     <p
-                        className={
-                            "m-0 whitespace-pre-wrap font-heading font-medium [text-wrap:pretty] " +
-                            (question?.remark && !thinking
-                                ? "text-neutral-300 " +
-                                  (compact ? "text-[17px] leading-[1.45]" : "text-[21px] leading-[1.4]")
-                                : "text-[22px] leading-[1.3]")
-                        }
+                        className="m-0 whitespace-pre-wrap font-heading font-medium [text-wrap:pretty] text-neutral-300 text-[17px] leading-[1.45]"
                     >
                         {thinking || !question?.text ? (
                             <LoadingDots className="text-[26px]" />

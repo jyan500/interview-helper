@@ -74,6 +74,9 @@ export function audioConstraints(deviceId?: string | null): MediaTrackConstraint
  * **bold**, ``` fences), and a TTS voice reads that punctuation aloud ("backtick robot_ids backtick").
  * Strip the markup, keep the words. A fenced code block has no sensible spoken form, so it's dropped;
  * the transcript still shows it. Only the spoken copy changes. The caller keeps the original for display.
+ *
+ * Angle brackets go too: the neural voice performs `<sigh>` as a sound instead of reading it, so a type like
+ * `List<int>` has to reach it as "List int".
  */
 export function toSpeechText(text: string): string {
     return text
@@ -82,10 +85,15 @@ export function toSpeechText(text: string): string {
         // **bold** (not __bold__: that form would eat Python dunders like __init__)
         .replace(/\*\*(?=\S)([^\n]*?\S)\*\*/g, "$1")
         .replace(/(^|[^\w*])\*(?=\S)([^*\n]*?\S)\*(?![\w*])/g, "$1$2") // *emphasis* (not a*b arithmetic)
+        .replace(ANGLE_BRACKETS_RE, " $1 ") // List<int> -> List int
+        .replace(ANGLE_BRACKETS_RE, " $1 ") // again, for one level of nesting: Map<String, List<int>>
         .replace(BIG_O_RE, (_, inner: string) => `O of ${speakComplexity(inner)}`)
         .replace(/[ \t]{2,}/g, " ")
         .trim();
 }
+
+// <word …>: an opening bracket directly before a letter, so comparisons like `a < b` are left alone.
+const ANGLE_BRACKETS_RE = /<\/?([A-Za-z][^<>\n]*)>/g;
 
 // Big-O notation: O( … ), allowing one level of nested parens, e.g. O(n log(n)).
 const BIG_O_RE = /\bO\(((?:[^()]|\([^()]*\))*)\)/g;

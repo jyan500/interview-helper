@@ -238,10 +238,12 @@ export function saveStoredAnswerMode(mode: AnswerMode): void {
 
 /**
  * The TTS engine the interviewer speaks with (see TTS_ENGINE_STORAGE_KEY). An unknown or missing value
- * falls back to the free browser engine, so nobody spends OpenAI tokens without choosing to.
+ * falls back to the free browser engine, so nobody spends tokens without choosing to. "openai" is what
+ * the neural voice was saved as before it moved to Gemini.
  */
 export function loadStoredTtsEngine(): TtsEngine {
-    return localStorage.getItem(TTS_ENGINE_STORAGE_KEY) === "openai" ? "openai" : "browser";
+    const stored = localStorage.getItem(TTS_ENGINE_STORAGE_KEY);
+    return stored === "neural" || stored === "openai" ? "neural" : "browser";
 }
 
 export function saveStoredTtsEngine(engine: TtsEngine): void {

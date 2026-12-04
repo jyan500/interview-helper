@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranscribeMutation, useTtsMutation } from "../api";
 import { pickRecordingType, filenameFor, audioConstraints, toSpeechText } from "./helpers";
+import { createPcmClip } from "./pcmClip";
 import { TTS_CLIP_GAP_MS } from "../constants";
 
 // ============================ TTS — the OUTPUT adapter ============================
@@ -26,9 +27,9 @@ export function setVoicePrefs(patch: Partial<VoicePrefs>): void {
     voicePrefs = { ...voicePrefs, ...patch };
 }
 
-// The two TTS engines the user can choose between: "openai" = neural /api/tts (spends tokens),
+// The two TTS engines the user can choose between: "neural" = streamed from /api/tts (spends tokens),
 // "browser" = free local SpeechSynthesis (robotic, good for debugging). useSpeak(engine) dispatches.
-export type TtsEngine = "openai" | "browser";
+export type TtsEngine = "neural" | "browser";
 
 // ============================ Phase F — useSpeak() (engine-switchable TTS) ============================
 // speak() used to be a bare module function driving the OS SpeechSynthesis. Phase F routes TTS
@@ -60,83 +61,64 @@ export function useSpeak(engine: TtsEngine): {
     const [tts] = useTtsMutation();
     // ONE flag for the whole audible window: on when a sequence starts (so the synth wait counts), off
     // when its LAST segment ends or fails. Not `isLoading || playing`: with two clips the mic would unlock
-    // in the gap between them, and with parallel synth requests RTK's isLoading only tracks the latest.
+    // in the gap between them, and with parallel requests RTK's isLoading only tracks the latest.
     const [active, setActive] = useState(false);
     // Bumped by every speakSequence. A step that sees a newer value belongs to a superseded sequence
     // (barge-in): it stops advancing and must not touch `active`, which the newer sequence now owns.
     const seqRef = useRef(0);
-    // Barge-in + leak-free cleanup: hold the playing clip AND its object URL together, so replacing
-    // it can revoke the url it's dropping. pause() never fires `ended`, so an interrupted clip can't
-    // self-clean via onended — pairing the url here is what closes that leak. A ref (not state)
-    // because nothing renders it. `interrupt` ends the clip's sequence when a NEWER one pauses it
-    // (that pause means no `ended`, so the old sequence would otherwise never reveal its later segments).
-    const currentRef = useRef<{ audio: HTMLAudioElement; url: string; interrupt: () => void } | null>(null);
+    // Barge-in on the neural voice: stop() for the sequence being HEARD, and for one still WAITING for its
+    // first sound. They're separate because a new line silences the old one only once its own audio is
+    // ready, while a line nobody has heard yet is dropped right away. Refs, since nothing renders them.
+    const audibleStopRef = useRef<(() => void) | null>(null);
+    const waitingStopRef = useRef<(() => void) | null>(null);
     // Cancels a DEFERRED first browser utterance (one still waiting on `voiceschanged`, below) if a newer
     // speak supersedes it before it starts — barge-in for that wait window. null when nothing is pending.
     const pendingBrowserSpeakRef = useRef<(() => void) | null>(null);
 
-    // --- Engine A: OpenAI neural TTS (spends tokens).
-    // 1. Start EVERY segment's synthesis at once, so the question clip is usually ready by the time the
-    //    remark ends (no extra gap), and the first clip waits only on its own, shorter synth.
-    // 2. Play the clips one after another: await clip k, stop whatever's still playing (barge-in), play,
-    //    reach(k) the moment play() resolves, and on `ended` move to k+1.
-    // 3. A clip that failed to synthesize or play is revealed anyway and skipped.
-    // 4. After the last clip: reach the end (any trailing empty segments) and drop `active`.
-    // A synth error for a NEW line never stops the clip still playing; only a ready new clip replaces it.
-    const speakOpenAI = useCallback((segments: Segment[], reach: (index: number) => void, done: () => void, seq: number): void => {
-        const clips = segments.map((s) =>
-            tts({ text: s.text }).unwrap().catch((e) => {
-                console.error(e)
-                return null // synth failed -> this segment just has no audio
-            }),
-        )
+    // --- Engine A: neural TTS, streamed from /api/tts (spends tokens).
+    // 1. Request EVERY segment at once, each filling its own clip as it downloads, so the question is
+    //    usually ready by the time the remark ends.
+    // 2. Play the clips in order. A clip's first sound silences whatever was still talking (barge-in) and
+    //    reveals its segment.
+    // 3. A clip that produced no sound (failed, blocked) is revealed anyway and skipped. One whose download
+    //    broke partway plays what arrived.
+    // 4. At the end, or when a newer sequence takes over: drop unfinished downloads and reveal the rest.
+    const speakNeural = useCallback(async (segments: Segment[], reach: (index: number) => void, done: () => void, seq: number): Promise<void> => {
+        const clips = segments.map((s) => {
+            const clip = createPcmClip()
+            const request = tts({ text: s.text, onChunk: clip.push })
+            request.unwrap()
+                .catch((e) => { if (e.name !== "AbortError") console.error(e) })
+                .finally(clip.finish)
+            return { clip, request, index: s.index }
+        })
+        const stop = () => clips.forEach(({ clip, request }) => {
+            clip.stop()
+            request.abort()
+        })
 
-        const playFrom = async (k: number): Promise<void> => {
-            if (seqRef.current !== seq) { done(); return } // superseded -> reveal the rest, stop
-            if (k >= segments.length) { done(); return }
-            const blob = await clips[k]
-            if (seqRef.current !== seq) { done(); return }
-            if (!blob) {
-                reach(segments[k].index)
-                return playFrom(k + 1)
-            }
-
-            // BARGE-IN: stop an older sequence's clip still playing and revoke ITS url now, since pause()
-            // means its onended never runs to clean up; interrupt() ends that sequence. (This sequence's
-            // own previous clip already cleared the ref in its onended.)
-            if (currentRef.current) {
-                const previous = currentRef.current
-                currentRef.current = null
-                previous.audio.pause()
-                URL.revokeObjectURL(previous.url)
-                previous.interrupt()
-            }
-
-            const url = URL.createObjectURL(blob)
-            const audio = new Audio(url)
-            audio.onended = () => {
-                URL.revokeObjectURL(url)
-                if (currentRef.current?.audio === audio) currentRef.current = null
-                // A beat before the NEXT clip (none after the last, so the mic unlocks right away).
-                // `active` stays on through the pause; a sequence superseded during it is caught by
-                // playFrom's token check when the timer fires.
-                if (k + 1 < segments.length) window.setTimeout(() => playFrom(k + 1), TTS_CLIP_GAP_MS)
-                else playFrom(k + 1)
-            }
-            currentRef.current = { audio, url, interrupt: done }
-            try {
-                await audio.play()
-                reach(segments[k].index) // playing NOW -> reveal this segment as its voice starts
-            } catch (e) {
-                // Autoplay blocked / interrupted before playback -> no `ended` will come; revoke and move on.
-                console.error(e)
-                URL.revokeObjectURL(url)
-                if (currentRef.current?.audio === audio) currentRef.current = null
-                reach(segments[k].index)
-                playFrom(k + 1)
-            }
+        waitingStopRef.current?.()
+        waitingStopRef.current = stop
+        const onSound = () => {
+            if (audibleStopRef.current === stop) return // a later clip of this same sequence
+            audibleStopRef.current?.()
+            audibleStopRef.current = stop
+            if (waitingStopRef.current === stop) waitingStopRef.current = null
         }
-        playFrom(0)
+
+        for (const [k, { clip, index }] of clips.entries()) {
+            await clip.play(() => {
+                onSound()
+                reach(index)
+            })
+            if (seqRef.current !== seq) break
+            reach(index) // no-op unless the clip never made a sound
+            // A beat before the NEXT clip (none after the last, so the mic unlocks right away).
+            if (k + 1 < clips.length) await new Promise((resolve) => window.setTimeout(resolve, TTS_CLIP_GAP_MS))
+            if (seqRef.current !== seq) break
+        }
+        stop()
+        done()
     }, [tts]);
 
     // --- Engine B: browser SpeechSynthesis (FREE, robotic). The token-saving / debug option. No network:
@@ -232,8 +214,8 @@ export function useSpeak(engine: TtsEngine): {
         }
         setActive(true)
         if (engine === "browser") speakBrowser(segments, reach, done)
-        else speakOpenAI(segments, reach, done, seq)
-    }, [engine, speakOpenAI, speakBrowser]);
+        else speakNeural(segments, reach, done, seq)
+    }, [engine, speakNeural, speakBrowser]);
 
     // The one-text form every other caller uses: a one-segment sequence whose start is onReady.
     // onReady fires the moment audio ACTUALLY starts (or, on any failure, right away), so the caller can

@@ -411,6 +411,21 @@ get different questions and level-calibrated feedback).
 
 ## CURRENT STATUS (resume point)
 
+*2026-12-03: **Streaming TTS on Gemini** (uncommitted). Replaces OpenAI `tts-1`, which shuts down
+**2027-01-06** with every other `/v1/audio/speech` model, and starts the voice while it downloads.
+`/api/tts` streams `gemini-3.8-flash-lite-tts` as raw PCM (24 kHz, 16-bit mono) and waits for the first
+piece before responding, so a failure is still a 502. The client reads pieces inside the RTK
+`responseHandler` (no raw fetch) and plays them with `client/src/voice/pcmClip.ts`. The engine setting
+`"openai"` is now `"neural"` (a saved `"openai"` still loads as neural).
+Measured: first audio 0.46-0.76s vs 3.2-3.9s for the whole clip (3 calls, 393 chars, straight to Gemini);
+1.17s through the route on a cold server, 0.7s of it one-time client setup. Was 2.4-4.2s buffered.
+Verified free: route errors with a stubbed client, and the real hook + player in headless Chrome against a
+fake server (gapless joins, remark -> question, 502, dropped connection, stall, barge-in, blocked autoplay).
+**Next action:** one short live voice interview with `PERF_LOG=1`, a turn in Firefox/Safari, and pick the
+voice by ear (`TTS_VOICE` in `server/routers/audio.py`). At deploy, confirm the host doesn't buffer `/api/tts`.
+**Deadline to track:** the interviewer model `gemini-3.1-flash-lite` shuts down **2027-05-07** (replacement:
+`gemini-3.5-flash-lite`).*
+
 *2026-11-25: **`api.py` split into FastAPI routers** (branch `code-cleanup-and-tests`). `api.py` (2,068
 lines) is now a ~130-line shell (lifespan, CORS, `include_router(..., prefix="/api")`). Routes moved
 verbatim to `server/routers/`: `interviews` (start / answer / final-answer / scorecard / history /
@@ -1898,7 +1913,7 @@ Done:
 - **`server/perf.py`** (new): `log_perf(...)` only logs when `PERF_LOG=1` is set in `server/.env`. It's off by default. `simulation.py`'s `log_run` now goes through it too.
 - **Per-stage timing.** `/api/answer` logs `load / llm / db / total` plus `requests` and tokens (`requests > 1` = the reaction validator retried). The route body after the LLM call moved into `_finish_turn` so one try/finally can time every exit path. `/api/transcribe` logs `stt + bytes` and `/api/tts` logs `tts + chars + bytes`.
 - **`turn_agent` gets `thinking=False`.** pydantic-ai maps that to Gemini 3 `thinking_level=MINIMAL` (checked: flash-lite's profile has `supports_thinking` and `google_supports_thinking_level`). The grader is untouched.
-- **STT is now `gpt-transcribe`** (`STT_MODEL` in `api.py`). `whisper-1` and every `gpt-4o-*-transcribe` model shut down on **2027-02-26** (OpenAI deprecations page, announced 2026-08-26). `gpt-transcribe` is the listed drop-in: same endpoint, $0.0045/min. `tts-1` isn't deprecated.
+- **STT is now `gpt-transcribe`** (`STT_MODEL` in `api.py`). `whisper-1` and every `gpt-4o-*-transcribe` model shut down on **2027-02-26** (OpenAI deprecations page, announced 2026-08-26). `gpt-transcribe` is the listed drop-in: same endpoint, $0.0045/min. (Corrected 2026-12-03: `tts-1` IS deprecated, announced this same day, shutdown 2027-01-06.)
 
 **PERF_LOG results (2026-10-02): the DB was the bottleneck, not STT or the LLM.** STT took 1-5s and the LLM ~1s, but `load` took ~4s and `db` 4-16s. The cause was every relationship in `models.py` being `lazy="selectin"`: one `select(Interview)` cascaded into **61 sequential statements** (turns, plan, profile, job, scorecard, then each question's role links → the role's other questions → types/levels/rubrics…), ~4-7s against Supabase. `record_answer`, `save_interview_state` and `open_turn` each re-ran that load in their own session, so `db` time was roughly (number of full loads per branch) × 4s.
 
@@ -1920,7 +1935,7 @@ Fix (done):
 Live check after the DB fix (2026-10-05, PERF_LOG): `/api/answer` total is 2.7-4.3s (load ~0.9s, llm 1-2s, db ~1s). TTS (`tts-1`, fully buffered) takes 2.4-4.2s for 360-660 chars, and transcription 1.7-3.3s.
 
 **Latency optimization TODOs (deferred, in priority order):**
-1. **Stream TTS.** Same endpoint (`POST /v1/audio/speech`), but read it with `client.audio.speech.with_streaming_response.create(...)` + `resp.iter_bytes()` and return a FastAPI `StreamingResponse`. The `async with` goes INSIDE the generator so the upstream stays open while chunks are forwarded. Keep `stream_format` at its default `"audio"` (`"sse"` isn't supported for tts-1). Start with `mp3` into a client `MediaSource`; `pcm` + Web Audio is the lower-latency alternative. Errors after the first byte can't become a status code. The client needs a streaming `fetch` (an exception to the RTK-hook rule, since RTK only returns a finished blob), and `useSpeak`'s `onReady`, barge-in and `speaking` have to be rewired around the new playback. Expected gain: first sound in ~0.5s instead of 2.4-4.2s. Makes "speak the reaction first" and question-audio caching mostly unnecessary.
+1. **Stream TTS.** ✅ DONE 2026-12-03, on Gemini instead of OpenAI and without a raw `fetch` (see CURRENT STATUS). The original sketch, now outdated: Same endpoint (`POST /v1/audio/speech`), but read it with `client.audio.speech.with_streaming_response.create(...)` + `resp.iter_bytes()` and return a FastAPI `StreamingResponse`. The `async with` goes INSIDE the generator so the upstream stays open while chunks are forwarded. Keep `stream_format` at its default `"audio"` (`"sse"` isn't supported for tts-1). Start with `mp3` into a client `MediaSource`; `pcm` + Web Audio is the lower-latency alternative. Errors after the first byte can't become a status code. The client needs a streaming `fetch` (an exception to the RTK-hook rule, since RTK only returns a finished blob), and `useSpeak`'s `onReady`, barge-in and `speaking` have to be rewired around the new playback. Expected gain: first sound in ~0.5s instead of 2.4-4.2s. Makes "speak the reaction first" and question-audio caching mostly unnecessary.
 2. **Merge transcribe + answer** into one voice request (multipart audio + interview_id). It transcribes, then runs the shared turn body. This saves one full client↔server round trip and a re-upload per turn.
 
 **Next, latency Phase 2** (the full roadmap is in the plan file, `right-now-i-m-struggling-quirky-swing.md`):

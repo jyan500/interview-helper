@@ -157,7 +157,7 @@ export default function SessionPage() {
     // not on every mount. The backend 409s unless this is the most recent unfinished interview.
     const [triggerResume] = useLazyGetResumeQuery();
 
-    // Which TTS engine speaks the interviewer's turns. "openai" = neural (spends tokens),
+    // Which TTS engine speaks the interviewer's turns. "neural" = natural (spends tokens),
     // "browser" = free/robotic (handy for debugging without burning credit). useSpeak(engine)
     // dispatches; the Settings modal flips it, mid-session is fine.
     const { speak, speakSequence, speaking } = useSpeak(ttsEngine);
@@ -565,7 +565,6 @@ export default function SessionPage() {
             >
                 {mode === "voice" ? (
                     <VoiceColumn
-                        compact={hasSidePanel}
                         question={currentQuestion}
                         listening={listening}
                         userSpeaking={userSpeaking}
