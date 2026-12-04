@@ -565,7 +565,6 @@ export default function SessionPage() {
             >
                 {mode === "voice" ? (
                     <VoiceColumn
-                        compact={hasSidePanel}
                         question={currentQuestion}
                         listening={listening}
                         userSpeaking={userSpeaking}
