@@ -14,7 +14,6 @@ export default function TextColumn({
     setDraft,
     waiting,
     answering,
-    transcribing,
     coding,
     canSend,
     done,
@@ -27,8 +26,7 @@ export default function TextColumn({
     draft: string;
     setDraft: (v: string) => void;
     waiting: boolean;
-    answering: boolean;
-    transcribing: boolean;
+    answering: boolean; // a typed or spoken answer is in flight
     coding: boolean; // a coding round: no word-count target, and the code goes with the answer
     canSend: boolean;
     done: boolean;
@@ -141,9 +139,9 @@ export default function TextColumn({
                                 style={{ padding: "11px 28px" }}
                                 onClick={onSend}
                                 data-tour="answer-button" // every tour's answer step (tour/steps.ts)
-                                disabled={answering || transcribing || ended || !canSend}
+                                disabled={answering || ended || !canSend}
                             >
-                                {transcribing ? "Transcribing…" : answering ? "Sending…" : "Send answer"}
+                                {answering ? "Sending…" : "Send answer"}
                             </Button>
                         )}
                     </div>

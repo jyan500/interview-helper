@@ -41,8 +41,13 @@ import {
     useLazyGetResumeQuery,
     useSubmitAnswerMutation,
     useSubmitFinalAnswerMutation,
+    useSubmitVoiceAnswerMutation,
+    useTranscribeMutation,
+    type AnswerResponse,
     type DiagramDoc,
     type PlanQuestion,
+    type TurnFields,
+    type VoiceAnswerResponse,
 } from "../api";
 import { useSessionNav } from "./SessionLayout";
 import {
@@ -50,6 +55,7 @@ import {
     diagramsEqual,
     diagramSignature,
     emptyDiagram,
+    heardTextFromError,
     interviewTitle,
     loadStoredCodeLanguage,
     saveStoredCodeLanguage,
@@ -148,9 +154,14 @@ export default function SessionPage() {
     // Either workspace replaces the right rail with a panel beside a narrower conversation.
     const hasSidePanel = hasCodeEditor || hasDiagramCanvas;
 
-    // The RTK Query mutations — the only two the in-session loop needs. startInterview already ran
-    // on the producer; the scorecard is fetched once, on end.
-    const [submitAnswer, { isLoading: answering }] = useSubmitAnswerMutation();
+    // The RTK Query mutations the in-session loop needs. startInterview already ran on the producer;
+    // the scorecard is fetched once, on end. A spoken turn goes to submitVoiceAnswer (transcribe +
+    // answer in one request); transcribe alone is only for a timed interview's last recording.
+    const [submitAnswer, { isLoading: answeringTyped }] = useSubmitAnswerMutation();
+    const [submitVoiceAnswer, { isLoading: answeringVoice }] = useSubmitVoiceAnswerMutation();
+    const [transcribe] = useTranscribeMutation();
+    // Only gates text mode's Send button (the "thinking" indicator is the `preparing` flow flag).
+    const answering = answeringTyped || answeringVoice;
     const [getScorecard, { isLoading: scoring }] = useGetScorecardMutation();
     const [submitFinalAnswer] = useSubmitFinalAnswerMutation();
     // Resume — lazy so it fires only when entering in resume mode (see the seed effect below),
@@ -172,14 +183,15 @@ export default function SessionPage() {
     // the voice/text mode toggle. Open state only — the settings themselves live in the state above.
     const [settingsOpen, setSettingsOpen] = useState(false);
 
-    // Voice answers: tap to start, tap to stop. onFinalTranscript is the COMBINED stop+send: the hook
-    // hands us the Whisper text and we submit it like a typed answer.
-    const { supported, listening, transcribing, stream, start, stop, cancel } =
+    // Voice answers: tap to start, tap to stop. onRecorded is the COMBINED stop+send: the hook hands us
+    // the recording and handleRecorded sends it (transcribed and answered in one request).
+    const { supported, listening, stream, start, stop, cancel } =
         useVoiceTurn({
             deviceId: micDeviceId || null,
-            onFinalTranscript: (text) => handleSend(text),
-            // Answer ended (mic stopped) -> raise the flag NOW, before transcription, so the "…" holds
-            // through the whole voice pipeline. handleSend releases it (empty misfire) or the reveal does.
+            onRecorded: (audio, filename) => handleRecorded(audio, filename),
+            // Answer ended (mic stopped) -> raise the flag NOW, before the recording is sent, so the "…"
+            // holds through the whole voice pipeline. runTurn releases it (silent recording) or the
+            // reveal does.
             onCaptureStopped: () => setPreparing(true),
         });
 
@@ -236,6 +248,11 @@ export default function SessionPage() {
     function revealLine(id: number, text: string, prompt?: string, remark = false) {
         setTranscript((t) => t.map((l) => (l.id === id ? { ...l, text, prompt, remark, pending: false } : l)));
         setPreparing(false);
+    }
+    // A spoken answer's words arrived (with the reply, or with a failure after transcription): fill the
+    // candidate's pending line.
+    function fillAnswerLine(id: number, text: string) {
+        setTranscript((t) => t.map((l) => (l.id === id ? { ...l, text, pending: false } : l)));
     }
     // The question's clip just started: switch that line's headline from the remark to the question.
     function showQuestion(id: number, prompt: string | undefined) {
@@ -336,74 +353,143 @@ export default function SessionPage() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    // send the candidate's answer (POST /api/answer) — one iteration of the loop. `textOverride` lets
-    // the VOICE path submit the Whisper transcript directly (the hook calls us before `draft` would
-    // have updated); typed answers call handleSend() with no arg and fall back to `draft`.
-    // In a coding round the editor's contents ride along (both paths) when they've changed since the
-    // last send — and code alone is a valid turn ("here's my solution").
+    // In a coding round the editor's contents ride along with a turn (typed or spoken) when they've
+    // changed since the last send — and code alone is a valid turn ("here's my solution").
     // A system-design canvas works the same way: the diagram rides along on any change (layout
     // included), and a diagram alone is a valid turn, but only if the DESIGN changed (see
     // diagramContentChanged): a text-less turn that only moved nodes has nothing to say.
-    async function handleSend(textOverride?: string) {
-        const text = (textOverride ?? draft).trim();
+    function turnFields(sentCode: string | undefined, sentDiagram: DiagramDoc | undefined): TurnFields {
+        return {
+            ...(sentCode ? { code: sentCode, language } : {}),
+            ...(sentDiagram ? { diagram: sentDiagram } : {}),
+            ...(timeLimitMs !== null ? { turn_ms: takeTurnMs() } : {}),
+        };
+    }
+
+    // send a TYPED answer (POST /api/answer) — one iteration of the loop.
+    async function handleSend() {
+        const text = draft.trim();
         const sentCode = codeChanged ? code : undefined;
         const sentDiagram = diagramChanged ? diagram : undefined;
-        // Time ran out: this is the FINAL answer (the stopped recording's transcript, or the draft /
-        // code / diagram handleTimeUp sent), recorded with no interviewer reply, then graded.
+        // Time ran out: this is the FINAL answer (the draft / code / diagram handleTimeUp sent),
+        // recorded with no interviewer reply, then graded.
         if (timeUpRef.current) {
             await handleFinalAnswer(text, sentCode, sentDiagram);
             return;
         }
-        // Nothing to send: a pure-silence voice misfire (onCaptureStopped already raised `preparing`),
-        // or a terminal state. Release the flag so the "…" doesn't hang, and bail without POSTing.
-        if (!interviewId || (!text && !sentCode && !diagramContentChanged) || done || ended) {
+        // Nothing to send, or a terminal state: bail without POSTing.
+        if (!interviewId || (!text && !sentCode && !diagramContentChanged) || done || ended) return;
+        setDraft("");
+        await runTurn(text, sentCode, sentDiagram, async () => ({
+            text,
+            reply: await submitAnswer({ interview_id: interviewId, text, ...turnFields(sentCode, sentDiagram) }).unwrap(),
+        }));
+    }
+
+    // send a SPOKEN answer — the voice hook's combined stop+send. Normally ONE request
+    // (POST /api/answer/voice): the server transcribes and answers, and the candidate's words come
+    // back with the reply.
+    async function handleRecorded(audio: Blob, filename: string) {
+        const sentCode = codeChanged ? code : undefined;
+        const sentDiagram = diagramChanged ? diagram : undefined;
+        // Time ran out mid-recording: transcribe only (POST /api/transcribe), then record it as the
+        // FINAL answer with no interviewer reply. A failed transcription still grades the rest.
+        if (timeUpRef.current) {
+            let text = "";
+            try {
+                const form = new FormData();
+                form.append("audio", audio, filename);
+                text = (await transcribe(form).unwrap()).text.trim();
+            } catch (e) {
+                console.error("Failed to transcribe...", e);
+            }
+            await handleFinalAnswer(text, sentCode, sentDiagram);
+            return;
+        }
+        // A terminal state: release the flag onCaptureStopped raised so the "…" doesn't hang.
+        if (!interviewId || done || ended) {
             setPreparing(false);
             return;
         }
+        await runTurn(null, sentCode, sentDiagram, () =>
+            submitVoiceAnswer({
+                interview_id: interviewId,
+                audio,
+                filename,
+                fields: turnFields(sentCode, sentDiagram),
+            }).unwrap(),
+        );
+    }
+
+    // One interviewer turn, typed or spoken: show the candidate's line, send, then speak the reply.
+    // `shownText` is the answer when the page already has it (typed); null for a recording, whose
+    // words only arrive with the response. `request` returns the /answer/voice shape for both.
+    async function runTurn(
+        shownText: string | null,
+        sentCode: string | undefined,
+        sentDiagram: DiagramDoc | undefined,
+        request: () => Promise<VoiceAnswerResponse>,
+    ) {
         setPreparing(true); // typed-answer path starts the flow here (voice already raised it on capture-stop)
-        // Append the answer AND the interviewer's pending "thinking…" bubble in ONE update, UP FRONT
-        // (not after submitAnswer resolves). Keeping the pending line present for the whole request means
-        // there's never a render where `answering` has flipped false but the pending line isn't there yet
-        // — that gap briefly unhid the PREVIOUS question ("flash → back to thinking → real question").
+        // 1. Append the answer AND the interviewer's pending "thinking…" bubble in ONE update, UP FRONT
+        //    (not after the request resolves). Keeping the pending line present for the whole request
+        //    means there's never a render where the request has finished but the pending line isn't
+        //    there yet — that gap briefly unhid the PREVIOUS question ("flash → back to thinking → real
+        //    question"). A recording's line starts pending too and is filled when its words arrive.
+        //    The "you" line shows the same text + fence the server stores for the turn (and the same
+        //    marker for a diagram-only turn), tagged when it changed the design.
         const youId = nextId();
         const pendingId = nextId();
-        // The "you" line shows the same text + fence the server stores for the turn (and the same
-        // marker for a diagram-only turn), tagged when it changed the design.
-        setTranscript((t) => [
-            ...t,
-            {
-                id: youId,
-                who: "you",
-                text: withCodeFence(text, sentCode, language) || DIAGRAM_ONLY_ANSWER,
-                diagramUpdated: diagramContentChanged,
-            },
-            { id: pendingId, who: "interviewer", text: "", pending: true },
-        ]);
-        setDraft("");
+        const diagramUpdated = diagramContentChanged;
+        const answerText = (text: string) => withCodeFence(text, sentCode, language) || DIAGRAM_ONLY_ANSWER;
+        const youLine: TranscriptLine =
+            shownText === null
+                ? { id: youId, who: "you", text: "", pending: true, diagramUpdated }
+                : { id: youId, who: "you", text: answerText(shownText), diagramUpdated };
+        setTranscript((t) => [...t, youLine, { id: pendingId, who: "interviewer", text: "", pending: true }]);
+        // 2. The code and diagram count as sent; put them back if the turn doesn't record them.
         const previousSentCode = lastSentCode;
         if (sentCode) setLastSentCode(sentCode);
         const previousSentDiagram = lastSentDiagram;
         if (sentDiagram) setLastSentDiagram(sentDiagram);
-        let res;
+        function unsend() {
+            setLastSentCode(previousSentCode);
+            setLastSentDiagram(previousSentDiagram);
+        }
+        // 3. Send.
+        let res: VoiceAnswerResponse;
         try {
-            res = await submitAnswer({
-                interview_id: interviewId,
-                text,
-                ...(sentCode ? { code: sentCode, language } : {}),
-                ...(sentDiagram ? { diagram: sentDiagram } : {}),
-                ...(timeLimitMs !== null ? { turn_ms: takeTurnMs() } : {}),
-            }).unwrap();
+            res = await request();
         } catch (e) {
             // Surface the failure IN the pending bubble — don't leave it "thinking" forever, and don't
             // add a second interviewer line. (A 409 here would mean the interview finished under us —
             // rare, since we gate on `done`, but honest to show.) The code and diagram weren't
-            // recorded, so they count as unsent again and go with the retry.
+            // recorded, so they count as unsent again and go with the retry. A recording that was
+            // transcribed still shows what was heard; one that wasn't loses its empty line.
             console.error(e);
-            setLastSentCode(previousSentCode);
-            setLastSentDiagram(previousSentDiagram);
+            unsend();
+            if (shownText === null) {
+                const heard = heardTextFromError(e);
+                if (heard) fillAnswerLine(youId, answerText(heard));
+                else setTranscript((t) => t.filter((l) => l.id !== youId));
+            }
             revealLine(pendingId, "Sorry, I couldn't record that. Try again.");
             return;
         }
+        // 4. A silent recording (nothing said, nothing else changed): no turn was taken, so both lines
+        //    come back down and the mic unlocks.
+        if (res.reply === null) {
+            unsend();
+            setTranscript((t) => t.filter((l) => l.id !== youId && l.id !== pendingId));
+            setPreparing(false);
+            return;
+        }
+        if (shownText === null) fillAnswerLine(youId, answerText(res.text));
+        handleReply(res.reply, pendingId);
+    }
+
+    // The interviewer's reply to a recorded turn: follow the workspace to a new question, then speak it.
+    function handleReply(res: AnswerResponse, pendingId: number) {
         // Advanced to the next plan question. The workspace follows ITS type flags, not the previous
         // question's: a coding question opens the editor fresh on the new problem, a system-design one a
         // blank canvas, and either hides when the next question in a mixed Practice interview doesn't
@@ -460,8 +546,10 @@ export default function SessionPage() {
     // ── TIME'S UP ─────────────────────────────────────────────────────────────────────────────────
     // The countdown hit 0 (it only runs on the candidate's turn, so the interviewer is never mid-reply).
     // Whatever the candidate has in progress is still theirs to be graded on:
-    //   1. freeze the controls (timeUp) and flag handleSend's final-answer path (timeUpRef)
-    //   2. recording? stop it: its transcript arrives through onFinalTranscript -> handleSend
+    //   1. freeze the controls (timeUp) and flag the final-answer path in handleSend and
+    //      handleRecorded (timeUpRef)
+    //   2. recording? stop it: the recording arrives through onRecorded -> handleRecorded, which
+    //      transcribes it and sends it as the final answer
     //   3. otherwise handleSend() now: it sends the typed draft / changed code / changed diagram, or
     //      goes straight to grading when there's nothing (see handleFinalAnswer)
     function handleTimeUp() {
@@ -569,7 +657,7 @@ export default function SessionPage() {
                         listening={listening}
                         userSpeaking={userSpeaking}
                         speaking={speaking}
-                        // The single flow flag (mic-stop -> transcribe -> answer -> the next question's
+                        // The single flow flag (mic-stop -> transcribe + answer -> the next question's
                         // TTS begins). Drives the "thinking" indicator AND locks the mic so no new
                         // recording starts mid-preparation. No OR of transcribing/answering -> no gap.
                         preparing={preparing}
@@ -589,7 +677,6 @@ export default function SessionPage() {
                         setDraft={setDraft}
                         waiting={preparing}
                         answering={answering}
-                        transcribing={transcribing}
                         coding={hasCodeEditor}
                         // a turn can be code alone, or a changed design alone, so either enables Send
                         // with an empty draft (a layout-only move doesn't: the server would 400 it)
