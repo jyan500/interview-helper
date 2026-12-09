@@ -356,7 +356,6 @@ async def submit_voice_answer(
     # 2. transcribe and load the interview at the same time
     text, state = await asyncio.gather(transcribe_audio(audio), load_interview_state(interview_id))
     loaded = time.perf_counter()
-    log_perf("answer/voice: stt_and_load=%.2fs", loaded - started)
 
     # 3. the same turn /api/answer runs, with the transcript as its text
     req = AnswerRequest(interview_id=interview_id, text=text, **dict(turn_fields))
@@ -368,8 +367,9 @@ async def submit_voice_answer(
             time_used_ms = _time_used_after(state, req.turn_ms)
             if time_used_ms is not None:
                 await save_interview_state(interview_id, time_used_ms=time_used_ms)
+            log_perf("answer/voice: stt_and_load=%.2fs silent", loaded - started)
             return {"text": "", "reply": None}
-        reply = await _run_turn(req, state, started, loaded)
+        reply = await _run_turn(req, state, started, loaded, perf_label="answer/voice: stt_and_load")
     except HTTPException as exc:
         raise HTTPException(status_code=exc.status_code, detail={"message": exc.detail, "text": text}) from exc
     except AgentRunError as exc:
@@ -407,11 +407,16 @@ def _is_silent_turn(req: AnswerRequest, state: dict) -> bool:
     return not req.text.strip() and not has_code and _changed_diagram_text(req, state) is None
 
 
-async def _run_turn(req: AnswerRequest, state: dict, started: float, loaded: float) -> dict:
+async def _run_turn(req: AnswerRequest, state: dict, started: float, loaded: float,
+                    perf_label: str = "answer: load") -> dict:
     """Steps 2-5 of /api/answer, after the load and _check_turn: prepare the answer, let the model
     decide, then act on it and write the turn back (_finish_turn). Shared by /api/answer and
-    /api/answer/voice. `started`/`loaded` are the request's clock marks, for the PERF_LOG line
-    (on the voice route `load` is STT and the load together, since they overlap)."""
+    /api/answer/voice. `started`/`loaded` are the request's clock marks, for the PERF_LOG line;
+    `perf_label` opens that line and names the started->loaded stage, so each route logs one line:
+
+        answer: load=0.90s llm=1.21s db=1.23s total=3.40s ...
+        answer/voice: stt_and_load=5.08s llm=1.21s db=1.23s total=7.57s ...
+    """
     time_used_ms = _time_used_after(state, req.turn_ms)
 
     text, diagram_text = await _prepare_answer(req.interview_id, req, state)
@@ -459,8 +464,8 @@ async def _run_turn(req: AnswerRequest, state: dict, started: float, loaded: flo
         # validator retried, a full extra LLM round trip. db = every write after the LLM call.
         usage = result.usage
         log_perf(
-            "answer: load=%.2fs llm=%.2fs db=%.2fs total=%.2fs requests=%s input_tokens=%s output_tokens=%s",
-            loaded - started, llm_done - llm_started, time.perf_counter() - llm_done,
+            "%s=%.2fs llm=%.2fs db=%.2fs total=%.2fs requests=%s input_tokens=%s output_tokens=%s",
+            perf_label, loaded - started, llm_done - llm_started, time.perf_counter() - llm_done,
             time.perf_counter() - started, usage.requests, usage.input_tokens, usage.output_tokens,
         )
 
