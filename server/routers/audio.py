@@ -18,11 +18,11 @@ from fastapi.responses import StreamingResponse
 from google import genai
 from google.genai import errors as genai_errors
 from google.genai import types as genai_types
-from openai import AsyncOpenAI
 from pydantic import BaseModel
 
 from auth import require_user
 from perf import log_perf
+from routers.common import transcribe_audio
 
 router = APIRouter(tags=["audio"])
 
@@ -50,23 +50,9 @@ class TtsRequest(BaseModel):
 # an interview coach happily makes. The seam is identical either way (that's the point): the
 # body of this function is the ONLY thing that would change to go self-hosted.
 
-# Lazy singleton: AsyncOpenAI() reads OPENAI_API_KEY from the env (loaded by pydantic_agent's
-# load_dotenv, which grading.py's import chain triggers). Built on first use, not at module
-# load, so the app still boots for the text-only flow if the key isn't set yet — you only hit
-# the error when you actually transcribe. AsyncOpenAI so the call `await`s without blocking
-# the event loop.
-_openai_client: AsyncOpenAI | None = None
-
-
-def get_openai_client() -> AsyncOpenAI:
-    global _openai_client
-    if _openai_client is None:
-        if not os.environ.get("OPENAI_API_KEY"):
-            raise HTTPException(status_code=500, detail="OPENAI_API_KEY is not set in server/.env")
-        _openai_client = AsyncOpenAI()
-    return _openai_client
-
-
+# The OpenAI client, the STT model and the call itself live in routers/common.py (transcribe_audio):
+# /api/answer/voice transcribes the same way, in the same request as the turn.
+#
 # add `user_id: str = Depends(require_user)` here too, and note this one is
 # NOT about protecting data: there's no row and no owner, so there's nothing to authorize.
 # It's about protecting your WALLET. An open transcribe endpoint is a stranger's free
@@ -74,12 +60,10 @@ def get_openai_client() -> AsyncOpenAI:
 # origin. Any route that spends money on someone's behalf needs to know whose behalf.
 # (`user_id` will be unused in the body — that's fine and normal for a gate. /api/tts gets the
 # same treatment for the same reason.)
-# The STT model. whisper-1 and the gpt-4o-*-transcribe family shut down 2027-02-26 (OpenAI
-# deprecations page); gpt-transcribe is the listed drop-in: same /v1/audio/transcriptions call
-# shape, $0.0045/min vs whisper's $0.006.
-STT_MODEL = "gpt-transcribe"
-
-
+#
+# A normal voice turn doesn't come here any more: /api/answer/voice transcribes and runs the turn in
+# one request. This route is left for the transcript-only case, a timed interview's last answer
+# (it goes to /final-answer, which makes no LLM call).
 @router.post("/transcribe")
 async def transcribe(
     audio: UploadFile = File(...),
@@ -87,27 +71,7 @@ async def transcribe(
 ) -> dict:
     # The browser records ONE utterance (MediaRecorder -> a webm/opus Blob) and POSTs it as
     # multipart form-data under the field name "audio". FastAPI hands it to us as an UploadFile.
-    data = await audio.read()
-
-    if len(data) == 0:
-        return {"text": ""}
-
-    megabytes = len(data) / (1024**2)   # data is bytes -> len() IS the payload size in bytes
-    if megabytes > 10:
-        raise HTTPException(status_code=413, detail="Audio file is too large to transcribe")
-
-    # The file arg takes a (filename, bytes, content_type) tuple. The filename's extension
-    # is how the API infers the container, so keep the browser's (e.g. "answer.webm").
-    started = time.perf_counter()
-    result = await get_openai_client().audio.transcriptions.create(
-        model=STT_MODEL,
-        file=(audio.filename or "answer.webm", data, audio.content_type or "audio/webm"),
-        language="en"
-    )
-    log_perf("transcribe: model=%s stt=%.2fs bytes=%s", STT_MODEL, time.perf_counter() - started, len(data))
-
-    # Same shape the client's onResult(text) expects — mirrors the Web Speech path's output.
-    return {"text": result.text}
+    return {"text": await transcribe_audio(audio)}
 
 
 # ===========================================================================

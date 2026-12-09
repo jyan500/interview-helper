@@ -75,7 +75,9 @@ interaction style is a prompt.
   a `reference://` resource) — leveling bands + concept anchors, written in-house. Deterministic
   `question_id → brief`; no semantic retrieval.
 - **Seniority-aware:** entry/mid/senior get different questions and level-calibrated grading.
-- **Audio (cloud, behind `client/src/voice/`):** STT = OpenAI **`gpt-transcribe`**;
+- **Audio (cloud, behind `client/src/voice/`):** STT = OpenAI **`gpt-transcribe`** (`transcribe_audio`
+  in `routers/common.py`); a spoken turn is ONE request, `/api/answer/voice`, which transcribes and runs
+  the same turn as `/api/answer` (`/api/transcribe` alone is only for a timed interview's last recording);
   TTS = **`gemini-3.8-flash-lite-tts`**, streamed as raw PCM through the `/api/tts` proxy and played as
   it arrives (`voice/pcmClip.ts`), engine-switchable with a free browser `SpeechSynthesis` option. That swapping local→cloud was cheap is the adapter seam paying off.
 - **Deploy target:** SPA on Vercel (`vercel.json` SPA rewrite + `VITE_*` vars) · FastAPI on
@@ -86,7 +88,7 @@ interaction style is a prompt.
 - Cap `max_output_tokens` and the agent's `request_limit` — a voice loop that never ends is a runaway.
 - Log token counts + latency per turn.
 - STT/TTS and every grade are paid cloud calls — keep the Gemini spend cap in place and watch spend.
-  Paid endpoints (`/api/transcribe`, `/api/tts`) are wallet-gated behind `require_user`; never leave a
+  Paid endpoints (`/api/transcribe`, `/api/answer/voice`, `/api/tts`) are wallet-gated behind `require_user`; never leave a
   proxy open — an open proxy is a stranger's OpenAI bill.
 
 ## Working conventions

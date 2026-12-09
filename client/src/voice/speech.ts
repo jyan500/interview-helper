@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useTranscribeMutation, useTtsMutation } from "../api";
+import { useTtsMutation } from "../api";
 import { pickRecordingType, filenameFor, audioConstraints, toSpeechText } from "./helpers";
 import { createPcmClip } from "./pcmClip";
 import { TTS_CLIP_GAP_MS } from "../constants";
@@ -34,7 +34,7 @@ export type TtsEngine = "neural" | "browser";
 // ============================ Phase F — useSpeak() (engine-switchable TTS) ============================
 // speak() used to be a bare module function driving the OS SpeechSynthesis. Phase F routes TTS
 // through OUR /api/tts proxy, and per the "one place HTTP lives" rule that call goes through RTK
-// Query (useTtsMutation) — the same path the transcribe adapter takes. RTK Query hooks can only be
+// Query (useTtsMutation) — the same path the answer requests take. RTK Query hooks can only be
 // called during render, so speak() becomes a HOOK: useSpeak() returns the imperative speak(text) fn.
 //
 // THE CONTRACT IS PRESERVED WHERE IT MATTERS — the CALL SITES. App.tsx changes exactly ONE line
@@ -352,23 +352,25 @@ export function useSpeechRecognition(onResult: (text: string) => void) {
     return { supported, listening, start, stop };
 }
 
-// ============ Voice turn — record one spoken answer, transcribe it, hand it back ============
-// Capture raw mic audio -> POST to /api/transcribe (Whisper) -> use the text. On top of that spine:
+// ============ Voice turn — record one spoken answer and hand the recording back ============
+// Capture raw mic audio -> hand the finished recording to the page, which sends it (normally to
+// /api/answer/voice, which transcribes and answers in one request). On top of that spine:
 //   - it exposes the live `stream` in state so the page can watch it (useSpeaking's pulsing mic icon,
 //     useNoInputPrompt's "check your mic"),
-//   - "stop" means STOP + TRANSCRIBE + SUBMIT in one go (onFinalTranscript), so the UI drops the
-//     separate "Send answer" click for the spoken path.
+//   - "stop" means STOP + SEND in one go (onRecorded), so the UI drops the separate "Send answer"
+//     click for the spoken path.
 // The candidate always ends the turn: tap to start, tap to stop. Nothing auto-decides they're done.
 export function useVoiceTurn(opts: {
-    onFinalTranscript: (text: string) => void; // the page passes handleSend — the COMBINED stop+send
+    // the page's voice send: the COMBINED stop+send. `filename`'s extension matches the recording's
+    // container, which is how the STT API decodes it.
+    onRecorded: (audio: Blob, filename: string) => void;
     deviceId?: string | null; // chosen mic; null/undefined = system default (see audioConstraints)
-    // Fires the instant the recorder stops — i.e. the moment the candidate's answer ENDS, BEFORE
-    // transcription starts. Lets the page raise its single "interviewer is preparing" flag at the true
-    // start of the flow, spanning transcription too.
+    // Fires the instant the recorder stops — i.e. the moment the candidate's answer ENDS, before the
+    // recording is sent. Lets the page raise its single "interviewer is preparing" flag at the true
+    // start of the flow.
     onCaptureStopped?: () => void;
 }) {
-    const { onFinalTranscript, deviceId, onCaptureStopped } = opts;
-    const [transcribe, { isLoading: transcribing }] = useTranscribeMutation();
+    const { onRecorded, deviceId, onCaptureStopped } = opts;
 
     const [listening, setListening] = useState(false);
     // The live mic stream while recording, exposed so a consumer (useSpeaking) can watch the input
@@ -379,10 +381,10 @@ export function useVoiceTurn(opts: {
     const recorderRef = useRef<MediaRecorder | null>(null);
     const chunksRef = useRef<Blob[]>([]);
 
-    // onFinalTranscript is a fresh closure each render (it captures draft/interviewId on the page). Ref
+    // onRecorded is a fresh closure each render (it captures code/diagram/interviewId on the page). Ref
     // it so `start` below doesn't need it in its dep list and never goes stale.
-    const onFinalRef = useRef(onFinalTranscript);
-    onFinalRef.current = onFinalTranscript;
+    const onRecordedRef = useRef(onRecorded);
+    onRecordedRef.current = onRecorded;
     // Same treatment for onCaptureStopped, so `start`'s recorder.onstop closure always calls the latest.
     const onCaptureStoppedRef = useRef(onCaptureStopped);
     onCaptureStoppedRef.current = onCaptureStopped;
@@ -393,10 +395,10 @@ export function useVoiceTurn(opts: {
         !!navigator.mediaDevices?.getUserMedia &&
         typeof MediaRecorder !== "undefined";
 
-    // Open the mic + MediaRecorder on the CURRENT deviceId and wire its stop -> transcribe -> submit
-    // tail. Extracted from start() so restartCapture (mic swapped mid-turn) can re-open WITHOUT
-    // re-tripping the `listening` guard. Throws on a getUserMedia failure so the caller resets the button.
-    // On stop it routes the final text to onFinalRef (submit), NOT setDraft — the combined stop+send.
+    // Open the mic + MediaRecorder on the CURRENT deviceId and wire its stop -> send tail. Extracted
+    // from start() so restartCapture (mic swapped mid-turn) can re-open WITHOUT re-tripping the
+    // `listening` guard. Throws on a getUserMedia failure so the caller resets the button.
+    // On stop it hands the recording to onRecordedRef — the combined stop+send.
     const beginCapture = useCallback(async () => {
         // Pin the user-chosen mic (or system default). `exact` fails loudly if it's gone rather
         // than silently recording the wrong device — the silent-capture bug we debugged.
@@ -407,32 +409,22 @@ export function useVoiceTurn(opts: {
         const { mimeType } = pickRecordingType();
         const recorder = new MediaRecorder(s, mimeType ? { mimeType } : undefined);
         recorder.ondataavailable = (e) => { if (e.data.size > 0) chunksRef.current.push(e.data); };
-        recorder.onstop = async () => {
+        recorder.onstop = () => {
             s.getTracks().forEach((t) => t.stop()); // release the mic (the browser "recording" dot)
             // Clear the stream ONLY if a restart hasn't already swapped a fresh one in (guarding against a
             // late onstop nulling the new capture's stream); a normal stop always matches -> null.
             setStream((prev) => (prev === s ? null : prev));
-            onCaptureStoppedRef.current?.(); // answer ENDED, transcription about to begin -> flow start
-            try {
-                // recorder.mimeType is the source of truth; filename extension must match it (else
-                // Whisper mis-decodes -> "you" hallucination). See helpers.ts.
-                const type = recorder.mimeType || mimeType || "audio/webm";
-                const blob = new Blob(chunksRef.current, { type });
-                const form = new FormData();
-                form.append("audio", blob, filenameFor(type));
-                const data = await transcribe(form).unwrap();
-                onFinalRef.current((data.text ?? "").trim());
-            } catch (e) {
-                console.error("Failed to transcribe...", e);
-                onFinalRef.current(""); // failed -> hand back empty so the consumer releases its flow flag
-            }
-            // ALWAYS hand the result back (even ""). The consumer guards empty (a pure-silence misfire
-            // must not POST) AND uses the call to end its "preparing" flag; swallowing empty here would
-            // strand that flag on. Keeping the no-empty-POST rule is the consumer's job now, not ours.
+            onCaptureStoppedRef.current?.(); // answer ENDED, the recording is about to be sent -> flow start
+            // recorder.mimeType is the source of truth; filename extension must match it (else the STT
+            // mis-decodes -> "you" hallucination). See helpers.ts.
+            const type = recorder.mimeType || mimeType || "audio/webm";
+            // ALWAYS hand it over, even an empty one: the page's send ends its "preparing" flag, and a
+            // silent recording comes back from the server as "no turn".
+            onRecordedRef.current(new Blob(chunksRef.current, { type }), filenameFor(type));
         };
         recorderRef.current = recorder;
         recorder.start();
-    }, [deviceId, transcribe]);
+    }, [deviceId]);
 
     const start = useCallback(async () => {
         if (!supported || listening) return;
@@ -448,12 +440,12 @@ export function useVoiceTurn(opts: {
     // the candidate is fixing a wrong/silent mic (the "check your mic" prompt sent them to Settings), so
     // the audio up to now is unusable. A MediaRecorder is bound to the stream it opened with, so a mic
     // change is otherwise ignored until the next turn. We DETACH the old recorder's onstop (its
-    // transcribe+submit tail) and release its mic by hand, then re-open on the new device. `listening`
+    // send tail) and release its mic by hand, then re-open on the new device. `listening`
     // never drops, so the mic UI stays "recording" across the swap.
     const restartCapture = useCallback(async () => {
         const old = recorderRef.current;
         if (old && old.state !== "inactive") {
-            old.onstop = null; // bypass transcribe+submit — this clip is pre-fix silence, throw it away
+            old.onstop = null; // bypass send — this clip is pre-fix silence, throw it away
             old.stop();
             old.stream.getTracks().forEach((t) => t.stop()); // release the old mic (onstop normally does this)
         }
@@ -474,7 +466,7 @@ export function useVoiceTurn(opts: {
         if (changed && listening) restartCapture();
     }, [deviceId, listening, restartCapture]);
 
-    // stop = end the turn NOW: fires recorder.onstop -> transcribe -> submit. Called by the "stop" tap
+    // stop = end the turn NOW: fires recorder.onstop -> send. Called by the "stop" tap
     // and by a timed interview running out of time.
     const stop = useCallback(() => {
         recorderRef.current?.stop();
@@ -483,13 +475,13 @@ export function useVoiceTurn(opts: {
 
     // cancel = abandon the in-progress recording WITHOUT transcribing or submitting. This is the "pause
     // the mic" the candidate wants when switching from voice to text mid-recording: stop() would fire the
-    // transcribe+submit tail (posting a half-answer while they're typing), so instead we DETACH that tail
+    // send tail (posting a half-answer while they're typing), so instead we DETACH that tail
     // — the same onstop-nulling trick restartCapture uses to throw away pre-fix audio — and end at idle.
     // Switching back to voice waits for the next tap, like every other turn.
     const cancel = useCallback(() => {
         const rec = recorderRef.current;
         if (rec && rec.state !== "inactive") {
-            rec.onstop = null; // bypass transcribe+submit — this audio is discarded, not sent
+            rec.onstop = null; // bypass send — this audio is discarded, not sent
             rec.stop();
             rec.stream.getTracks().forEach((t) => t.stop()); // release the mic (onstop normally does this)
         }
@@ -498,5 +490,5 @@ export function useVoiceTurn(opts: {
         setListening(false);
     }, []);
 
-    return { supported, listening, transcribing, stream, start, stop, cancel };
+    return { supported, listening, stream, start, stop, cancel };
 }

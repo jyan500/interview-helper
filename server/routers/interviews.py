@@ -9,9 +9,9 @@ from __future__ import annotations
 import asyncio
 import time
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from fastapi_pagination import Params
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 # pydantic-ai owns the shape of `message_history`, so it also owns the (de)serialization.
 # Never hand-roll it: dump_python(msgs, mode="json") out, validate_python(raw) back in.
 # (Verified against pydantic-ai 2.13.0 — the repo's "check live API shapes" rule.)
@@ -53,7 +53,7 @@ from tools.questions import get_question
 from perf import log_perf
 # The system-design diagram canvas: the validated wire shape and its text form for the LLMs.
 from diagram import DiagramDoc, serialize_diagram, serialize_stored
-from routers.common import envelope_result, owned_job
+from routers.common import envelope_result, owned_job, transcribe_audio
 from routers.questions import QuestionOut
 
 router = APIRouter(tags=["interviews"])
@@ -78,9 +78,9 @@ class StartRequest(BaseModel):
     time_limit_minutes: int | None = None
 
 
-# What one candidate turn sends: shared by /api/answer and /api/interviews/{id}/final-answer.
-class AnswerBody(BaseModel):
-    text: str
+# Everything one candidate turn sends besides the answer's text. /api/answer/voice takes these as a
+# JSON form field next to the recording, since its text comes from transcription.
+class TurnFields(BaseModel):
     # A coding round's editor contents, sent with the turn when they changed. Appended to `text` as
     # a fenced block, so the model and the transcript both see the code. Nothing is executed.
     code: str | None = None
@@ -92,6 +92,11 @@ class AnswerBody(BaseModel):
     # A timed interview's clock: how long this turn was the CANDIDATE'S (the client measures it, and
     # stops it while the answer is transcribed or the interviewer thinks or speaks). Ignored when untimed.
     turn_ms: int | None = None
+
+
+# What one candidate turn sends: shared by /api/answer and /api/interviews/{id}/final-answer.
+class AnswerBody(TurnFields):
+    text: str
 
 
 class AnswerRequest(AnswerBody):
@@ -311,6 +316,73 @@ async def submit_answer(
     #    exists or it doesn't (the JSON store used to invent an empty one for a bad id).
     state = await load_interview_state(req.interview_id)
     loaded = time.perf_counter()
+    _check_turn(state, user_id)
+    return await _run_turn(req, state, started, loaded)
+
+
+# ===========================================================================
+# POST /api/answer/voice : a SPOKEN turn — transcribe + /api/answer in ONE request.
+#
+# The two-request version (/api/transcribe, then /api/answer with the text) paid a second browser
+# round trip and loaded the interview only after STT finished. Here the state load runs WHILE the
+# audio is transcribed, then the turn is exactly /api/answer's (_check_turn + _run_turn).
+#
+# Multipart, not JSON: `audio` is the recording, `fields` is TurnFields as a JSON string (code,
+# diagram, turn_ms), so the same model validates them as on the typed path.
+#
+# Response: {"text": <transcript>, "reply": <the /api/answer body>}. The client shows the candidate's
+# words only now, since it never had them. Two special cases:
+#   - nothing said and nothing else changed (a silent misfire) -> reply None, no LLM call, no write
+#   - any failure AFTER transcription -> detail = {"message", "text"}, so the words aren't lost
+#
+# ORDER NOTE: STT starts before the ownership check (that's the overlap). The caller is already an
+# authenticated user who could spend the same STT through /api/transcribe, so this opens no new wallet.
+# ===========================================================================
+@router.post("/answer/voice")
+async def submit_voice_answer(
+    interview_id: str = Form(...),
+    fields: str = Form("{}"),
+    audio: UploadFile = File(...),
+    user_id: str = Depends(require_user),
+) -> dict:
+    started = time.perf_counter()
+    # 1. validate the rest of the turn BEFORE anything is spent
+    try:
+        turn_fields = TurnFields.model_validate_json(fields)
+    except ValidationError as exc:
+        raise HTTPException(status_code=422,
+                            detail=exc.errors(include_url=False, include_context=False)) from exc
+
+    # 2. transcribe and load the interview at the same time
+    text, state = await asyncio.gather(transcribe_audio(audio), load_interview_state(interview_id))
+    loaded = time.perf_counter()
+
+    # 3. the same turn /api/answer runs, with the transcript as its text
+    req = AnswerRequest(interview_id=interview_id, text=text, **dict(turn_fields))
+    try:
+        _check_turn(state, user_id)
+        if _is_silent_turn(req, state):
+            # no turn is taken, but the candidate still spent the time: a timed interview's clock moves
+            # (like the answer-request exit), so those seconds aren't lost with the empty recording
+            time_used_ms = _time_used_after(state, req.turn_ms)
+            if time_used_ms is not None:
+                await save_interview_state(interview_id, time_used_ms=time_used_ms)
+            log_perf("answer/voice: stt_and_load=%.2fs silent", loaded - started)
+            return {"text": "", "reply": None}
+        reply = await _run_turn(req, state, started, loaded, perf_label="answer/voice: stt_and_load")
+    except HTTPException as exc:
+        raise HTTPException(status_code=exc.status_code, detail={"message": exc.detail, "text": text}) from exc
+    except AgentRunError as exc:
+        # the model failed (an API error, or no valid reply within its limits); nothing was written
+        raise HTTPException(status_code=502,
+                            detail={"message": "the interviewer couldn't reply, please try again",
+                                    "text": text}) from exc
+    return {"text": text, "reply": reply}
+
+
+def _check_turn(state: dict, user_id: str) -> None:
+    """The guards every interviewer turn passes before it spends anything: exists (404) -> owns (403)
+    -> not finished (409) -> not out of time (409)."""
     if not state["ok"]:
         raise HTTPException(status_code=404, detail="unknown interview")
 
@@ -326,6 +398,25 @@ async def submit_answer(
         # a timed interview's clock has run out: its last answer goes to /final-answer (no LLM call),
         # never through another interviewer turn
         raise HTTPException(status_code=409, detail="time is up for this interview")
+
+
+def _is_silent_turn(req: AnswerRequest, state: dict) -> bool:
+    """A voice turn with nothing in it: no words, no code, and no change to the design. The typed path
+    never sends one (the client checks first); a recording can't know it's silent until transcribed."""
+    has_code = req.code is not None and req.code.strip() != ""
+    return not req.text.strip() and not has_code and _changed_diagram_text(req, state) is None
+
+
+async def _run_turn(req: AnswerRequest, state: dict, started: float, loaded: float,
+                    perf_label: str = "answer: load") -> dict:
+    """Steps 2-5 of /api/answer, after the load and _check_turn: prepare the answer, let the model
+    decide, then act on it and write the turn back (_finish_turn). Shared by /api/answer and
+    /api/answer/voice. `started`/`loaded` are the request's clock marks, for the PERF_LOG line;
+    `perf_label` opens that line and names the started->loaded stage, so each route logs one line:
+
+        answer: load=0.90s llm=1.21s db=1.23s total=3.40s ...
+        answer/voice: stt_and_load=5.08s llm=1.21s db=1.23s total=7.57s ...
+    """
     time_used_ms = _time_used_after(state, req.turn_ms)
 
     text, diagram_text = await _prepare_answer(req.interview_id, req, state)
@@ -373,8 +464,8 @@ async def submit_answer(
         # validator retried, a full extra LLM round trip. db = every write after the LLM call.
         usage = result.usage
         log_perf(
-            "answer: load=%.2fs llm=%.2fs db=%.2fs total=%.2fs requests=%s input_tokens=%s output_tokens=%s",
-            loaded - started, llm_done - llm_started, time.perf_counter() - llm_done,
+            "%s=%.2fs llm=%.2fs db=%.2fs total=%.2fs requests=%s input_tokens=%s output_tokens=%s",
+            perf_label, loaded - started, llm_done - llm_started, time.perf_counter() - llm_done,
             time.perf_counter() - started, usage.requests, usage.input_tokens, usage.output_tokens,
         )
 
@@ -382,7 +473,7 @@ async def submit_answer(
 async def _finish_turn(req: AnswerRequest, state: dict, text: str, result, time_used_ms: int | None) -> dict:
     """Steps 3-5 of /api/answer: act on the model's decision and write the turn back.
 
-    Split out of submit_answer only so the route can time everything after the LLM call as one
+    Split out of _run_turn only so it can time everything after the LLM call as one
     `db` stage, across every exit path, with a single try/finally.
 
     `time_used_ms` is a timed interview's clock after this turn (None = untimed): EVERY exit writes it,
@@ -561,16 +652,10 @@ async def _prepare_answer(interview_id: str, body: AnswerBody, state: dict) -> t
         text = f"{text.rstrip()}\n\n{fence}" if text.strip() else fence
 
     # SYSTEM-DESIGN CANVAS — unlike code, the diagram is NOT folded into `text`: it's stored on the
-    # open turn (turns.diagram), and the model reads its serialize_diagram text. That text is added to
-    # the prompt only when it differs from the question's last diagram, so a turn that only moved
-    # nodes around neither costs tokens nor replays the same block into message_history.
-    # A diagram for a question without a canvas (a stale client) is ignored.
+    # open turn (turns.diagram), and the model reads its serialize_diagram text (see
+    # _changed_diagram_text). A diagram for a question without a canvas (a stale client) is ignored.
     diagram = body.diagram if state["current_has_diagram_canvas"] else None
-    diagram_text = None
-    if diagram is not None:
-        serialized = serialize_diagram(diagram)
-        if serialized != serialize_stored(state["current_diagram"]):
-            diagram_text = serialized
+    diagram_text = _changed_diagram_text(body, state)
 
     if not text.strip() and diagram_text is None:
         # Reject a blank BEFORE the LLM call: it would otherwise close the open turn with "" and
@@ -592,6 +677,19 @@ async def _prepare_answer(interview_id: str, body: AnswerBody, state: dict) -> t
     if not text.strip():
         text = "(updated the diagram)"
     return text, diagram_text
+
+
+def _changed_diagram_text(body: TurnFields, state: dict) -> str | None:
+    """The sent diagram's serialize_diagram text when the DESIGN changed since the question's last
+    diagram, else None (nothing sent, no canvas on this question, or only a layout move). Only a changed
+    design goes into the prompt, so moving nodes around neither costs tokens nor replays the same block
+    into message_history."""
+    if body.diagram is None or not state["current_has_diagram_canvas"]:
+        return None
+    serialized = serialize_diagram(body.diagram)
+    if serialized == serialize_stored(state["current_diagram"]):
+        return None
+    return serialized
 
 
 # ===========================================================================

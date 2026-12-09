@@ -180,11 +180,8 @@ export interface AnswerResponse {
     done?: boolean; // true once the client-driven loop exhausts the question bank
     question?: PlanQuestion; // present only when the turn ADVANCED to the next plan question
 }
-// One candidate turn, as /answer and /interviews/{id}/final-answer both take it (AnswerBody in
-// server/api.py). The interview_id is in the body for /answer and in the path for final-answer.
-export interface AnswerRequest {
-    interview_id: string;
-    text: string;
+// Everything a candidate turn sends besides its text (TurnFields in server/routers/interviews.py).
+export interface TurnFields {
     // A coding round's editor contents + language, appended server-side as a fenced block.
     code?: string;
     language?: string;
@@ -193,6 +190,27 @@ export interface AnswerRequest {
     diagram?: DiagramDoc;
     // A timed interview's clock: how long this turn was the candidate's (see useTurnCountdown).
     turn_ms?: number;
+}
+// One typed candidate turn, as /answer and /interviews/{id}/final-answer both take it (AnswerBody).
+// The interview_id is in the body for /answer and in the path for final-answer.
+export interface AnswerRequest extends TurnFields {
+    interview_id: string;
+    text: string;
+}
+// One SPOKEN turn for /answer/voice: the recording instead of the text, which the server transcribes
+// in the same request. Sent as multipart (the endpoint builds the FormData).
+export interface VoiceAnswerRequest {
+    interview_id: string;
+    audio: Blob;
+    filename: string; // its extension must match the recording's container (see filenameFor)
+    fields: TurnFields;
+}
+// The /answer/voice response: what the candidate said, and the interviewer's reply. `reply` is null
+// for a silent recording (nothing said, nothing else changed): no turn was taken.
+// A failure after transcription carries the words too, as `detail: { message, text }`.
+export interface VoiceAnswerResponse {
+    text: string;
+    reply: AnswerResponse | null;
 }
 
 // INTERVIEW SIMULATION — a round FORMAT a job can be simulated in (GET /api/round-types), mirroring
@@ -594,6 +612,18 @@ export const interviewApi = createApi({
             // what the banner surfaces.
             invalidatesTags: ["Interviews"],
         }),
+        // A spoken turn in ONE request: the server transcribes the recording and runs the same turn as
+        // submitAnswer (loading the interview while STT runs). The fields go as one JSON form field.
+        submitVoiceAnswer: builder.mutation<VoiceAnswerResponse, VoiceAnswerRequest>({
+            query: ({ interview_id, audio, filename, fields }) => {
+                const body = new FormData();
+                body.append("interview_id", interview_id);
+                body.append("fields", JSON.stringify(fields));
+                body.append("audio", audio, filename);
+                return { url: "/answer/voice", method: "POST", body };
+            },
+            invalidatesTags: ["Interviews"],
+        }),
         // A TIMED interview's last word: when the clock runs out mid-answer, record what the candidate
         // had and end the interview (no interviewer reply, no LLM call). The scorecard follows.
         submitFinalAnswer: builder.mutation<{ done: boolean }, AnswerRequest>({
@@ -613,8 +643,9 @@ export const interviewApi = createApi({
             invalidatesTags: ["Interviews", "Dashboard"],
         }),
         // Phase 5 robust STT — transcribe one recorded utterance via /api/transcribe (OpenAI
-        // Whisper). A mutation: it's a POST with a side effect (an API call), same instinct as the
+        // gpt-transcribe). A mutation: it's a POST with a side effect (an API call), same instinct as the
         // others. The arg is the FormData holding the audio blob; fetchBaseQuery ships it as-is.
+        // Only a timed interview's last answer uses it now; normal voice turns go to submitVoiceAnswer.
         transcribe: builder.mutation<TranscribeResponse, FormData>({
             query: (body) => ({ url: "/transcribe", method: "POST", body }),
         }),
@@ -886,6 +917,7 @@ export const interviewApi = createApi({
 export const {
     useStartInterviewMutation,
     useSubmitAnswerMutation,
+    useSubmitVoiceAnswerMutation,
     useSubmitFinalAnswerMutation,
     useGetScorecardMutation,
     useTranscribeMutation,

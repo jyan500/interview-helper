@@ -411,6 +411,26 @@ get different questions and level-calibrated feedback).
 
 ## CURRENT STATUS (resume point)
 
+*2026-12-07: **Spoken turns are one request** (branch `merge-transcribe-answer`, uncommitted; latency
+TODO 2). New `POST /api/answer/voice` (multipart: `interview_id`, `fields` = `TurnFields` as JSON,
+`audio`) transcribes the recording and loads the interview AT THE SAME TIME (`asyncio.gather`), then runs
+the same turn as `/api/answer`. That route is now `_check_turn` (404/403/409s) + `_run_turn` (prepare,
+LLM, `_finish_turn`, perf log), shared by both. Response `{text, reply}`: `reply` is null for a silent
+recording (no LLM call; a timed interview's clock still saves), and any failure after STT returns
+`detail: {message, text}` so the words aren't lost. STT moved to `routers/common.py`
+(`transcribe_audio`, `get_openai_client`, `STT_MODEL`); `/api/transcribe` stays only for a timed
+interview's last recording (it goes to `/final-answer`, no LLM). Client: `useVoiceTurn` hands back the
+recording (`onRecorded`) instead of transcribing; SessionPage's `handleSend` (typed) and `handleRecorded`
+(spoken) share `runTurn`, which adds the candidate's line as pending for a recording and fills it from the
+response. Text mode's "Transcribing…" button label is gone.
+Expected gain: one round trip plus the ~0.9s local state load hidden behind STT (less once the backend
+sits in Supabase's region). Verified free: stubbed route checks (overlap ~0.33s for two 0.3s stubs, 422
+before any STT, silence, timed-silence clock, 404/403/409/502 carry the text, typed `/api/answer` and
+`/api/transcribe` unchanged, 401); `npx tsc` + `vite build` clean.
+**Next action:** a live voice interview with `PERF_LOG=1` (compare `answer/voice: stt_and_load` + the
+`answer:` line against the old transcribe + answer numbers), one silent recording, one timed interview
+running out mid-recording, and a coding / system-design turn spoken with changed code or diagram.*
+
 *2026-12-03: **Streaming TTS on Gemini** (uncommitted). Replaces OpenAI `tts-1`, which shuts down
 **2027-01-06** with every other `/v1/audio/speech` model, and starts the voice while it downloads.
 `/api/tts` streams `gemini-3.8-flash-lite-tts` as raw PCM (24 kHz, 16-bit mono) and waits for the first
@@ -1936,7 +1956,7 @@ Live check after the DB fix (2026-10-05, PERF_LOG): `/api/answer` total is 2.7-4
 
 **Latency optimization TODOs (deferred, in priority order):**
 1. **Stream TTS.** ✅ DONE 2026-12-03, on Gemini instead of OpenAI and without a raw `fetch` (see CURRENT STATUS). The original sketch, now outdated: Same endpoint (`POST /v1/audio/speech`), but read it with `client.audio.speech.with_streaming_response.create(...)` + `resp.iter_bytes()` and return a FastAPI `StreamingResponse`. The `async with` goes INSIDE the generator so the upstream stays open while chunks are forwarded. Keep `stream_format` at its default `"audio"` (`"sse"` isn't supported for tts-1). Start with `mp3` into a client `MediaSource`; `pcm` + Web Audio is the lower-latency alternative. Errors after the first byte can't become a status code. The client needs a streaming `fetch` (an exception to the RTK-hook rule, since RTK only returns a finished blob), and `useSpeak`'s `onReady`, barge-in and `speaking` have to be rewired around the new playback. Expected gain: first sound in ~0.5s instead of 2.4-4.2s. Makes "speak the reaction first" and question-audio caching mostly unnecessary.
-2. **Merge transcribe + answer** into one voice request (multipart audio + interview_id). It transcribes, then runs the shared turn body. This saves one full client↔server round trip and a re-upload per turn.
+2. **Merge transcribe + answer** into one voice request (multipart audio + interview_id). It transcribes, then runs the shared turn body. This saves one full client↔server round trip and a re-upload per turn. ✅ DONE 2026-12-07 as `POST /api/answer/voice`, with the state load running during STT (see CURRENT STATUS).
 
 **Next, latency Phase 2** (the full roadmap is in the plan file, `right-now-i-m-struggling-quirky-swing.md`):
 - One transaction for a turn's writes (`record_answer` + `save_interview_state` + `open_turn`).

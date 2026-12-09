@@ -588,6 +588,17 @@ export function errorDetail(e: unknown): string | null {
 }
 
 /**
+ * What the candidate said, off a failed /answer/voice call: the server transcribes first, so a failure
+ * after that carries the words as `detail: { message, text }`. "" when there are none (the
+ * transcription itself failed, or a network error).
+ * e.g. { status: 502, data: { detail: { message: "…", text: "I'd shard by user" } } } -> "I'd shard by user"
+ */
+export function heardTextFromError(e: unknown): string {
+    const detail = (e as { data?: { detail?: { text?: unknown } } })?.data?.detail;
+    return typeof detail?.text === "string" ? detail.text : "";
+}
+
+/**
  * The two-part name for an interview wherever one is labelled (tables, the resume banner, the detail
  * and session headers): company · round for a job simulation, role · level for a bank interview. The
  * simulation fields are null on a bank interview, which is what picks the fallback.

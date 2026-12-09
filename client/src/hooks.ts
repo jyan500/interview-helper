@@ -485,15 +485,15 @@ export function useSectionFilters(prefix: string): SectionFilters {
  *   lastTickRef    (ref)   when the clock last booked time, or null while paused
  *
  * RETURNS `remainingMs` (null when untimed) and `takeTurnMs()`: the time accrued since the last take,
- * reset to 0 as it's taken. handleSend calls it once per answer.
+ * reset to 0 as it's taken. The page calls it once per answer sent.
  *
  * EXAMPLE, a voice turn in a 15-minute interview:
  *   - the interviewer finishes speaking -> running = true, the clock ticks
  *   - the candidate talks for 42s, the mic stops -> onCaptureStopped raises `preparing` -> running =
  *     false: the clock pauses and books its last partial tick (~42_000ms unreported)
- *   - transcription takes 2s: not counted (still paused)
- *   - handleSend -> takeTurnMs() returns ~42_000, sent as turn_ms; the server adds it
- *   - the LLM and TTS run with the clock still paused; when the speaking ends, it resumes
+ *   - handleRecorded -> takeTurnMs() returns ~42_000, sent as turn_ms with the recording; the server
+ *     adds it
+ *   - transcription, the LLM and TTS run with the clock still paused; when the speaking ends, it resumes
  *
  * TRADEOFFS: a refresh mid-turn loses that turn's unsent seconds (the server only hears about time with
  * an answer), which errs in the candidate's favor. And the client is trusted to measure (only it knows
@@ -561,7 +561,7 @@ export function useTurnCountdown({
         onExpireRef.current();
     }, [limitMs, spentMs]);
 
-    // TAKE this turn's time for the answer being sent. It books the partial tick first: handleSend runs
+    // TAKE this turn's time for the answer being sent. It books the partial tick first: the send runs
     // BEFORE React re-renders with `preparing` raised, so the pause cleanup above hasn't booked it yet.
     const takeTurnMs = useCallback(() => {
         book();
