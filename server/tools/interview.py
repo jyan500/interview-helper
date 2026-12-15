@@ -50,6 +50,7 @@ from datetime import datetime, timedelta, timezone
 from fastapi_pagination import Params
 from fastapi_pagination.ext.sqlalchemy import apaginate
 from sqlalchemy import and_, delete, func, or_, select, update
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import selectinload
 
 from db.engine import get_session
@@ -99,9 +100,11 @@ def plan_question(slug: str, text: str, qtype: QuestionType) -> dict:
 async def _insert_generated_questions(
     db, generated: list[dict], job_row: Job, level_row: Level
 ) -> list[Question] | None:
-    """Stage a simulation round's generated questions (+ one brief each) in `db`'s open transaction
-    and return them in ask order — or None if an item's `type_slug` isn't a real question type (the
-    generator's output is constrained to live slugs, so that's a vocab race, not an expected path).
+    """Stage a simulation round's generated questions in `db`'s open transaction and return them in
+    ask order — or None if an item's `type_slug` isn't a real question type (the generator's output is
+    constrained to live slugs, so that's a vocab race, not an expected path).
+
+    No briefs: they're written after kickoff (list_unbriefed_round_questions + save_reference_brief).
 
     No `question_roles` rows, on purpose: every bank read (browse, default plan) joins through that
     table, so a generated question can never surface outside its own interview."""
@@ -122,13 +125,74 @@ async def _insert_generated_questions(
         )
         db.add(question)
         questions.append(question)
-    # FLUSH so Postgres assigns each question's autoincrement id — the briefs below and the caller's
-    # InterviewQuestion rows both need it. The briefs themselves need no flush: nothing reads their
-    # ids, and the caller's commit() flushes everything still pending, all in the one transaction.
+    # FLUSH so Postgres assigns each question's autoincrement id — the caller's InterviewQuestion rows
+    # need it.
     await db.flush()
-    for question, item in zip(questions, generated):
-        db.add(ReferenceBrief(question_id=question.id, brief=item["brief"]))
     return questions
+
+
+async def list_unbriefed_round_questions(interview_id: str) -> dict:
+    """A Job interview's generated plan questions that have no grading brief yet, in ask order, plus
+    the job + round context a brief is written from. Called right after kickoff (to write them) and
+    at the start of grading (to write any the first pass missed).
+
+    A generated question is one tagged with a job (`questions.job_id`); bank questions in a Practice
+    interview are never listed, so an un-briefed bank question isn't sent to the brief writer.
+
+        Job interview, 2 questions, neither briefed ->
+            {"context": {"company": "Stripe", "title": "Software Engineer", "summary": "...",
+                         "level_name": "Mid", "round_name": "Coding"},
+             "questions": [{"question_pk": 41, "text": "...", "type_name": "Coding"}, {...}]}
+        Practice interview, or every brief already written -> {"context": None, "questions": []}
+    """
+    async with get_session() as db:
+        # 1. the interview's job + round context (None for a Practice interview)
+        context_row = (await db.execute(
+            select(Job.company, Job.title, Job.summary, Level.name, RoundType.name)
+            .select_from(Interview)
+            .join(Job, Job.id == Interview.job_id)
+            .join(Level, Level.id == Interview.level_id)
+            .join(RoundType, RoundType.id == Interview.round_type_id)
+            .where(Interview.slug == interview_id)
+        )).one_or_none()
+        if context_row is None:
+            return {"context": None, "questions": []}
+
+        # 2. its plan questions with a job and no reference_briefs row (outer join, brief missing)
+        rows = (await db.execute(
+            select(Question.id, Question.text, QuestionType.name)
+            .join(InterviewQuestion, InterviewQuestion.question_id == Question.id)
+            .join(Interview, Interview.id == InterviewQuestion.interview_id)
+            .join(QuestionType, QuestionType.id == Question.type_id)
+            .outerjoin(ReferenceBrief, ReferenceBrief.question_id == Question.id)
+            .where(and_(
+                Interview.slug == interview_id,
+                Question.job_id.is_not(None),
+                ReferenceBrief.id.is_(None),
+            ))
+            .order_by(InterviewQuestion.position)
+        )).all()
+
+    company, title, summary, level_name, round_name = context_row
+    return {
+        "context": {"company": company, "title": title, "summary": summary,
+                    "level_name": level_name, "round_name": round_name},
+        "questions": [{"question_pk": question_pk, "text": text, "type_name": type_name}
+                      for question_pk, text, type_name in rows],
+    }
+
+
+async def save_reference_brief(question_pk: int, brief: str) -> None:
+    """Store one question's grading brief, unless it already has one. The post-kickoff pass and the
+    grading fallback can both be writing the same brief (a very short interview); the unique index on
+    `question_id` lets the first one in win and the second do nothing, instead of raising."""
+    async with get_session() as db:
+        await db.execute(
+            pg_insert(ReferenceBrief)
+            .values(question_id=question_pk, brief=brief)
+            .on_conflict_do_nothing(index_elements=["question_id"])
+        )
+        await db.commit()
 
 
 async def list_recent_round_questions(
@@ -188,10 +252,11 @@ async def create_interview(
     refuses a None owner. The string goes straight into a Uuid column; SQLAlchemy parses it.
 
     INTERVIEW SIMULATION: pass `job` + `round_type` (slugs) + `generated` (the round generator's
-    questions, dicts of {text, type_slug, brief}) together. Then, in the SAME transaction, each
+    questions, dicts of {text, title, type_slug}) together. Then, in the SAME transaction, each
     generated item becomes a real `questions` row (slug `gen-<hex>`, its own type, this level, tagged
-    with the job and paired with NO role — which is what keeps it out of every bank read) plus a
-    `reference_briefs` row, and THOSE are the frozen plan instead of build_interview_plan's pick.
+    with the job and paired with NO role — which is what keeps it out of every bank read), and THOSE
+    are the frozen plan instead of build_interview_plan's pick. Their `reference_briefs` rows are
+    written after kickoff, so the candidate doesn't wait on them (list_unbriefed_round_questions).
     From here the turn loop and the grader can't tell a simulation from a bank interview. The caller
     checks job ownership before spending on generation.
 

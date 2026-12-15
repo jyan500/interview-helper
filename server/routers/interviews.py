@@ -7,9 +7,10 @@ anything.
 from __future__ import annotations
 
 import asyncio
+import logging
 import time
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, UploadFile
 from fastapi_pagination import Params
 from pydantic import BaseModel, ValidationError
 # pydantic-ai owns the shape of `message_history`, so it also owns the (de)serialization.
@@ -25,7 +26,7 @@ from pydantic_ai.usage import UsageLimits
 # GEMINI_API_KEY / OPENAI_API_KEY in the environment for this process.
 from grading import AnswerGrade, aggregate, grade_one, turn_agent
 # Interview simulation — the round generator.
-from simulation import generate_round
+from simulation import generate_round, generate_round_brief
 from prompts import behavioral_interview, simulation_interview
 # Phase B — identity. `require_user` turns the Authorization header into a user id (or 401);
 # `require_ownership` is the second, separate question (403). See auth.py.
@@ -38,11 +39,13 @@ from tools.interview import (
     get_scorecard,
     list_interviews,
     list_recent_round_questions,
+    list_unbriefed_round_questions,
     load_grading_context,
     load_interview_state,
     load_resume_payload,
     save_interview_state,
     save_open_turn_diagram,
+    save_reference_brief,
     save_scorecard,
 )
 from tools.background import format_candidate_background
@@ -57,6 +60,9 @@ from routers.common import envelope_result, owned_job, transcribe_audio
 from routers.questions import QuestionOut
 
 router = APIRouter(tags=["interviews"])
+
+# uvicorn's logger (as in routers/audio.py): a failed brief is worth a line even with PERF_LOG off.
+log = logging.getLogger("uvicorn.error")
 
 
 # The time limits offered at kickoff, in minutes (the SPA's TIME_LIMIT_OPTIONS mirrors these).
@@ -127,8 +133,42 @@ class ScorecardRequest(BaseModel):
 # is the WHOLE story: there's no existing row to own yet, so there is nothing to authorize.
 # The user id it captures here is what makes every OTHER route's ownership check possible.
 # ===========================================================================
+async def _write_missing_briefs(interview_id: str) -> None:
+    """Write the grading brief of every generated question in this interview that has none yet.
+
+    Run twice per Job interview: as a background task right after kickoff (the normal path, so the
+    candidate never waits on the briefs), and again at the start of /api/scorecard, where it finds
+    nothing in the normal case and costs one SELECT. The second call covers a restart or a failed
+    brief. A Practice interview has no generated questions, so both calls are a no-op.
+
+    A brief that still fails is logged and skipped: grade_one grades an un-briefed question on the
+    rubric alone, so the scorecard is less grounded but not lost."""
+    # 1. what's missing, with the job + round context the briefs are written from
+    missing = await list_unbriefed_round_questions(interview_id)
+    context, questions = missing["context"], missing["questions"]
+    if not questions:
+        return
+
+    # 2. one brief per question, concurrently; an exception comes back in its slot instead of
+    #    cancelling the others
+    briefs = await asyncio.gather(
+        *(generate_round_brief(question["text"], question["type_name"], **context)
+          for question in questions),
+        return_exceptions=True,
+    )
+
+    # 3. store each one that was written (a brief already stored by the other caller is kept)
+    for question, brief in zip(questions, briefs):
+        if isinstance(brief, Exception):
+            log.warning("round brief failed for interview %s, question %s: %r",
+                        interview_id, question["question_pk"], brief)
+            continue
+        await save_reference_brief(question["question_pk"], brief)
+
+
 @router.post("/interview")
 async def start_interview(
+    background_tasks: BackgroundTasks,
     req: StartRequest = StartRequest(),
     user_id: str = Depends(require_user),
 ) -> dict:
@@ -245,6 +285,12 @@ async def start_interview(
     # at answer time) is what lets the transcript record the exact prompt shown — see the Turn docstring.
     await commit_turn(interview_id, current_qid=first_qid, followups_used=0,
                       open_qid=first_qid, open_prompt=first_qtext)
+
+    # A Job interview's grading briefs are written AFTER this response goes out: only the grader reads
+    # them, and writing them in the round call was most of the kickoff wait. FastAPI runs the task
+    # once the response is sent; /api/scorecard writes any it didn't finish.
+    if req.job is not None:
+        background_tasks.add_task(_write_missing_briefs, interview_id)
 
     # present the first question verbatim (short canned lead-in; the bank text is authoritative).
     # `default_selection` lets the SPA note that a default set was chosen (they'd saved nothing);
@@ -763,6 +809,10 @@ async def scorecard(
         # grade-at-end. Note this is a distinction the JSON store COULDN'T make: a missing file
         # and an empty one looked identical.
         raise HTTPException(status_code=404, detail="no recorded answers for this interview")
+
+    # 1b. a Job interview's briefs are written after kickoff; write any that pass didn't (a restart,
+    #     a failed call, or an interview graded before it finished). One SELECT when nothing's missing.
+    await _write_missing_briefs(req.interview_id)
 
     # 2. the rubrics, per question KIND: each answer is graded on its QUESTION TYPE's rubric, the same
     #    in a Practice and a Job interview (a coding answer on Code correctness and Complexity

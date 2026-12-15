@@ -411,6 +411,28 @@ get different questions and level-calibrated feedback).
 
 ## CURRENT STATUS (resume point)
 
+*2026-12-14: **Job-interview kickoff no longer writes grading briefs** (branch
+`further-backend-optimizations`, uncommitted). Job kickoff took 10-15s; the round call wrote every
+question AND a multi-hundred-word brief each, and only the grader reads briefs. Now `round_agent` writes
+questions only (max_tokens 8000 -> 4000); a coding question carries a short hidden `approach` (optimal
+approach + complexity) before its examples, keeping the reason-before-examples order the brief used to
+give (validated: required for coding, empty otherwise). Briefs come from the new `round_brief_agent` /
+`generate_round_brief` (simulation.py), one call per question, concurrently, in
+`_write_missing_briefs` (routers/interviews.py): run as a FastAPI `BackgroundTasks` task after the
+kickoff response (Job interviews only), and again at the top of `/api/scorecard` as the fallback (one
+SELECT when nothing's missing). Data layer: `list_unbriefed_round_questions` +
+`save_reference_brief` (INSERT ... ON CONFLICT DO NOTHING, so both callers can race) in
+tools/interview.py; `_insert_generated_questions` no longer writes briefs. A brief that still fails is
+logged (`uvicorn.error` warning) and graded rubric-only, as `grade_one` already allows. No schema or
+client change.
+Verified free: `import api`; the output schema; against the dev DB (read-only), an existing Job interview
+lists nothing missing, Practice/unknown list nothing, ON CONFLICT leaves an existing brief untouched;
+stubbed helper: concurrent calls, one failure logged while the other saves, empty list = no LLM call.
+**Next action:** live check with `PERF_LOG=1` (~10 grader-model calls): one coding and one behavioral Job
+round; compare `round_generate[...]` latency/output tokens with before, confirm `round_brief_generate`
+lines land after the response, read one brief of each kind, then grade one and confirm no extra brief
+calls at scorecard. Confirm 4000 max_tokens fits a two-question coding round.*
+
 *2026-12-07: **Spoken turns are one request** (branch `merge-transcribe-answer`, uncommitted; latency
 TODO 2). New `POST /api/answer/voice` (multipart: `interview_id`, `fields` = `TurnFields` as JSON,
 `audio`) transcribes the recording and loads the interview AT THE SAME TIME (`asyncio.gather`), then runs
