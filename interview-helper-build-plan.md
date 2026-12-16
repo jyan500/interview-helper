@@ -411,6 +411,19 @@ get different questions and level-calibrated feedback).
 
 ## CURRENT STATUS (resume point)
 
+*2026-12-15: **Question evals, Phase 1 (test the judge) DONE** (branch `prompt-evals`, uncommitted). New
+`server/evals/`: `judge.py` (OpenAI `gpt-6.1-terra` at medium effort labels a coding question; it never sees the
+job level or the writer's technique), `run_code.py` (runs the judge's Python solution in a restricted process,
+so example results are computed), `checks.py` (free text rules), `golden.json` (the 12 stored coding questions
+since 2026-10-27, hand-labelled) and `calibrate.py`. Results land in `evals/runs/` (gitignored).
+Labels reviewed. Difficulty is LeetCode's scale (1 Easy, 3 Medium, 5 Hard), which fixed Sliding Window
+Minimum (3 -> 5). Calibration, 24 calls, $0.040: every known false explanation, broken example and leaked
+method caught, no false alarms on those; difficulty 11/12. Misses: one self-correcting explanation not called
+rambling (it was flagged false), and Edit Distance rated 5 (we label it 3-4; LeetCode moved it Hard -> Medium,
+so a re-rated problem may get its old rating). Terra high and `gpt-6.2-sol` medium were no better overall.
+**Next action:** Phase 2: `jobs.json`, `generate.py`, `score.py` and the baseline (coding + system design).
+No prompt changes until it's reviewed.*
+
 *2026-12-14: **Job-interview kickoff no longer writes grading briefs** (branch
 `further-backend-optimizations`, uncommitted). Job kickoff took 10-15s; the round call wrote every
 question AND a multi-hundred-word brief each, and only the grader reads briefs. Now `round_agent` writes

@@ -1,2 +1,5 @@
 # Local-only dev/test seeders (fake data written straight to the DB) — never committed.
 seed_test/
+
+# Eval outputs (generated questions + judge results): local only.
+evals/runs/
