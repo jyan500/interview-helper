@@ -411,6 +411,23 @@ get different questions and level-calibrated feedback).
 
 ## CURRENT STATUS (resume point)
 
+*2026-12-16: **Question evals, Phase 2 (baseline) DONE** (branch `prompt-evals`, uncommitted). `evals/jobs.json`
+(4 invented companies x 3 levels), `generate.py` (real `generate_round`, one simulated candidate per level with
+history), `score.py` (judge + markdown report; `--report-only` is free). Run: 24 coding rounds, 12 design
+questions; judge cost $0.17. Full report: `server/evals/runs/baseline-report.md` (gitignored). Hand-checked rates:
+- **Explanations:** 13 of 46 questions show a false one (14 flagged, 1 rejected by hand). 9 sit beside a right
+  result, which `check_examples` never looks at; the other 4 were written by the checker itself.
+- **Results:** 3 of 92 wrong (a 4th flag had several valid answers). The writer got 19 wrong; the checker fixed 18,
+  left 1 wrong, and broke 2 that were right.
+- **Difficulty:** 0 of 8 senior second questions are above Medium; 6 of 16 entry questions are Medium.
+- **Variety:** pairs differ (22 of 23), but 9 of 46 repeat a problem from that candidate's last 10 questions, and
+  hash-map + intervals + monotonic-stack + two-pointers are 34 of 46.
+- **Statements:** 13 of 46 flagged for a missing rule, mostly whether touching intervals overlap; some are nitpicks.
+- **System design:** all 4 mid questions read as senior, and only 1 of 4 senior questions was rated above its mid
+  version. All 12 spell out requirements. These judge labels were not calibrated, only read through by hand.
+- **Other:** 1 of 24 coding rounds failed to generate; one round's titles ended in ", Type: coding".
+**Next action:** Phase 3: pick the fixes with the numbers above, then re-run and compare with the baseline.*
+
 *2026-12-15: **Question evals, Phase 1 (test the judge) DONE** (branch `prompt-evals`, uncommitted). New
 `server/evals/`: `judge.py` (OpenAI `gpt-6.1-terra` at medium effort labels a coding question; it never sees the
 job level or the writer's technique), `run_code.py` (runs the judge's Python solution in a restricted process,
