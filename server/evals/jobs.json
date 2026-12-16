@@ -1,0 +1,45 @@
+{
+  "levels": {
+    "entry": {
+      "level_name": "Entry level",
+      "title": "Junior {role}",
+      "seniority": "The role asks for 0 to 2 years of experience, internships included. You will pick up well-scoped tickets, learn the codebase with a mentor, write tests, and grow into owning small features."
+    },
+    "mid": {
+      "level_name": "Mid level",
+      "title": "{role}",
+      "seniority": "The role asks for 3 to 5 years of experience. You will own features from design to production, make sensible tradeoffs within an existing architecture, review code, and share the on-call rotation."
+    },
+    "senior": {
+      "level_name": "Senior",
+      "title": "Senior {role}",
+      "seniority": "The role asks for 8 or more years of experience. You will set technical direction for the team, lead the design of systems that span several services, plan for scale and failure, and mentor other engineers."
+    }
+  },
+  "companies": [
+    {
+      "company": "Larkfield Health",
+      "role": "Backend Engineer",
+      "domain": "Online appointment booking, reminders and waitlists for independent medical clinics.",
+      "summary": "Larkfield Health builds scheduling software for independent medical clinics: online appointment booking, patient reminders, provider calendars and waitlists. The scheduling team owns the booking API and the services that keep provider calendars in sync with the record systems clinics already use. Responsibilities include building and operating REST APIs, modelling appointment and availability data, integrating with third-party health record systems, and protecting patient data. {seniority} Required skills are Python, PostgreSQL, REST API design and automated testing; experience with message queues, AWS and healthcare data standards is a plus. The company describes its culture as careful and low-ego, and says that a missed appointment is a patient who did not get care."
+    },
+    {
+      "company": "Tessellate Audio",
+      "role": "Full-Stack Engineer",
+      "domain": "Podcast hosting: episode upload and processing, distribution to listening apps, and listening analytics for creators.",
+      "summary": "Tessellate Audio is a podcast hosting company. Creators upload episodes, which are processed, distributed to listening apps, and measured through download and listening analytics. The creator tools team owns the upload flow, the episode editor and the analytics dashboard. Responsibilities include building React interfaces, the Node.js services behind them, media processing jobs and reporting queries over large volumes of playback events. {seniority} Required skills are TypeScript, React, Node.js and SQL; experience with audio or video processing, content delivery networks and data warehouses is a plus. The company values shipping small improvements often, talking to creators directly, and writing things down."
+    },
+    {
+      "company": "Gridwell Energy",
+      "role": "Software Engineer",
+      "domain": "Monitoring home energy use and coordinating home batteries, solar panels and chargers for electricity utilities.",
+      "summary": "Gridwell Energy helps households and electricity utilities balance demand. Its devices report home energy use, solar output and battery charge, and its platform decides when batteries and car chargers should draw or supply power. The platform team owns device connectivity, the readings pipeline and the control service that sends instructions to homes. Responsibilities include ingesting device readings, storing and querying time-series data, building control and alerting services, and working with firmware engineers. {seniority} Required skills are Go or Java, SQL, and experience building networked services; knowledge of MQTT, Kafka, time-series databases and Kubernetes is a plus. The company values safety, measured rollouts and plain communication with non-engineers."
+    },
+    {
+      "company": "Paperlane",
+      "role": "Full-Stack Engineer",
+      "domain": "Contract drafting for small businesses: shared editing, approvals, electronic signatures and a record of every change.",
+      "summary": "Paperlane makes contract software for small businesses. Teams draft contracts together in a shared editor, route them for approval, collect electronic signatures and keep a searchable record of every change. The documents team owns the editor, the approval workflow and the signing service. Responsibilities include building a responsive editing interface, the APIs and data model for documents and versions, permission checks, and notifications to everyone involved in a contract. {seniority} Required skills are TypeScript, React, a backend language such as Python or Java, and relational databases; experience with real-time collaboration, full-text search and document formats is a plus. The company values clarity, accessibility and respect for the customer's time."
+    }
+  ]
+}
