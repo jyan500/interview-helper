@@ -1,0 +1,50 @@
+{
+  "slug": "cb-find-target-in-rotated-sorted-array",
+  "title": "Search a Rotated Sorted List",
+  "text": "nums was sorted in increasing order with no duplicates, then rotated: some number of elements from its start (possibly none) were moved, in order, to its end. Given nums and a target, return the index of target in nums, or -1 if it is not there. Your solution must run in O(log n) time.",
+  "signature": "searchRotated(nums: list of integers, target: integer) -> integer",
+  "constraints": [
+    "1 <= nums.length <= 5000",
+    "-10^4 <= nums[i], target <= 10^4",
+    "All values are different"
+  ],
+  "examples": [
+    {
+      "input": {
+        "nums": [
+          4,
+          5,
+          6,
+          7,
+          0,
+          1,
+          2
+        ],
+        "target": 0
+      },
+      "explanation": "0 is at index 4."
+    },
+    {
+      "input": {
+        "nums": [
+          4,
+          5,
+          6,
+          7,
+          0,
+          1,
+          2
+        ],
+        "target": 3
+      },
+      "explanation": "3 is not in the list."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(nums, target):\n    low, high = 0, len(nums) - 1\n    while low <= high:\n        middle = (low + high) // 2\n        if nums[middle] == target:\n            return middle\n        if nums[low] <= nums[middle]:\n            if nums[low] <= target < nums[middle]:\n                high = middle - 1\n            else:\n                low = middle + 1\n        else:\n            if nums[middle] < target <= nums[high]:\n                low = middle + 1\n            else:\n                high = middle - 1\n    return -1\n",
+  "brute": "def solve(nums, target):\n    return nums.index(target) if target in nums else -1\n",
+  "random_input": "def random_input(rng):\n    values = sorted(rng.sample(range(-10, 10), rng.randint(1, 8)))\n    shift = rng.randrange(len(values))\n    return {'nums': values[shift:] + values[:shift], 'target': rng.randint(-11, 11)}\n",
+  "level": "mid",
+  "category": "Binary Search",
+  "source_name": "Search In Rotated Sorted Array"
+}

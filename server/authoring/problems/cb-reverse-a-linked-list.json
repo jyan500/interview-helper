@@ -1,0 +1,41 @@
+{
+  "slug": "cb-reverse-a-linked-list",
+  "title": "Reverse a Singly Linked List",
+  "text": "Given the head of a singly linked list, reverse the list in place and return the new head.",
+  "signature": "reverseList(head: head node of a singly linked list) -> head node of the reversed list",
+  "constraints": [
+    "The examples write a linked list as its values from head to tail",
+    "The list has between 0 and 5000 nodes",
+    "-5000 <= node value <= 5000"
+  ],
+  "examples": [
+    {
+      "input": {
+        "head": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "explanation": "The last node, 5, becomes the head, and every link points the other way."
+    },
+    {
+      "input": {
+        "head": [
+          1,
+          2
+        ]
+      },
+      "explanation": "Node 2 now points to node 1, which points to nothing."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(head):\n    # nodes as [value, next]; reverse the links, then read the values back out\n    nodes = None\n    for value in reversed(head):\n        nodes = [value, nodes]\n    previous = None\n    current = nodes\n    while current is not None:\n        following = current[1]\n        current[1] = previous\n        previous = current\n        current = following\n    values = []\n    while previous is not None:\n        values.append(previous[0])\n        previous = previous[1]\n    return values\n",
+  "brute": "def solve(head):\n    return list(reversed(head))\n",
+  "random_input": "def random_input(rng):\n    return {'head': [rng.randint(-9, 9) for _ in range(rng.randint(0, 7))]}\n",
+  "level": "entry",
+  "category": "Linked List",
+  "source_name": "Reverse Linked List"
+}

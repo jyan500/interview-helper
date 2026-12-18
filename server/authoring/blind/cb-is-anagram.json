@@ -1,0 +1,1 @@
+{"code": "from collections import Counter\n\ndef solve(s, t):\n    return Counter(s) == Counter(t)\n", "guessed_rules": []}

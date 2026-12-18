@@ -1,0 +1,1 @@
+{"code": "def solve(n):\n    a, b = 1, 1\n    for _ in range(n - 1):\n        a, b = b, a + b\n    return b\n", "guessed_rules": []}

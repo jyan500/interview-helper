@@ -1,0 +1,31 @@
+{
+  "slug": "cb-validate-parentheses",
+  "title": "Balanced Brackets",
+  "text": "Given a string made only of the characters ( ) [ ] { }, return true if it is valid and false otherwise. It is valid when every opening bracket is closed by a bracket of the same type, the most recently opened bracket is always the first to close, and every closing bracket has a matching opening bracket.",
+  "signature": "isValid(s: string) -> boolean",
+  "constraints": [
+    "1 <= s.length <= 10^4",
+    "s contains only the characters ( ) [ ] { }"
+  ],
+  "examples": [
+    {
+      "input": {
+        "s": "([]{})"
+      },
+      "explanation": "[ ] and { } close inside ( ), each by its own type."
+    },
+    {
+      "input": {
+        "s": "([)]"
+      },
+      "explanation": "The ) arrives while [ is the most recently opened bracket."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(s):\n    pairs = {')': '(', ']': '[', '}': '{'}\n    stack = []\n    for character in s:\n        if character in pairs:\n            if not stack or stack.pop() != pairs[character]:\n                return False\n        else:\n            stack.append(character)\n    return not stack\n",
+  "brute": "def solve(s):\n    previous = None\n    while previous != s:\n        previous = s\n        s = s.replace('()', '').replace('[]', '').replace('{}', '')\n    return s == ''\n",
+  "random_input": "def random_input(rng):\n    if rng.random() < 0.5:\n        return {'s': ''.join(rng.choice('()[]{}') for _ in range(rng.randint(1, 8)))}\n    # build a valid string, then maybe change one character\n    def build(depth):\n        out = ''\n        for _ in range(rng.randint(1, 2)):\n            opening, closing = rng.choice(('()', '[]', '{}'))\n            inner = build(depth - 1) if depth > 0 and rng.random() < 0.5 else ''\n            out += opening + inner + closing\n        return out\n    s = build(2)\n    if rng.random() < 0.5:\n        i = rng.randrange(len(s))\n        s = s[:i] + rng.choice('()[]{}') + s[i + 1:]\n    return {'s': s}\n",
+  "level": "entry",
+  "category": "Stack",
+  "source_name": "Valid Parentheses"
+}

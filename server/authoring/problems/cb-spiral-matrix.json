@@ -1,0 +1,71 @@
+{
+  "slug": "cb-spiral-matrix",
+  "title": "Spiral Order of a Matrix",
+  "text": "Given a matrix, return all of its values in spiral order: start at the top-left value, go right along the top row, down the right column, left along the bottom row and up the left column, then repeat the same on the remaining inner rectangle until every value has been taken.",
+  "signature": "spiralOrder(matrix: list of lists of integers) -> list of integers",
+  "constraints": [
+    "1 <= rows, columns <= 10",
+    "-100 <= matrix[r][c] <= 100"
+  ],
+  "examples": [
+    {
+      "input": {
+        "matrix": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            4,
+            5,
+            6
+          ],
+          [
+            7,
+            8,
+            9
+          ]
+        ]
+      },
+      "explanation": "The outer ring gives 1, 2, 3, 6, 9, 8, 7, 4, and the center 5 comes last."
+    },
+    {
+      "input": {
+        "matrix": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            5,
+            6,
+            7,
+            8
+          ],
+          [
+            9,
+            10,
+            11,
+            12
+          ]
+        ]
+      },
+      "explanation": "The outer ring ends at 5, then the inner row gives 6 and 7."
+    }
+  ],
+  "compare": "exact",
+  "diagram": "def diagram(matrix):\n    return draw_grid(matrix)\n",
+  "diagram_examples": [
+    0,
+    1
+  ],
+  "solve": "def solve(matrix):\n    top, bottom, left, right = 0, len(matrix) - 1, 0, len(matrix[0]) - 1\n    order = []\n    while top <= bottom and left <= right:\n        for c in range(left, right + 1):\n            order.append(matrix[top][c])\n        for r in range(top + 1, bottom + 1):\n            order.append(matrix[r][right])\n        if top < bottom:\n            for c in range(right - 1, left - 1, -1):\n                order.append(matrix[bottom][c])\n        if left < right:\n            for r in range(bottom - 1, top, -1):\n                order.append(matrix[r][left])\n        top, bottom, left, right = top + 1, bottom - 1, left + 1, right - 1\n    return order\n",
+  "brute": "def solve(matrix):\n    # walk, turning right whenever the next cell is outside or already taken\n    rows, columns = len(matrix), len(matrix[0])\n    taken = set()\n    directions = [(0, 1), (1, 0), (0, -1), (-1, 0)]\n    r = c = d = 0\n    order = []\n    for _ in range(rows * columns):\n        order.append(matrix[r][c])\n        taken.add((r, c))\n        nr, nc = r + directions[d][0], c + directions[d][1]\n        if not (0 <= nr < rows and 0 <= nc < columns) or (nr, nc) in taken:\n            d = (d + 1) % 4\n            nr, nc = r + directions[d][0], c + directions[d][1]\n        r, c = nr, nc\n    return order\n",
+  "random_input": "def random_input(rng):\n    rows, columns = rng.randint(1, 5), rng.randint(1, 5)\n    return {'matrix': [[rng.randint(-9, 9) for _ in range(columns)] for _ in range(rows)]}\n",
+  "level": "mid",
+  "category": "Math & Geometry",
+  "source_name": "Spiral Matrix"
+}

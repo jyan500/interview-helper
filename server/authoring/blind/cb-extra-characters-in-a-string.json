@@ -1,0 +1,1 @@
+{"code": "def solve(s, words):\n    wordset = set(words)\n    n = len(s)\n    dp = [0] * (n + 1)\n    for i in range(n - 1, -1, -1):\n        best = 1 + dp[i + 1]\n        for j in range(i + 1, n + 1):\n            if s[i:j] in wordset and dp[j] < best:\n                best = dp[j]\n        dp[i] = best\n    return dp[0]\n", "guessed_rules": []}

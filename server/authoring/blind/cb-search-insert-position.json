@@ -1,0 +1,1 @@
+{"code": "from bisect import bisect_left\n\ndef solve(nums, target):\n    return bisect_left(nums, target)\n", "guessed_rules": []}

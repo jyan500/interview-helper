@@ -1,0 +1,1 @@
+{"code": "def solve(nums, k):\n    last = {}\n    for i in range(len(nums)):\n        x = nums[i]\n        if x in last and i - last[x] <= k:\n            return True\n        last[x] = i\n    return False\n", "guessed_rules": []}

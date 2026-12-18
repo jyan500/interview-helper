@@ -1,0 +1,46 @@
+{
+  "slug": "cb-contains-duplicate-ii",
+  "title": "Nearby Duplicate Values",
+  "text": "Given a list of integers nums and an integer k, return true if two different positions i and j hold the same value and are at most k apart (|i - j| <= k), and false otherwise.",
+  "signature": "hasNearbyDuplicate(nums: list of integers, k: integer) -> boolean",
+  "constraints": [
+    "1 <= nums.length <= 10^5",
+    "-10^9 <= nums[i] <= 10^9",
+    "0 <= k <= 10^5"
+  ],
+  "examples": [
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          1
+        ],
+        "k": 3
+      },
+      "explanation": "The two 1s are at indices 0 and 3, which are 3 apart."
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          1,
+          2,
+          3
+        ],
+        "k": 2
+      },
+      "explanation": "Every pair of equal values is 3 positions apart, more than 2."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(nums, k):\n    last_seen = {}\n    for i, value in enumerate(nums):\n        if value in last_seen and i - last_seen[value] <= k:\n            return True\n        last_seen[value] = i\n    return False\n",
+  "brute": "def solve(nums, k):\n    for i in range(len(nums)):\n        for j in range(i + 1, len(nums)):\n            if nums[i] == nums[j] and j - i <= k:\n                return True\n    return False\n",
+  "random_input": "def random_input(rng):\n    return {'nums': [rng.randint(0, 4) for _ in range(rng.randint(1, 8))], 'k': rng.randint(0, 4)}\n",
+  "level": "entry",
+  "category": "Sliding Window",
+  "source_name": "Contains Duplicate II"
+}

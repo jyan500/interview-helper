@@ -1,0 +1,42 @@
+{
+  "slug": "cb-subarray-sum-equals-k",
+  "title": "Count Subarrays With a Given Sum",
+  "text": "Given a list of integers nums and an integer k, return how many contiguous, non-empty subarrays of nums add up to exactly k.",
+  "signature": "countSubarrays(nums: list of integers, k: integer) -> integer",
+  "constraints": [
+    "1 <= nums.length <= 2 * 10^4",
+    "-1000 <= nums[i] <= 1000",
+    "-10^7 <= k <= 10^7"
+  ],
+  "examples": [
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1
+        ],
+        "k": 2
+      },
+      "explanation": "The subarrays at positions 0 to 1 and 1 to 2 both add up to 2."
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3
+        ],
+        "k": 3
+      },
+      "explanation": "[1, 2] and [3] both add up to 3."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(nums, k):\n    seen = {0: 1}\n    running = 0\n    count = 0\n    for value in nums:\n        running += value\n        count += seen.get(running - k, 0)\n        seen[running] = seen.get(running, 0) + 1\n    return count\n",
+  "brute": "def solve(nums, k):\n    count = 0\n    for start in range(len(nums)):\n        for end in range(start, len(nums)):\n            if sum(nums[start:end + 1]) == k:\n                count += 1\n    return count\n",
+  "random_input": "def random_input(rng):\n    return {'nums': [rng.randint(-3, 3) for _ in range(rng.randint(1, 8))], 'k': rng.randint(-3, 4)}\n",
+  "level": "mid",
+  "category": "Arrays & Hashing",
+  "source_name": "Subarray Sum Equals K"
+}

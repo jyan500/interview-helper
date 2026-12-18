@@ -1,0 +1,45 @@
+{
+  "slug": "cb-sliding-window-maximum",
+  "title": "Maximum of Every Window",
+  "text": "Given a list nums and an integer k, return the maximum of every window of k consecutive values, from the leftmost window to the rightmost.",
+  "signature": "windowMaximums(nums: list of integers, k: integer) -> list of integers",
+  "constraints": [
+    "1 <= nums.length <= 10^5",
+    "-10^4 <= nums[i] <= 10^4",
+    "1 <= k <= nums.length"
+  ],
+  "examples": [
+    {
+      "input": {
+        "nums": [
+          4,
+          2,
+          12,
+          3,
+          8,
+          1,
+          7
+        ],
+        "k": 3
+      },
+      "explanation": "The first three windows all contain 12, and the last two, 3 8 1 and 8 1 7, have maximum 8."
+    },
+    {
+      "input": {
+        "nums": [
+          9,
+          1
+        ],
+        "k": 1
+      },
+      "explanation": "Each window holds a single value."
+    }
+  ],
+  "compare": "exact",
+  "solve": "from collections import deque\n\ndef solve(nums, k):\n    window = deque()\n    maximums = []\n    for i, value in enumerate(nums):\n        while window and nums[window[-1]] <= value:\n            window.pop()\n        window.append(i)\n        if window[0] <= i - k:\n            window.popleft()\n        if i >= k - 1:\n            maximums.append(nums[window[0]])\n    return maximums\n",
+  "brute": "def solve(nums, k):\n    return [max(nums[i:i + k]) for i in range(len(nums) - k + 1)]\n",
+  "random_input": "def random_input(rng):\n    nums = [rng.randint(-5, 5) for _ in range(rng.randint(1, 9))]\n    return {'nums': nums, 'k': rng.randint(1, len(nums))}\n",
+  "level": "senior",
+  "category": "Sliding Window",
+  "source_name": "Sliding Window Maximum"
+}

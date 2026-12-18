@@ -1,0 +1,1 @@
+{"code": "def solve(head, n):\n    idx = len(head) - n\n    return head[:idx] + head[idx + 1:]\n", "guessed_rules": []}

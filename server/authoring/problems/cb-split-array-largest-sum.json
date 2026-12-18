@@ -1,0 +1,46 @@
+{
+  "slug": "cb-split-array-largest-sum",
+  "title": "Split Into Parts With the Smallest Largest Sum",
+  "text": "Split the list nums into exactly k non-empty contiguous parts. Among all ways to split it, return the smallest possible value of the largest part's sum.",
+  "signature": "smallestLargestSum(nums: list of integers, k: integer) -> integer",
+  "constraints": [
+    "1 <= nums.length <= 1000",
+    "0 <= nums[i] <= 10^6",
+    "1 <= k <= min(50, nums.length)"
+  ],
+  "examples": [
+    {
+      "input": {
+        "nums": [
+          7,
+          2,
+          5,
+          10,
+          8
+        ],
+        "k": 2
+      },
+      "explanation": "[7, 2, 5] and [10, 8] have sums 14 and 18, and no split does better than 18."
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "k": 2
+      },
+      "explanation": "[1, 2, 3] and [4, 5] have sums 6 and 9."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(nums, k):\n    def parts_needed(limit):\n        parts, running = 1, 0\n        for value in nums:\n            if running + value > limit:\n                parts += 1\n                running = 0\n            running += value\n        return parts\n    low, high = max(nums), sum(nums)\n    while low < high:\n        middle = (low + high) // 2\n        if parts_needed(middle) <= k:\n            high = middle\n        else:\n            low = middle + 1\n    return low\n",
+  "brute": "from itertools import combinations\n\ndef solve(nums, k):\n    best = None\n    for cuts in combinations(range(1, len(nums)), k - 1):\n        bounds = [0, *cuts, len(nums)]\n        largest = max(sum(nums[a:b]) for a, b in zip(bounds, bounds[1:]))\n        if best is None or largest < best:\n            best = largest\n    return best\n",
+  "random_input": "def random_input(rng):\n    nums = [rng.randint(0, 9) for _ in range(rng.randint(1, 7))]\n    return {'nums': nums, 'k': rng.randint(1, len(nums))}\n",
+  "level": "senior",
+  "category": "Binary Search",
+  "source_name": "Split Array Largest Sum"
+}

@@ -1,0 +1,55 @@
+{
+  "slug": "cb-balanced-binary-tree",
+  "title": "Height-Balanced Tree Check",
+  "level": "entry",
+  "category": "Trees",
+  "source_name": "Balanced Binary Tree",
+  "text": "Given the root of a binary tree, return true if it is height-balanced: at every node, the heights of the left and right subtrees differ by at most 1. An empty tree is balanced.",
+  "signature": "isBalanced(root: root node of a binary tree) -> boolean",
+  "constraints": [
+    "The examples write the tree in level order, with null for a missing child",
+    "The tree has between 0 and 5000 nodes",
+    "-10^4 <= node value <= 10^4"
+  ],
+  "examples": [
+    {
+      "input": {
+        "root": [
+          3,
+          9,
+          20,
+          null,
+          null,
+          15,
+          7
+        ]
+      },
+      "explanation": "The root's subtrees have heights 1 and 2, and every other node is balanced too."
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          2,
+          2,
+          3,
+          3,
+          null,
+          null,
+          4,
+          4
+        ]
+      },
+      "explanation": "The root's left subtree has height 3 and its right subtree height 1."
+    }
+  ],
+  "compare": "exact",
+  "solve": "from collections import deque\n\ndef build(values):\n    # node = [value, left, right]\n    if not values or values[0] is None:\n        return None\n    root = [values[0], None, None]\n    queue = deque([root])\n    i = 1\n    while queue and i < len(values):\n        node = queue.popleft()\n        for side in (1, 2):\n            if i < len(values) and values[i] is not None:\n                child = [values[i], None, None]\n                node[side] = child\n                queue.append(child)\n            i += 1\n    return root\n\ndef solve(root):\n    tree = build(root)\n    # height of a balanced subtree, or -1 as soon as any subtree is unbalanced (iterative, post-order)\n    heights = {}\n    stack = [(tree, False)]\n    while stack:\n        node, children_done = stack.pop()\n        if node is None:\n            continue\n        if not children_done:\n            stack.append((node, True))\n            stack.append((node[1], False))\n            stack.append((node[2], False))\n            continue\n        left = heights.get(id(node[1]), 0) if node[1] is not None else 0\n        right = heights.get(id(node[2]), 0) if node[2] is not None else 0\n        if left == -1 or right == -1 or abs(left - right) > 1:\n            return False\n        heights[id(node)] = 1 + max(left, right)\n    return True\n",
+  "brute": "def solve(root):\n    # rebuild by position: children of the k-th present node are the next two slots after the ones used so far\n    nodes = []\n    if root and root[0] is not None:\n        nodes = [[root[0], None, None]]\n        present = [nodes[0]]\n        slot = 1\n        k = 0\n        while k < len(present):\n            parent = present[k]\n            for side in (1, 2):\n                if slot < len(root) and root[slot] is not None:\n                    child = [root[slot], None, None]\n                    parent[side] = child\n                    present.append(child)\n                slot += 1\n            k += 1\n        nodes = present\n\n    def height(node):\n        if node is None:\n            return 0\n        return 1 + max(height(node[1]), height(node[2]))\n\n    for node in nodes:\n        if abs(height(node[1]) - height(node[2])) > 1:\n            return False\n    return True\n",
+  "random_input": "def random_input(rng):\n    def grow(depth):\n        if depth == 0 or rng.random() < 0.25:\n            return None\n        return [rng.randint(-9, 9), grow(depth - 1), grow(depth - 1)]\n    tree = grow(rng.randint(0, 6))\n    # serialize in level order, children listed only for present nodes, trailing nulls dropped\n    values = []\n    level = [tree]\n    while level:\n        next_level = []\n        for node in level:\n            if node is None:\n                values.append(None)\n            else:\n                values.append(node[0])\n                next_level.append(node[1])\n                next_level.append(node[2])\n        level = next_level\n    while values and values[-1] is None:\n        values.pop()\n    return {'root': values}\n",
+  "diagram": "def diagram(root):\n    return draw_tree(root)\n",
+  "diagram_examples": [
+    0,
+    1
+  ]
+}

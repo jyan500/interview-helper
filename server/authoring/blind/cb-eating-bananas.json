@@ -1,0 +1,1 @@
+{"code": "def solve(piles, h):\n    lo = 1\n    hi = max(piles)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        hours = 0\n        for p in piles:\n            hours += (p + mid - 1) // mid\n        if hours <= h:\n            hi = mid\n        else:\n            lo = mid + 1\n    return lo\n", "guessed_rules": []}

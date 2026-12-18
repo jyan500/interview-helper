@@ -1,0 +1,43 @@
+{
+  "slug": "cb-remove-node-from-end-of-linked-list",
+  "title": "Remove the Nth Node From the End",
+  "text": "Given the head of a singly linked list and an integer n, remove the n-th node counting from the end of the list (n = 1 is the last node), and return the head of the resulting list.",
+  "signature": "removeFromEnd(head: head node of a singly linked list, n: integer) -> head node of the resulting list",
+  "constraints": [
+    "The examples write a linked list as its values from head to tail",
+    "The list has between 1 and 30 nodes",
+    "0 <= node value <= 100",
+    "1 <= n <= the number of nodes"
+  ],
+  "examples": [
+    {
+      "input": {
+        "head": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "n": 2
+      },
+      "explanation": "The second node from the end holds 4, so it is removed."
+    },
+    {
+      "input": {
+        "head": [
+          1
+        ],
+        "n": 1
+      },
+      "explanation": "Removing the only node leaves an empty list."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(head, n):\n    # nodes as [value, next]; two pointers n apart from a dummy node\n    dummy = [None, None]\n    tail = dummy\n    for value in head:\n        tail[1] = [value, None]\n        tail = tail[1]\n    lead = trail = dummy\n    for _ in range(n):\n        lead = lead[1]\n    while lead[1] is not None:\n        lead = lead[1]\n        trail = trail[1]\n    trail[1] = trail[1][1]\n    values = []\n    node = dummy[1]\n    while node is not None:\n        values.append(node[0])\n        node = node[1]\n    return values\n",
+  "brute": "def solve(head, n):\n    position = len(head) - n\n    return head[:position] + head[position + 1:]\n",
+  "random_input": "def random_input(rng):\n    head = [rng.randint(0, 9) for _ in range(rng.randint(1, 8))]\n    return {'head': head, 'n': rng.randint(1, len(head))}\n",
+  "level": "mid",
+  "category": "Linked List",
+  "source_name": "Remove Nth Node From End of List"
+}

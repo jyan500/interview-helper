@@ -1,0 +1,48 @@
+{
+  "slug": "cb-word-ladder",
+  "title": "Shortest Word Ladder",
+  "text": "A ladder from begin to end is a sequence of words that starts with begin, ends with end, and where each word after the first is in words and differs from the word before it in exactly one letter position. Return the number of words in the shortest ladder, counting both begin and end, or 0 if no ladder exists. begin itself does not need to be in words.",
+  "signature": "ladderLength(begin: string, end: string, words: list of strings) -> integer",
+  "constraints": [
+    "1 <= begin.length <= 10",
+    "end and every word have the same length as begin",
+    "1 <= words.length <= 5000",
+    "All words are lowercase, all different, and begin != end"
+  ],
+  "examples": [
+    {
+      "input": {
+        "begin": "cold",
+        "end": "warm",
+        "words": [
+          "cord",
+          "card",
+          "ward",
+          "warm",
+          "worm",
+          "word",
+          "wore"
+        ]
+      },
+      "explanation": "One shortest ladder is cold, cord, card, ward, warm."
+    },
+    {
+      "input": {
+        "begin": "abc",
+        "end": "xyz",
+        "words": [
+          "abd",
+          "xyz"
+        ]
+      },
+      "explanation": "No chain of one-letter changes through the list connects abc to xyz."
+    }
+  ],
+  "compare": "exact",
+  "solve": "from collections import deque\n\ndef solve(begin, end, words):\n    remaining = set(words)\n    if end not in remaining:\n        return 0\n    queue = deque([(begin, 1)])\n    remaining.discard(begin)\n    while queue:\n        word, length = queue.popleft()\n        if word == end:\n            return length\n        for i in range(len(word)):\n            for letter in 'abcdefghijklmnopqrstuvwxyz':\n                candidate = word[:i] + letter + word[i + 1:]\n                if candidate in remaining:\n                    remaining.discard(candidate)\n                    queue.append((candidate, length + 1))\n    return 0\n",
+  "brute": "def solve(begin, end, words):\n    def one_apart(a, b):\n        return sum(x != y for x, y in zip(a, b)) == 1\n    # relax distances until nothing changes\n    distance = {begin: 1}\n    changed = True\n    while changed:\n        changed = False\n        for word in words:\n            for known, d in list(distance.items()):\n                if one_apart(known, word) and distance.get(word, 10 ** 9) > d + 1:\n                    distance[word] = d + 1\n                    changed = True\n    return distance.get(end, 0) if end in words else 0\n",
+  "random_input": "def random_input(rng):\n    length = rng.randint(1, 3)\n    pool = list({''.join(rng.choice('ab') for _ in range(length)) for _ in range(8)})\n    begin = ''.join(rng.choice('ab') for _ in range(length))\n    end = rng.choice(pool)\n    if end == begin:\n        end = ''.join('b' if ch == 'a' else 'a' for ch in begin)\n    words = rng.sample(pool, rng.randint(1, len(pool)))\n    if rng.random() < 0.7 and end not in words:\n        words.append(end)\n    return {'begin': begin, 'end': end, 'words': words}\n",
+  "level": "senior",
+  "category": "Graphs",
+  "source_name": "Word Ladder"
+}

@@ -1,0 +1,31 @@
+{
+  "slug": "cb-longest-substring-without-duplicates",
+  "title": "Longest Run of Distinct Characters",
+  "text": "Given a string s, return the length of the longest substring (a contiguous run of characters) in which no character appears more than once.",
+  "signature": "longestDistinctRun(s: string) -> integer",
+  "constraints": [
+    "0 <= s.length <= 5 * 10^4",
+    "s contains English letters, digits, symbols and spaces"
+  ],
+  "examples": [
+    {
+      "input": {
+        "s": "abcabcbb"
+      },
+      "explanation": "abc is the longest run with no repeated character."
+    },
+    {
+      "input": {
+        "s": "pwwkew"
+      },
+      "explanation": "wke has length 3; pwke has no repeats but isn't contiguous."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(s):\n    last = {}\n    start = best = 0\n    for i, character in enumerate(s):\n        if character in last and last[character] >= start:\n            start = last[character] + 1\n        last[character] = i\n        best = max(best, i - start + 1)\n    return best\n",
+  "brute": "def solve(s):\n    best = 0\n    for i in range(len(s)):\n        for j in range(i, len(s)):\n            if len(set(s[i:j + 1])) == j - i + 1:\n                best = max(best, j - i + 1)\n    return best\n",
+  "random_input": "def random_input(rng):\n    return {'s': ''.join(rng.choice('abc d') for _ in range(rng.randint(0, 9)))}\n",
+  "level": "mid",
+  "category": "Sliding Window",
+  "source_name": "Longest Substring Without Repeating Characters"
+}

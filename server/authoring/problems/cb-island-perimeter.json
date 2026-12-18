@@ -1,0 +1,71 @@
+{
+  "slug": "cb-island-perimeter",
+  "title": "Island Shoreline Length",
+  "text": "grid is a rectangle of cells where 1 is land and 0 is water. The land cells form one island: every land cell can reach every other through land cells that are up, down, left or right of each other. Each cell is a 1 by 1 square. Return the island's perimeter: the number of cell sides with land on one side and water or the edge of the grid on the other. In the pictures, # is land and . is water.",
+  "signature": "islandPerimeter(grid: list of lists of integers) -> integer",
+  "constraints": [
+    "1 <= rows, columns <= 100",
+    "grid[r][c] is 0 or 1",
+    "There is at least one land cell, and all land cells are connected"
+  ],
+  "examples": [
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            0
+          ]
+        ]
+      },
+      "explanation": "The 7 land cells have 28 sides, and 12 of them face another land cell, leaving 16."
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "explanation": "The 3 land cells have 12 sides, and 4 of them face another land cell, leaving 8."
+    }
+  ],
+  "compare": "exact",
+  "diagram": "def diagram(grid):\n    return '\\n'.join(' '.join('#' if cell else '.' for cell in row) for row in grid)\n",
+  "diagram_examples": [
+    0,
+    1
+  ],
+  "solve": "def solve(grid):\n    land = shared = 0\n    for r in range(len(grid)):\n        for c in range(len(grid[0])):\n            if grid[r][c]:\n                land += 1\n                if r + 1 < len(grid) and grid[r + 1][c]:\n                    shared += 1\n                if c + 1 < len(grid[0]) and grid[r][c + 1]:\n                    shared += 1\n    return 4 * land - 2 * shared\n",
+  "brute": "def solve(grid):\n    rows, columns = len(grid), len(grid[0])\n    total = 0\n    for r in range(rows):\n        for c in range(columns):\n            if not grid[r][c]:\n                continue\n            for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n                nr, nc = r + dr, c + dc\n                if not (0 <= nr < rows and 0 <= nc < columns) or not grid[nr][nc]:\n                    total += 1\n    return total\n",
+  "random_input": "def random_input(rng):\n    rows, columns = rng.randint(1, 5), rng.randint(1, 5)\n    grid = [[0] * columns for _ in range(rows)]\n    r, c = rng.randrange(rows), rng.randrange(columns)\n    grid[r][c] = 1\n    cells = [(r, c)]\n    for _ in range(rng.randint(0, rows * columns)):\n        r, c = rng.choice(cells)\n        dr, dc = rng.choice(((1, 0), (-1, 0), (0, 1), (0, -1)))\n        nr, nc = r + dr, c + dc\n        if 0 <= nr < rows and 0 <= nc < columns and not grid[nr][nc]:\n            grid[nr][nc] = 1\n            cells.append((nr, nc))\n    return {'grid': grid}\n",
+  "level": "entry",
+  "category": "Graphs",
+  "source_name": "Island Perimeter"
+}

@@ -1,0 +1,61 @@
+{
+  "slug": "cb-swim-in-rising-water",
+  "title": "Crossing a Flooding Grid",
+  "text": "grid is an n by n grid holding each number from 0 to n^2 - 1 exactly once, as the height of each cell. At time t the water everywhere is t deep, and you can move instantly between two cells directly up, down, left or right of each other when both heights are at most t. Starting in the top-left cell, return the smallest time t at which you can reach the bottom-right cell.",
+  "signature": "earliestCrossing(grid: list of lists of integers) -> integer",
+  "constraints": [
+    "1 <= n <= 50",
+    "grid holds each integer from 0 to n^2 - 1 exactly once"
+  ],
+  "examples": [
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            3
+          ]
+        ]
+      },
+      "explanation": "The bottom-right cell has height 3, so nothing earlier than time 3 can work, and at time 3 every cell is covered."
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            1,
+            7
+          ],
+          [
+            8,
+            2,
+            9
+          ],
+          [
+            5,
+            3,
+            4
+          ]
+        ]
+      },
+      "explanation": "At time 4 the route 0, 1, 2, 3, 4 is all covered; the cells 7, 8 and 9 are never needed."
+    }
+  ],
+  "compare": "exact",
+  "diagram": "def diagram(**arguments):\n    grid = arguments.get('grid') or arguments.get('matrix') or arguments.get('board')\n    return draw_grid(grid)\n",
+  "diagram_examples": [
+    0,
+    1
+  ],
+  "solve": "import heapq\n\ndef solve(grid):\n    n = len(grid)\n    heap = [(grid[0][0], 0, 0)]\n    seen = {(0, 0)}\n    while heap:\n        time, r, c = heapq.heappop(heap)\n        if (r, c) == (n - 1, n - 1):\n            return time\n        for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):\n            if 0 <= nr < n and 0 <= nc < n and (nr, nc) not in seen:\n                seen.add((nr, nc))\n                heapq.heappush(heap, (max(time, grid[nr][nc]), nr, nc))\n",
+  "brute": "def solve(grid):\n    n = len(grid)\n    t = 0\n    while True:\n        if grid[0][0] <= t:\n            reached = {(0, 0)}\n            stack = [(0, 0)]\n            while stack:\n                r, c = stack.pop()\n                for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):\n                    if 0 <= nr < n and 0 <= nc < n and (nr, nc) not in reached and grid[nr][nc] <= t:\n                        reached.add((nr, nc))\n                        stack.append((nr, nc))\n            if (n - 1, n - 1) in reached:\n                return t\n        t += 1\n",
+  "random_input": "def random_input(rng):\n    n = rng.randint(1, 4)\n    values = list(range(n * n))\n    rng.shuffle(values)\n    return {'grid': [values[r * n:(r + 1) * n] for r in range(n)]}\n",
+  "level": "senior",
+  "category": "Advanced Graphs",
+  "source_name": "Swim In Rising Water"
+}

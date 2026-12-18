@@ -411,6 +411,48 @@ get different questions and level-calibrated feedback).
 
 ## CURRENT STATUS (resume point)
 
+*2026-12-17: **Coding question bank, Phase 1 (write the problems) DONE, awaiting review** (uncommitted; the app is
+unchanged). Plan: `~/.claude/plans/polymorphic-nibbling-crystal-of-5ed33ffb-3837-4c78-a488-a72481c044fe.md`. Coding
+rounds will pick 2 problems from a reviewed bank instead of generating them (the A/B test showed generation keeps
+making mistakes). Decisions (user): problems chosen from the NeetCode 250 list (`ascherj/neetcode-250-guide`, names /
+difficulty / category only), written in our own words (no scraping: LeetCode's terms), Bit Manipulation excluded,
+authored and checked in Claude Code (no API calls), ASCII pictures per example (trees, grids, walls, bars) drawn by
+code in a code block under that example (speech skips code blocks), tree / linked-list signatures name the node and a
+constraint says how examples write them, and no company tailoring: problems are shown as written (decided
+2026-12-17, so a coding round's kickoff makes no LLM call).
+- `server/authoring/`: `coding_sources.json` (the 62 approved: 18 Easy, 32 Medium, 12 Hard), `batches/batch1-6.py`
+  (the source; `python -m authoring.write_batch batchN` writes `problems/cb-*.json` + `cb-*.md` briefs),
+  `drawing.py` (draw_tree / draw_grid), `check_bank.py` (free: solve vs brute on the examples + 300 random inputs,
+  the blind reader's solution too, explanation rambling check; `--self-test`, `--blind-packet`), `blind/` (a fresh
+  subagent's solutions from the statement and example inputs only, plus rules it had to guess).
+- Result: all 62 pass; every blind solution agrees; 2 guessed rules were found and fixed (Word Search letter case;
+  "deleting exactly one" wording). Every explanation was compared with its computed result by hand (1 fixed).
+- Output: `authoring/coding_bank_review.md` (what to read) and `authoring/coding_bank.json` (rendered text +
+  computed results, for the seed). Edit the batch files, not the review file: it is rewritten on every run.
+**Next action:** user reviews the 62; then Phase 2 (seed them as bank questions with no role pairing).*
+
+*2026-12-16: **Coding-round A/B test DONE** (branch `coding-question-pipeline-parts-a-b-test`, uncommitted; the app is
+unchanged). Question: do the baseline's mistakes come from one prompt doing too much? `evals/variants.py` has A =
+today's single writer call with `thinking="medium"`, and B = the same guidance split into plan -> write -> solve
+and explain, also thinking. 24 coding rounds each, judge cost $0.32. `evals/compare.py` (free) prints the table.
+Baseline / A / B:
+- **Questions with a false explanation** (hand-checked, versions hidden for A and B): 13 of 46 / 3-6 of 48 (3 are
+  borderline) / 3 of 48.
+- **Outside the level's band:** 19 of 46 / 15 of 48 / 15 of 48: no clear change. Senior second questions above
+  Medium: 0 of 8 / 2 of 8 / 4 of 8.
+- **Repeats a recent problem:** 9 of 46 / 2 of 48 / 0 of 48. **Recent technique:** 25 of 46 / 10 of 48 / 3 of 48.
+- **Wrong results** (by hand): 3 of 92 / 2 of 96 (plus 1 ambiguous task) / 3 of 96. No change: the same checker
+  settles them in every version.
+- **Explanations over 2 sentences or rambling:** 2 of 92 / 6 of 96 / 0 of 96. B always uses the checker's explanation.
+- **Cost:** Gemini output tokens 55k / 100k / 138k; median seconds per round about 5-6 (estimated from the log) /
+  13.7 / 15.4 (slowest 34.8).
+Reading: thinking explains most of the gain. B isn't measurably better than A on the three main measures fixed
+beforehand; it is better on repeated techniques, a secondary one.
+- **The DB's coding `question_guidance` is older than `data/questions.json`** (it still asks for the signature and
+  constraints inside the text). All three versions ran on the DB wording. Re-seeding is a separate change to make.
+**Next action:** user to choose the fix. Recommended: thinking on, plus always using the checker's explanation, then
+firmer difficulty guidance, each compared with run A.*
+
 *2026-12-16: **Question evals, Phase 2 (baseline) DONE** (branch `prompt-evals`, uncommitted). `evals/jobs.json`
 (4 invented companies x 3 levels), `generate.py` (real `generate_round`, one simulated candidate per level with
 history), `score.py` (judge + markdown report; `--report-only` is free). Run: 24 coding rounds, 12 design

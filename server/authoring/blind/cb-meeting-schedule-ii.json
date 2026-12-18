@@ -1,0 +1,1 @@
+{"code": "import heapq\n\ndef solve(meetings):\n    ordered = sorted(meetings, key=lambda m: m[0])\n    ends = []\n    best = 0\n    for start, end in ordered:\n        while ends and ends[0] <= start:\n            heapq.heappop(ends)\n        heapq.heappush(ends, end)\n        best = max(best, len(ends))\n    return best\n", "guessed_rules": []}

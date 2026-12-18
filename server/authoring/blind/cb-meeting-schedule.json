@@ -1,0 +1,1 @@
+{"code": "def solve(meetings):\n    ordered = sorted(meetings)\n    for i in range(1, len(ordered)):\n        if ordered[i][0] < ordered[i - 1][1]:\n            return False\n    return True\n", "guessed_rules": []}

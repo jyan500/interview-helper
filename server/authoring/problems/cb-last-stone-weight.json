@@ -1,0 +1,41 @@
+{
+  "slug": "cb-last-stone-weight",
+  "title": "Smash the Heaviest Stones",
+  "text": "You are given the weights of some stones. Repeatedly take the two heaviest stones and smash them together. If they weigh the same, both are destroyed; otherwise the lighter one is destroyed and the heavier one's weight drops by the lighter one's weight. Stop when at most one stone is left, and return its weight, or 0 if no stone is left.",
+  "signature": "lastStoneWeight(stones: list of integers) -> integer",
+  "constraints": [
+    "1 <= stones.length <= 30",
+    "1 <= stones[i] <= 1000"
+  ],
+  "examples": [
+    {
+      "input": {
+        "stones": [
+          2,
+          7,
+          4,
+          1,
+          8,
+          1
+        ]
+      },
+      "explanation": "8 and 7 leave 1, then 4 and 2 leave 2, then 2 and 1 leave 1, then 1 and 1 destroy each other, leaving one stone of weight 1."
+    },
+    {
+      "input": {
+        "stones": [
+          3,
+          3
+        ]
+      },
+      "explanation": "The two stones weigh the same, so both are destroyed."
+    }
+  ],
+  "compare": "exact",
+  "solve": "import heapq\n\ndef solve(stones):\n    heap = [-stone for stone in stones]\n    heapq.heapify(heap)\n    while len(heap) > 1:\n        first = -heapq.heappop(heap)\n        second = -heapq.heappop(heap)\n        if first != second:\n            heapq.heappush(heap, -(first - second))\n    return -heap[0] if heap else 0\n",
+  "brute": "def solve(stones):\n    stones = list(stones)\n    while len(stones) > 1:\n        stones.sort()\n        first = stones.pop()\n        second = stones.pop()\n        if first != second:\n            stones.append(first - second)\n    return stones[0] if stones else 0\n",
+  "random_input": "def random_input(rng):\n    return {'stones': [rng.randint(1, 10) for _ in range(rng.randint(1, 8))]}\n",
+  "level": "entry",
+  "category": "Heap / Priority Queue",
+  "source_name": "Last Stone Weight"
+}

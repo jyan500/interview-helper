@@ -1,0 +1,1 @@
+{"code": "def solve(nums):\n    take = 0\n    skip = 0\n    for x in nums:\n        new_take = skip + x\n        new_skip = max(take, skip)\n        take = new_take\n        skip = new_skip\n    return max(take, skip)\n", "guessed_rules": []}

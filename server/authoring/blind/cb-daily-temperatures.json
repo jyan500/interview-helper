@@ -1,0 +1,1 @@
+{"code": "def solve(temperatures):\n    n = len(temperatures)\n    result = [0] * n\n    stack = []\n    for i in range(n):\n        while stack and temperatures[stack[-1]] < temperatures[i]:\n            j = stack.pop()\n            result[j] = i - j\n        stack.append(i)\n    return result\n", "guessed_rules": []}
