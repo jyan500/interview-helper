@@ -1,1 +1,0 @@
-{"code": "def solve(numeral):\n    vals = {'I': 1, 'V': 5, 'X': 10, 'L': 50, 'C': 100, 'D': 500, 'M': 1000}\n    total = 0\n    for idx in range(len(numeral)):\n        v = vals[numeral[idx]]\n        if idx + 1 < len(numeral) and v < vals[numeral[idx + 1]]:\n            total -= v\n        else:\n            total += v\n    return total\n", "guessed_rules": []}

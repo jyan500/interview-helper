@@ -411,6 +411,17 @@ get different questions and level-calibrated feedback).
 
 ## CURRENT STATUS (resume point)
 
+*2026-12-17: **Coding question bank, Phase 2 (seed) READY, user to run the seed** (uncommitted). The bank lives in
+its own file, `server/data/coding_bank.json` (not inside questions.json: re-dumping that hand-authored file would
+reformat all of it), written by `python -m authoring.export_bank`, which runs the full check first and refuses
+unless all 62 pass; briefs copied to `data/reference_briefs/cb-*.md`. `db/seed.py` loads it: a coding question per
+entry with its level and a category tag, NO `question_roles` pairing (so Practice and the bank browser don't see
+them), updated in place on re-seed (the authoring folder is the source; turns keep their own prompt text). Dry run in
+a rolled-back transaction: 62 questions + 62 briefs + 17 tags, 0 role pairings, Practice's pool unchanged (33).
+The seed also re-syncs round guidance in place as always, which fixes the stale coding `question_guidance` row.
+**Next action:** user runs `.venv/Scripts/python.exe -m db.seed`; then Phase 3 (job coding rounds pick from the bank,
+`round_types.uses_question_bank`, no LLM call at kickoff).*
+
 *2026-12-17: **Coding question bank, Phase 1 (write the problems) DONE, awaiting review** (uncommitted; the app is
 unchanged). Plan: `~/.claude/plans/polymorphic-nibbling-crystal-of-5ed33ffb-3837-4c78-a488-a72481c044fe.md`. Coding
 rounds will pick 2 problems from a reviewed bank instead of generating them (the A/B test showed generation keeps

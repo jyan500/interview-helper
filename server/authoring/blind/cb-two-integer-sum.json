@@ -1,1 +1,0 @@
-{"code": "def solve(nums, target):\n    seen = {}\n    for i, v in enumerate(nums):\n        if target - v in seen:\n            return [seen[target - v], i]\n        if v not in seen:\n            seen[v] = i\n    return []\n", "guessed_rules": []}

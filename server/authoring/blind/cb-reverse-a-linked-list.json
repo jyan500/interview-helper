@@ -1,1 +1,0 @@
-{"code": "def solve(head):\n    return list(reversed(head))\n", "guessed_rules": []}

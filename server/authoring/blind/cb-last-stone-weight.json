@@ -1,1 +1,0 @@
-{"code": "import heapq\n\ndef solve(stones):\n    heap = [-s for s in stones]\n    heapq.heapify(heap)\n    while len(heap) > 1:\n        a = -heapq.heappop(heap)\n        b = -heapq.heappop(heap)\n        if a != b:\n            heapq.heappush(heap, -(a - b))\n    if heap:\n        return -heap[0]\n    return 0\n", "guessed_rules": []}

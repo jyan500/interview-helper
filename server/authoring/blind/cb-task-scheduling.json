@@ -1,1 +1,0 @@
-{"code": "from collections import Counter\n\ndef solve(tasks, n):\n    counts = Counter(tasks)\n    top = max(counts.values())\n    num_top = 0\n    for v in counts.values():\n        if v == top:\n            num_top += 1\n    return max(len(tasks), (top - 1) * (n + 1) + num_top)\n", "guessed_rules": []}

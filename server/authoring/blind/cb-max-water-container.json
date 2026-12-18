@@ -1,1 +1,0 @@
-{"code": "def solve(heights):\n    i, j = 0, len(heights) - 1\n    best = 0\n    while i < j:\n        area = (j - i) * min(heights[i], heights[j])\n        if area > best:\n            best = area\n        if heights[i] < heights[j]:\n            i += 1\n        else:\n            j -= 1\n    return best\n", "guessed_rules": []}

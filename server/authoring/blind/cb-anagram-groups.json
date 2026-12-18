@@ -1,1 +1,0 @@
-{"code": "def solve(words):\n    groups = {}\n    order = []\n    for w in words:\n        key = ''.join(sorted(w))\n        if key not in groups:\n            groups[key] = []\n            order.append(key)\n        groups[key].append(w)\n    result = []\n    for key in order:\n        result.append(groups[key])\n    return result\n", "guessed_rules": []}

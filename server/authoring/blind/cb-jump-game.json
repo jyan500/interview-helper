@@ -1,1 +1,0 @@
-{"code": "def solve(nums):\n    reach = 0\n    last = len(nums) - 1\n    for i in range(len(nums)):\n        if i > reach:\n            return False\n        reach = max(reach, i + nums[i])\n        if reach >= last:\n            return True\n    return reach >= last\n", "guessed_rules": []}

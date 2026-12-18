@@ -1,1 +1,0 @@
-{"code": "def solve(prices):\n    best = 0\n    low = prices[0]\n    for p in prices[1:]:\n        if p - low > best:\n            best = p - low\n        if p < low:\n            low = p\n    return best\n", "guessed_rules": []}

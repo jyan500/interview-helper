@@ -1,1 +1,0 @@
-{"code": "def solve(list1, list2):\n    i = 0\n    j = 0\n    out = []\n    while i < len(list1) and j < len(list2):\n        if list1[i] <= list2[j]:\n            out.append(list1[i])\n            i += 1\n        else:\n            out.append(list2[j])\n            j += 1\n    out.extend(list1[i:])\n    out.extend(list2[j:])\n    return out\n", "guessed_rules": []}

@@ -1,1 +1,0 @@
-{"code": "def solve(s):\n    cleaned = []\n    for ch in s.lower():\n        if ('a' <= ch <= 'z') or ('0' <= ch <= '9'):\n            cleaned.append(ch)\n    return cleaned == cleaned[::-1]\n", "guessed_rules": []}

@@ -1,1 +1,0 @@
-{"code": "import heapq\n\ndef solve(lists):\n    return list(heapq.merge(*lists))\n", "guessed_rules": []}

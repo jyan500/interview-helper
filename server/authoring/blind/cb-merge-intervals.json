@@ -1,1 +1,0 @@
-{"code": "def solve(intervals):\n    items = sorted(intervals, key=lambda p: (p[0], p[1]))\n    out = []\n    for s, e in items:\n        if out and s <= out[-1][1]:\n            if e > out[-1][1]:\n                out[-1][1] = e\n        else:\n            out.append([s, e])\n    return out\n", "guessed_rules": []}

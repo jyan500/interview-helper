@@ -1,1 +1,0 @@
-{"code": "from collections import defaultdict\n\ndef solve(nums, k):\n    counts = defaultdict(int)\n    counts[0] = 1\n    total = 0\n    answer = 0\n    for x in nums:\n        total += x\n        answer += counts[total - k]\n        counts[total] += 1\n    return answer\n", "guessed_rules": []}
