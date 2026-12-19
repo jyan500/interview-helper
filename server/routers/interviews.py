@@ -38,6 +38,7 @@ from tools.interview import (
     get_resumable_interview,
     get_scorecard,
     list_interviews,
+    list_recent_round_question_ids,
     list_recent_round_questions,
     list_unbriefed_round_questions,
     load_grading_context,
@@ -49,7 +50,8 @@ from tools.interview import (
     save_scorecard,
 )
 from tools.background import format_candidate_background
-from tools.custom_questions import claim_job_question, claimed_question_slugs
+from tools.custom_questions import claim_job_question, claimed_question_slugs, savable_question_slugs
+from tools.coding_bank import pick_round_questions
 from tools.rounds import get_round_type_by_slug
 from tools.questions import get_question
 # Per-stage latency lines for the voice pipeline (transcribe, answer, tts), gated behind PERF_LOG=1.
@@ -236,21 +238,32 @@ async def start_interview(
                 candidate_background=candidate_background,
             )
 
-        # what this candidate was already asked in this kind of round, so the generator varies the
-        # techniques instead of returning the same likeliest problems for every job. Only a round that
-        # opts in: behavioral's fixed structure is meant to repeat.
-        recent_questions = []
-        if round_row.avoids_recent_questions:
-            recent_questions = await list_recent_round_questions(user_id, round_row.id)
-        try:
-            generated = await generate_round(
-                job, round_row, candidate_background=round_background, recent_questions=recent_questions
-            )
-        except AgentRunError as exc:
-            # the model couldn't produce a valid round within its retries/limits — nothing was
-            # written, so the candidate can simply try again.
-            raise HTTPException(status_code=502, detail="could not generate this round, please try again") from exc
-        simulation = {"job": req.job, "round_type": req.round, "generated": generated}
+        if round_row.uses_question_bank:
+            # A BANK ROUND (coding): two reviewed problems picked by plain code, no LLM call. The picker skips
+            # what this candidate was asked in their earlier rounds of this type, by exact id. The window is wide
+            # (100, not the generator's 10) so nothing repeats until a level's problems run out (32 Medium
+            # problems = 16 mid rounds); then the one asked longest ago comes back first.
+            recent_ids = await list_recent_round_question_ids(user_id, round_row.id, limit=100)
+            picked = await pick_round_questions(seniority, recent_ids)
+            if not picked:
+                raise HTTPException(status_code=500, detail="the question bank can't fill this round")
+            simulation = {"job": req.job, "round_type": req.round, "bank_questions": picked}
+        else:
+            # what this candidate was already asked in this kind of round, so the generator varies the
+            # techniques instead of returning the same likeliest problems for every job. Only a round that
+            # opts in: behavioral's fixed structure is meant to repeat.
+            recent_questions = []
+            if round_row.avoids_recent_questions:
+                recent_questions = await list_recent_round_questions(user_id, round_row.id)
+            try:
+                generated = await generate_round(
+                    job, round_row, candidate_background=round_background, recent_questions=recent_questions
+                )
+            except AgentRunError as exc:
+                # the model couldn't produce a valid round within its retries/limits — nothing was
+                # written, so the candidate can simply try again.
+                raise HTTPException(status_code=502, detail="could not generate this round, please try again") from exc
+            simulation = {"job": req.job, "round_type": req.round, "generated": generated}
 
     # INSERT the row. create_interview mints the slug (the id the client holds) and resolves
     # the role/level slugs — an unknown one comes back as an envelope, not an exception.
@@ -1001,10 +1014,11 @@ async def interview_detail(
     require_ownership(interview["profile_id"], user_id)
 
     card = await get_scorecard(interview_id)
-    saved_question_ids = []
+    saved_question_ids, savable_question_ids = [], []
     if interview["job_id"]:
         asked = list({turn["question_id"] for turn in interview["turns"]})
         saved_question_ids = await claimed_question_slugs(user_id, asked)
+        savable_question_ids = await savable_question_slugs(user_id, asked)
     return {
         "interview_id": interview["interview_id"],
         # display fields for the detail header (role · level, and the date). `level_name` is the
@@ -1024,6 +1038,9 @@ async def interview_detail(
         # a job interview's questions the caller has saved to "My questions" (claimed); [] for a bank
         # interview, whose questions are saved from the Questions page instead
         "saved_question_ids": saved_question_ids,
+        # the ones "Save to My questions" applies to: generated questions, not a coding round's bank problems
+        # (a superset of saved_question_ids; [] for a Practice interview)
+        "savable_question_ids": savable_question_ids,
     }
 
 

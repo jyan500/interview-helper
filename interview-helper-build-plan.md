@@ -411,6 +411,24 @@ get different questions and level-calibrated feedback).
 
 ## CURRENT STATUS (resume point)
 
+*2026-12-18: **Coding question bank, Phase 3 (job coding rounds pick from the bank) CODED, awaiting migration +
+a live round** (uncommitted). Seed ran: 62 bank coding questions + briefs, no role pairing. Changes:
+- Migration `d8f0b2c4e6a9`: `round_types.uses_question_bank` (true for coding, backfilled), also in the model,
+  questions.json (one line per round, file not reformatted) and the seed.
+- `tools/coding_bank.py`: `pick_round_questions(level, recent_ids)`, plain code. Slots: entry Easy then Easy-or-Medium
+  (level picked 50/50), mid Medium x2, senior Medium then Hard; the two in different categories (tags); skips
+  recent ids, falling back to the one asked longest ago. Free checks: `python -m tools.coding_bank`.
+- `tools/interview.py`: `list_recent_round_question_ids`; `create_interview(bank_questions=[slugs])` freezes them as
+  the plan (`_bank_plan` refuses anything that belongs to a job or a user).
+- `routers/interviews.py` kickoff: a `uses_question_bank` round picks (window = last 100 questions, so nothing
+  repeats until a level runs out; simulated: 32 distinct of 32 over 16 mid rounds) instead of `generate_round`; no
+  LLM call at kickoff.
+- Detail page: new `savable_question_ids` (`tools/custom_questions.savable_question_slugs`); "Save to My questions"
+  shows only on generated questions, since bank problems can't be claimed.
+- Note for Phase 4: entry's second slot can be Medium, which `evals/checks.py`'s band (1-2) calls too hard.
+**Next action:** user runs `.venv/Scripts/python.exe -m alembic upgrade head` (the app's queries need the column),
+then one coding round in the app; then Phase 4 (evals on bank rounds).*
+
 *2026-12-17: **Coding question bank, Phase 2 (seed) READY, user to run the seed** (uncommitted). The bank lives in
 its own file, `server/data/coding_bank.json` (not inside questions.json: re-dumping that hand-authored file would
 reformat all of it), written by `python -m authoring.export_bank`, which runs the full check first and refuses

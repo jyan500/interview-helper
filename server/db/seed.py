@@ -374,6 +374,7 @@ async def seed() -> None:
                 "plan_size": round_data["plan_size"],
                 "uses_candidate_background": round_data["uses_candidate_background"],
                 "avoids_recent_questions": round_data["avoids_recent_questions"],
+                "uses_question_bank": round_data["uses_question_bank"],
             }
             round_type, was_new = await _get_or_create(db, RoundType, slug=round_slug, **fields)
             created["rounds"] += was_new
