@@ -12,6 +12,11 @@ From server/:
 
 The coding rounds can also come from an experimental version of the generator (see variants.py):
     .venv/Scripts/python.exe -m evals.generate --variant split --coding-only --name ab-split
+
+Bank rounds (no LLM call: the app's picker over the reviewed bank, see evals/bank.py), and every bank problem once
+(one record per problem, so each is judged; round-level checks don't apply to that file):
+    .venv/Scripts/python.exe -m evals.generate --variant bank --coding-only --name bank
+    .venv/Scripts/python.exe -m evals.generate --all-bank --name bank-all
 """
 from __future__ import annotations
 
@@ -26,6 +31,9 @@ from pathlib import Path
 
 from pydantic_ai.exceptions import AgentRunError
 
+import random
+
+from evals.bank import bank_questions, bank_round, load_pickable
 from evals.variants import generate_split, generate_thinking
 from simulation import generate_round, render_examples
 from tools.rounds import get_round_type_by_slug
@@ -35,6 +43,7 @@ RUNS = HERE / "runs"
 LEVELS = ["entry", "mid", "senior"]
 PASSES = 2
 VARIANTS = {"baseline": generate_round, "thinking": generate_thinking, "split": generate_split}
+BANK = "bank"  # picked from the reviewed bank, not written by a generator
 RECENT_LIMIT = 10     # the default limit of tools/interview.list_recent_round_questions
 EXCERPT_LENGTH = 200  # and its text_excerpt length
 
@@ -89,6 +98,22 @@ async def run_round(job: dict, round_type, recent: list[dict], variant: str = "b
     return record
 
 
+def run_bank_candidate(jobs: list[dict], pickable: list[dict], questions: dict[str, dict],
+                       rng: random.Random) -> list[dict]:
+    """One candidate's bank rounds, in order, each avoiding the questions picked before it (by id, newest first,
+    over the last 100 questions, as the app's kickoff does)."""
+    records, recent_ids = [], []
+    for job in jobs:
+        started = time.perf_counter()
+        picked, ids = bank_round(pickable, questions, job["level"], recent_ids, rng)
+        records.append({"round": "coding", "company": job["company"], "level": job["level"], "variant": BANK,
+                        "questions": picked, "error": "" if picked else "the bank couldn't fill the round",
+                        "seconds": round(time.perf_counter() - started, 4)})
+        recent_ids = (list(reversed(ids)) + recent_ids)[:100]
+        print(f"  coding {job['level']} {job['company']}: {' | '.join(q['title'] for q in picked)}")
+    return records
+
+
 async def run_candidate(jobs: list[dict], round_type, variant: str) -> list[dict]:
     """One candidate's coding rounds, in order: each is shown the ones before it."""
     records, past_rounds = [], []
@@ -102,7 +127,15 @@ async def run_candidate(jobs: list[dict], round_type, variant: str) -> list[dict
     return records
 
 
-async def main(trial: bool, name: str, variant: str, coding_only: bool) -> None:
+async def main(trial: bool, name: str, variant: str, coding_only: bool, all_bank: bool) -> None:
+    if all_bank:
+        # every bank problem once, as its own record at its own level
+        records = [{"round": "coding", "company": "bank", "level": question["difficulty"], "variant": BANK,
+                    "questions": [question], "error": ""} for question in bank_questions().values()]
+        path = RUNS / f"{name}.json"
+        path.write_text(json.dumps(records, indent=2, ensure_ascii=False), encoding="utf-8")
+        print(f"saved {path}: {len(records)} bank problems")
+        return
     coding = await get_round_type_by_slug("coding")
     design = await get_round_type_by_slug("system-design")
     jobs = load_jobs()
@@ -118,7 +151,12 @@ async def main(trial: bool, name: str, variant: str, coding_only: bool) -> None:
         design_jobs = []
 
     # 2. candidates run side by side; one candidate's rounds can't, each needs the last one's questions
-    candidates = await asyncio.gather(*(run_candidate(run, coding, variant) for run in coding_runs))
+    if variant == BANK:
+        pickable, questions = await load_pickable(), bank_questions()
+        candidates = [run_bank_candidate(run, pickable, questions, random.Random(i))
+                      for i, run in enumerate(coding_runs)]
+    else:
+        candidates = await asyncio.gather(*(run_candidate(run, coding, variant) for run in coding_runs))
     records = [record for candidate in candidates for record in candidate]
     records += await asyncio.gather(*(run_round(job, design, []) for job in design_jobs))
 
@@ -133,9 +171,10 @@ if __name__ == "__main__":
     parser.add_argument("--trial", action="store_true", help="one coding round and one design question")
     parser.add_argument("--name", default=datetime.now().strftime("rounds-%Y%m%d-%H%M"),
                         help="file name for this run, without .json")
-    parser.add_argument("--variant", choices=list(VARIANTS), default="baseline",
+    parser.add_argument("--variant", choices=[*VARIANTS, BANK], default="baseline",
                         help="which version writes the coding rounds")
     parser.add_argument("--coding-only", action="store_true", help="skip the system-design questions")
+    parser.add_argument("--all-bank", action="store_true", help="every bank problem once, for judging")
     args = parser.parse_args()
 
     # The generator's own log lines (tokens, examples its checker corrected, drafts it rejected) go to a
@@ -145,4 +184,4 @@ if __name__ == "__main__":
     logging.basicConfig(level=logging.WARNING, filename=RUNS / f"{args.name}.log", encoding="utf-8",
                         format="%(message)s")
     logging.getLogger("uvicorn.error").setLevel(logging.INFO)
-    asyncio.run(main(args.trial, args.name, args.variant, args.coding_only))
+    asyncio.run(main(args.trial, args.name, args.variant, args.coding_only, args.all_bank))

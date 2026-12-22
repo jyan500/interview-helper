@@ -23,7 +23,7 @@
           4
         ]
       },
-      "explanation": "Taking the smaller front value each time gives 1, 1, 2, 3, 4, 4."
+      "explanation": "The result holds all six values from both lists in sorted order."
     },
     {
       "input": {

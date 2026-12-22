@@ -116,8 +116,8 @@ PROBLEMS = [
             {"input": {"grid": [[0, 2], [1, 3]]},
              "explanation": "The bottom-right cell has height 3, so nothing earlier than time 3 can work, and at "
                             "time 3 every cell is covered."},
-            {"input": {"grid": [[0, 1, 7], [8, 2, 9], [5, 3, 4]]},
-             "explanation": "At time 4 the route 0, 1, 2, 3, 4 is all covered; the cells 7, 8 and 9 are never "
+            {"input": {"grid": [[0, 1, 7], [8, 2, 6], [5, 3, 4]]},
+             "explanation": "At time 4 the route 0, 1, 2, 3, 4 is all covered; the cells 6, 7 and 8 are never "
                             "needed."},
         ],
         "compare": "exact",
@@ -442,7 +442,7 @@ PROBLEMS = [
                                          "10^4", "-10^4 <= node value <= 10^4"],
         "examples": [
             {"input": {"lists": [[1, 4, 5], [1, 3, 4], [2, 6]]},
-             "explanation": "Taking the smallest front value across the three lists each time gives the result."},
+             "explanation": "The result holds all eight values from the three lists in sorted order."},
             {"input": {"lists": []}, "explanation": "There are no lists, so the merged list is empty."},
         ],
         "compare": "exact",

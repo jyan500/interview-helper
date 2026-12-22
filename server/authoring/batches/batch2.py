@@ -19,7 +19,7 @@ PROBLEMS = [
                         "Both lists are sorted in non-decreasing order"],
         "examples": [
             {"input": {"list1": [1, 2, 4], "list2": [1, 3, 4]},
-             "explanation": "Taking the smaller front value each time gives 1, 1, 2, 3, 4, 4."},
+             "explanation": "The result holds all six values from both lists in sorted order."},
             {"input": {"list1": [], "list2": [0]}, "explanation": "The first list is empty, so the result is the second."},
         ],
         "compare": "exact",

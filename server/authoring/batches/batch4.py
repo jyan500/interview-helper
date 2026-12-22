@@ -449,7 +449,7 @@ PROBLEMS = [
             {"input": {"nums": [2, 3, 1, 1, 4]},
              "explanation": "Jump 1 to index 1, then 3 to the last index."},
             {"input": {"nums": [3, 2, 1, 0, 4]},
-             "explanation": "Every route lands on index 3, whose 0 allows no further jump."},
+             "explanation": "No route gets past index 3, whose 0 allows no further jump."},
         ],
         "compare": "exact",
         "solve": """

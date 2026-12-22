@@ -29,7 +29,7 @@
           ]
         ]
       },
-      "explanation": "Taking the smallest front value across the three lists each time gives the result."
+      "explanation": "The result holds all eight values from the three lists in sorted order."
     },
     {
       "input": {

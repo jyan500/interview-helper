@@ -34,7 +34,7 @@
           [
             8,
             2,
-            9
+            6
           ],
           [
             5,
@@ -43,7 +43,7 @@
           ]
         ]
       },
-      "explanation": "At time 4 the route 0, 1, 2, 3, 4 is all covered; the cells 7, 8 and 9 are never needed."
+      "explanation": "At time 4 the route 0, 1, 2, 3, 4 is all covered; the cells 6, 7 and 8 are never needed."
     }
   ],
   "compare": "exact",
