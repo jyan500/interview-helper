@@ -411,6 +411,24 @@ get different questions and level-calibrated feedback).
 
 ## CURRENT STATUS (resume point)
 
+*2026-12-22: **Coding question bank, Phases 4-5 DONE: the coding-bank plan is complete** (uncommitted).
+- **Phase 4 (measure):** `evals/bank.py` + `evals/generate.py` build bank rounds with the app's picker (`--all-bank`
+  writes every problem once); `score.py` caches coding labels by question (`evals/runs/judge-cache.json`), so each
+  bank problem is judged once ($0.19 for all 62). The entry band in `evals/checks.py` is now Easy then Easy-or-Medium.
+  Bank rounds vs the generated baseline: false explanations 0/48 (was 14/46), wrong level 0/48 (14/46), missing rule
+  0/48 (13/46), wrong results 0/96 (4/92), repeated problems 0/48 (9/46), kickoff instant. The judge rated all 62 at
+  their LeetCode difficulty. Hand-check fixed one real example error (Crossing a Flooding Grid had a 9 in a 0-8
+  grid: checks test solutions, not hand-written example inputs) and three explanations; re-exported and re-seeded.
+  Repeating a category across separate interviews is fine (user).
+- **Phase 5 (cleanup):** coding generation removed from `simulation.py` (example checker, coding fields, retry loop;
+  `render_*` kept for the bank's tools); `evals/variants.py` removed; `evals/generate.py` now does bank coding +
+  generated system design; `judge.py` loads .env via pydantic_agent. The coding round's `question_guidance` is now ""
+  in questions.json (re-seed to sync the DB). Data: the 58 generated coding questions and the 30 job coding
+  interviews that used them were deleted (test data; 98 -> 68 interviews; the 7 user-owned coding questions kept).
+  Local backups in `server/db/backups/` (gitignored). Verified: free checks, `import api`, a live behavioral and
+  system-design generation.
+**Next action:** commit; optionally re-seed so the DB's coding question_guidance is emptied.*
+
 *2026-12-18: **Coding question bank, Phase 3 (job coding rounds pick from the bank) CODED, awaiting migration +
 a live round** (uncommitted). Seed ran: 62 bank coding questions + briefs, no role pairing. Changes:
 - Migration `d8f0b2c4e6a9`: `round_types.uses_question_bank` (true for coding, backfilled), also in the model,
