@@ -17,6 +17,8 @@ statement of how the old shape maps to the new one:
                                           interviewed) + a type-owned rubrics row + its dimensions
     bank["rounds"][slug]                -> a round_types row (the Job-interview generator recipe)
     data/skills.json[]                  -> a skills row each (the Profile page's skill picker)
+    data/coding_bank.json[]             -> a coding question each (level + category tag, NO role pairing),
+                                          the bank Job coding rounds pick from; exported from authoring/
 
 Two things about LEVELS and SLUGS the raw bank doesn't spell out:
   - The LEVEL ROWS (entry/mid/senior) are authored HERE, not in the bank — they're a fixed
@@ -65,6 +67,8 @@ _BANK = Path(__file__).resolve().parent.parent / "data" / "questions.json"
 # The curated skill vocabulary. Slugs are authored, not slugified, so "C", "C++" and "C#" stay three
 # skills (`c`, `cpp`, `csharp`) instead of collapsing to one.
 _SKILLS = _BANK.parent / "skills.json"
+# The checked coding problems Job coding rounds pick from (written by authoring/export_bank.py).
+_CODING_BANK = _BANK.parent / "coding_bank.json"
 
 # The seniority ladder. Not in the JSON — authored here. rank is the ordering Phase D's
 # picker and "at or below this level" filtering both need.
@@ -138,7 +142,8 @@ async def _seed_dimensions(db: AsyncSession, rubric: Rubric, names: list[str]) -
 async def seed() -> None:
     bank = json.loads(_BANK.read_text(encoding="utf-8"))
     created = {"levels": 0, "roles": 0, "types": 0, "tags": 0, "dimensions": 0,
-               "questions": 0, "question_roles": 0, "briefs": 0, "rounds": 0, "skills": 0}
+               "questions": 0, "question_roles": 0, "coding_bank": 0, "briefs": 0, "rounds": 0,
+               "skills": 0}
 
     async with get_session() as db:
         # --- levels: authored, not from the bank ---------------------------------------
@@ -285,6 +290,39 @@ async def seed() -> None:
                     )
                     created["question_roles"] += 1
 
+        # --- the coding bank: checked problems that Job coding rounds pick from --------------
+        # data/coding_bank.json is EXPORTED by authoring/export_bank.py, which refuses unless every problem
+        # passes authoring/check_bank.py, so this is never hand-edited. Each entry becomes a coding question
+        # with its level and its category as a tag, and NO question_roles pairing: every bank read (browse,
+        # Practice's default plan) joins through that table, so these stay out of Practice until they're
+        # deliberately added there.
+        # UPDATED IN PLACE, unlike the role questions above: the authoring folder is their source of truth,
+        # and a corrected problem must reach the DB on re-seed. Past interviews are safe, since each turn
+        # stores the exact prompt it showed.
+        coding_type = types_by_slug["coding"]
+        for entry in json.loads(_CODING_BANK.read_text(encoding="utf-8")):
+            level_row = levels_by_slug[entry["level"]]
+            tag, was_new = await _get_or_create(
+                db, Tag, slug=slugify(entry["category"]), name=entry["category"]
+            )
+            created["tags"] += was_new
+            question = (
+                await db.execute(
+                    select(Question).where(Question.slug == entry["id"])
+                    .options(selectinload(Question.tags))
+                )
+            ).scalar_one_or_none()
+            if question is None:
+                db.add(Question(slug=entry["id"], type_id=coding_type.id, title=entry["title"],
+                                text=entry["text"], level_id=level_row.id, tags=[tag]))
+                created["coding_bank"] += 1
+            else:
+                question.title = entry["title"]
+                question.text = entry["text"]
+                question.level_id = level_row.id
+                question.tags = [tag]
+        await db.flush()
+
         # --- reference briefs (Phase E): authored markdown, one file per question ---------
         # Briefs live as data/reference_briefs/<question-slug>.md, NOT inline in questions.json:
         # they're long-form prose (leveling bands + tiered anchors) that reads and edits far
@@ -336,6 +374,7 @@ async def seed() -> None:
                 "plan_size": round_data["plan_size"],
                 "uses_candidate_background": round_data["uses_candidate_background"],
                 "avoids_recent_questions": round_data["avoids_recent_questions"],
+                "uses_question_bank": round_data["uses_question_bank"],
             }
             round_type, was_new = await _get_or_create(db, RoundType, slug=round_slug, **fields)
             created["rounds"] += was_new

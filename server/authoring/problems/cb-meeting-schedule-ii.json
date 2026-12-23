@@ -1,0 +1,57 @@
+{
+  "slug": "cb-meeting-schedule-ii",
+  "title": "Rooms Needed for Meetings",
+  "text": "Given a list of meetings [start, end], return the smallest number of rooms needed so that every meeting has a room for its whole time. A meeting that ends at time t frees its room for a meeting that starts at time t.",
+  "signature": "roomsNeeded(meetings: list of pairs of integers [start, end]) -> integer",
+  "constraints": [
+    "1 <= meetings.length <= 10^4",
+    "0 <= start < end <= 10^6"
+  ],
+  "examples": [
+    {
+      "input": {
+        "meetings": [
+          [
+            0,
+            30
+          ],
+          [
+            5,
+            10
+          ],
+          [
+            15,
+            20
+          ]
+        ]
+      },
+      "explanation": "[0, 30] overlaps the other two, which don't overlap each other."
+    },
+    {
+      "input": {
+        "meetings": [
+          [
+            1,
+            5
+          ],
+          [
+            5,
+            10
+          ],
+          [
+            2,
+            6
+          ]
+        ]
+      },
+      "explanation": "[1, 5] and [2, 6] overlap, and [5, 10] can take the room [1, 5] frees at time 5."
+    }
+  ],
+  "compare": "exact",
+  "solve": "import heapq\n\ndef solve(meetings):\n    ends = []\n    for start, end in sorted(meetings):\n        if ends and ends[0] <= start:\n            heapq.heapreplace(ends, end)\n        else:\n            heapq.heappush(ends, end)\n    return len(ends)\n",
+  "brute": "def solve(meetings):\n    points = {start for start, end in meetings}\n    return max(sum(1 for start, end in meetings if start <= t < end) for t in points)\n",
+  "random_input": "def random_input(rng):\n    meetings = []\n    for _ in range(rng.randint(1, 6)):\n        start = rng.randint(0, 15)\n        meetings.append([start, start + rng.randint(1, 6)])\n    return {'meetings': meetings}\n",
+  "level": "mid",
+  "category": "Intervals",
+  "source_name": "Meeting Rooms II"
+}

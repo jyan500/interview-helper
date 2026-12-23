@@ -26,7 +26,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, or_, select
 from sqlalchemy.orm import selectinload
 
 from db.engine import get_session
@@ -347,6 +347,21 @@ async def claim_job_question(profile_id: str, slug: str) -> dict:
         db.expire(question)
         saved = await _load_owned(db, profile_id, slug)
         return {"ok": True, "question": _question_out(saved, selected=True)}
+
+
+async def savable_question_slugs(profile_id: str, slugs: list[str]) -> list[str]:
+    """The given slugs a job interview's "Save to My questions" applies to: questions generated for a job (still
+    claimable) and ones this user already claimed (shown as saved). A bank question (a coding round's, picked from
+    data/coding_bank.json) is neither, so the detail page shows it no save button."""
+    if not slugs:
+        return []
+    async with get_session() as db:
+        return list((await db.execute(
+            select(Question.slug).where(
+                Question.slug.in_(slugs),
+                or_(Question.job_id.is_not(None), Question.profile_id == profile_id),
+            )
+        )).scalars().all())
 
 
 async def claimed_question_slugs(profile_id: str, slugs: list[str]) -> list[str]:

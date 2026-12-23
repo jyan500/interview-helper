@@ -1,0 +1,94 @@
+{
+  "slug": "cb-count-number-of-islands",
+  "title": "Count the Islands",
+  "text": "grid is a rectangle of cells where 1 is land and 0 is water. An island is a group of land cells connected through neighbors directly up, down, left or right (not diagonally). Return the number of islands. In the pictures, # is land and . is water.",
+  "signature": "countIslands(grid: list of lists of integers) -> integer",
+  "constraints": [
+    "1 <= rows, columns <= 300",
+    "grid[r][c] is 0 or 1"
+  ],
+  "examples": [
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "explanation": "All the land cells connect into one island."
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1
+          ]
+        ]
+      },
+      "explanation": "The top-left block, the single cell in the middle and the bottom-right pair are separate."
+    }
+  ],
+  "compare": "exact",
+  "diagram": "def diagram(grid):\n    return '\\n'.join(' '.join('#' if cell else '.' for cell in row) for row in grid)\n",
+  "diagram_examples": [
+    0,
+    1
+  ],
+  "solve": "def solve(grid):\n    rows, columns = len(grid), len(grid[0])\n    seen = set()\n    count = 0\n    for r in range(rows):\n        for c in range(columns):\n            if grid[r][c] == 1 and (r, c) not in seen:\n                count += 1\n                seen.add((r, c))\n                stack = [(r, c)]\n                while stack:\n                    cr, cc = stack.pop()\n                    for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n                        nr, nc = cr + dr, cc + dc\n                        if 0 <= nr < rows and 0 <= nc < columns and grid[nr][nc] == 1 \\\n                                and (nr, nc) not in seen:\n                            seen.add((nr, nc))\n                            stack.append((nr, nc))\n    return count\n",
+  "brute": "def solve(grid):\n    # union-find over land cells\n    rows, columns = len(grid), len(grid[0])\n    parent = {}\n    def find(cell):\n        while parent[cell] != cell:\n            cell = parent[cell]\n        return cell\n    for r in range(rows):\n        for c in range(columns):\n            if grid[r][c]:\n                parent[(r, c)] = (r, c)\n    for r in range(rows):\n        for c in range(columns):\n            if grid[r][c]:\n                for nr, nc in ((r + 1, c), (r, c + 1)):\n                    if nr < rows and nc < columns and grid[nr][nc]:\n                        parent[find((r, c))] = find((nr, nc))\n    return len({find(cell) for cell in parent})\n",
+  "random_input": "def random_input(rng):\n    rows, columns = rng.randint(1, 5), rng.randint(1, 5)\n    return {'grid': [[1 if rng.random() < 0.45 else 0 for _ in range(columns)] for _ in range(rows)]}\n",
+  "level": "mid",
+  "category": "Graphs",
+  "source_name": "Number of Islands"
+}

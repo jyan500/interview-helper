@@ -1,0 +1,45 @@
+{
+  "slug": "cb-daily-temperatures",
+  "title": "Days Until a Warmer Day",
+  "text": "temperatures[i] is the temperature on day i. Return a list where position i holds the number of days after day i until a strictly warmer temperature, or 0 if no later day is warmer.",
+  "signature": "daysUntilWarmer(temperatures: list of integers) -> list of integers",
+  "constraints": [
+    "1 <= temperatures.length <= 10^5",
+    "30 <= temperatures[i] <= 100"
+  ],
+  "examples": [
+    {
+      "input": {
+        "temperatures": [
+          73,
+          74,
+          75,
+          71,
+          69,
+          72,
+          76,
+          73
+        ]
+      },
+      "explanation": "Day 2's 75 waits 4 days for the 76; the last two days never see a warmer one."
+    },
+    {
+      "input": {
+        "temperatures": [
+          30,
+          40,
+          50,
+          60
+        ]
+      },
+      "explanation": "Each day is followed by a warmer one, except the last."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(temperatures):\n    answer = [0] * len(temperatures)\n    waiting = []\n    for day, temperature in enumerate(temperatures):\n        while waiting and temperatures[waiting[-1]] < temperature:\n            earlier = waiting.pop()\n            answer[earlier] = day - earlier\n        waiting.append(day)\n    return answer\n",
+  "brute": "def solve(temperatures):\n    answer = []\n    for i, t in enumerate(temperatures):\n        wait = 0\n        for j in range(i + 1, len(temperatures)):\n            if temperatures[j] > t:\n                wait = j - i\n                break\n        answer.append(wait)\n    return answer\n",
+  "random_input": "def random_input(rng):\n    return {'temperatures': [rng.randint(30, 36) for _ in range(rng.randint(1, 9))]}\n",
+  "level": "mid",
+  "category": "Stack",
+  "source_name": "Daily Temperatures"
+}

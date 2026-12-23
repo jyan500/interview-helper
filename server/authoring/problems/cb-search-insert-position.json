@@ -1,0 +1,44 @@
+{
+  "slug": "cb-search-insert-position",
+  "title": "Sorted Insert Position",
+  "text": "Given a list nums of distinct integers sorted in increasing order and an integer target, return the index of target if it is in nums. Otherwise, return the index where target would be inserted to keep nums sorted. Your solution must run in O(log n) time.",
+  "signature": "insertPosition(nums: list of integers, target: integer) -> integer",
+  "constraints": [
+    "1 <= nums.length <= 10^4",
+    "-10^4 <= nums[i], target <= 10^4",
+    "nums is sorted in increasing order with no duplicates"
+  ],
+  "examples": [
+    {
+      "input": {
+        "nums": [
+          1,
+          3,
+          5,
+          6
+        ],
+        "target": 5
+      },
+      "explanation": "5 is at index 2."
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          3,
+          5,
+          6
+        ],
+        "target": 2
+      },
+      "explanation": "2 belongs between 1 and 3, which is index 1."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(nums, target):\n    low, high = 0, len(nums)\n    while low < high:\n        middle = (low + high) // 2\n        if nums[middle] < target:\n            low = middle + 1\n        else:\n            high = middle\n    return low\n",
+  "brute": "def solve(nums, target):\n    for i, value in enumerate(nums):\n        if value >= target:\n            return i\n    return len(nums)\n",
+  "random_input": "def random_input(rng):\n    nums = sorted(rng.sample(range(-15, 15), rng.randint(1, 8)))\n    return {'nums': nums, 'target': rng.randint(-17, 17)}\n",
+  "level": "entry",
+  "category": "Binary Search",
+  "source_name": "Search Insert Position"
+}

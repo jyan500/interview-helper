@@ -1,0 +1,68 @@
+{
+  "slug": "cb-longest-increasing-path-in-matrix",
+  "title": "Longest Climbing Path in a Grid",
+  "text": "Given a grid of integers, return the number of cells on the longest path where each step moves up, down, left or right (not diagonally, and not off the grid) to a strictly larger value.",
+  "signature": "longestClimb(matrix: list of lists of integers) -> integer",
+  "constraints": [
+    "1 <= rows, columns <= 200",
+    "0 <= matrix[r][c] <= 2^31 - 1"
+  ],
+  "examples": [
+    {
+      "input": {
+        "matrix": [
+          [
+            9,
+            9,
+            4
+          ],
+          [
+            6,
+            6,
+            8
+          ],
+          [
+            2,
+            1,
+            1
+          ]
+        ]
+      },
+      "explanation": "The path through 1, 2, 6 and 9 climbs at every step, starting from the bottom row."
+    },
+    {
+      "input": {
+        "matrix": [
+          [
+            3,
+            4,
+            5
+          ],
+          [
+            3,
+            2,
+            6
+          ],
+          [
+            2,
+            2,
+            1
+          ]
+        ]
+      },
+      "explanation": "3, 4 and 5 along the top row, then down to 6."
+    }
+  ],
+  "compare": "exact",
+  "diagram": "def diagram(**arguments):\n    grid = arguments.get('grid') or arguments.get('matrix') or arguments.get('board')\n    return draw_grid(grid)\n",
+  "diagram_examples": [
+    0,
+    1
+  ],
+  "solve": "def solve(matrix):\n    rows, columns = len(matrix), len(matrix[0])\n    cells = sorted((matrix[r][c], r, c) for r in range(rows) for c in range(columns))\n    longest = [[1] * columns for _ in range(rows)]\n    # from the largest value down: a cell's best path is 1 + its best larger neighbor's\n    for value, r, c in reversed(cells):\n        for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):\n            if 0 <= nr < rows and 0 <= nc < columns and matrix[nr][nc] > value:\n                longest[r][c] = max(longest[r][c], longest[nr][nc] + 1)\n    return max(max(row) for row in longest)\n",
+  "brute": "def solve(matrix):\n    rows, columns = len(matrix), len(matrix[0])\n    def walk(r, c):\n        best = 1\n        for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):\n            if 0 <= nr < rows and 0 <= nc < columns and matrix[nr][nc] > matrix[r][c]:\n                best = max(best, 1 + walk(nr, nc))\n        return best\n    return max(walk(r, c) for r in range(rows) for c in range(columns))\n",
+  "random_input": "def random_input(rng):\n    rows, columns = rng.randint(1, 3), rng.randint(1, 3)\n    return {'matrix': [[rng.randint(0, 6) for _ in range(columns)] for _ in range(rows)]}\n",
+  "level": "senior",
+  "category": "2-D Dynamic Programming",
+  "source_name": "Longest Increasing Path In a Matrix"
+}

@@ -1,0 +1,68 @@
+{
+  "slug": "cb-rotting-fruit",
+  "title": "Spoiling Fruit",
+  "text": "In grid, 0 is an empty cell, 1 is fresh fruit and 2 is spoiled fruit. Every minute, each fresh fruit directly up, down, left or right of a spoiled fruit becomes spoiled. Return the number of minutes until no fresh fruit is left, 0 if there is none at the start, or -1 if some fresh fruit will never spoil.",
+  "signature": "minutesToSpoil(grid: list of lists of integers) -> integer",
+  "constraints": [
+    "1 <= rows, columns <= 10",
+    "grid[r][c] is 0, 1 or 2"
+  ],
+  "examples": [
+    {
+      "input": {
+        "grid": [
+          [
+            2,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ]
+        ]
+      },
+      "explanation": "The spoiling spreads from the top-left corner and reaches the bottom-right fruit in minute 4."
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            2,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            0,
+            1
+          ]
+        ]
+      },
+      "explanation": "The fruit in the bottom-left corner has no neighbor that can ever spoil it."
+    }
+  ],
+  "compare": "exact",
+  "diagram": "def diagram(grid):\n    return draw_grid(grid)\n",
+  "diagram_examples": [
+    0,
+    1
+  ],
+  "solve": "def solve(grid):\n    rows, columns = len(grid), len(grid[0])\n    frontier = [(r, c) for r in range(rows) for c in range(columns) if grid[r][c] == 2]\n    fresh = sum(row.count(1) for row in grid)\n    state = [list(row) for row in grid]\n    minutes = 0\n    while frontier and fresh:\n        next_frontier = []\n        for r, c in frontier:\n            for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n                nr, nc = r + dr, c + dc\n                if 0 <= nr < rows and 0 <= nc < columns and state[nr][nc] == 1:\n                    state[nr][nc] = 2\n                    fresh -= 1\n                    next_frontier.append((nr, nc))\n        frontier = next_frontier\n        minutes += 1\n    return minutes if fresh == 0 else -1\n",
+  "brute": "def solve(grid):\n    state = [list(row) for row in grid]\n    minutes = 0\n    while True:\n        if not any(1 in row for row in state):\n            return minutes\n        rows, columns = len(state), len(state[0])\n        changed = []\n        for r in range(rows):\n            for c in range(columns):\n                if state[r][c] == 1:\n                    for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):\n                        if 0 <= nr < rows and 0 <= nc < columns and state[nr][nc] == 2:\n                            changed.append((r, c))\n                            break\n        if not changed:\n            return -1\n        for r, c in changed:\n            state[r][c] = 2\n        minutes += 1\n",
+  "random_input": "def random_input(rng):\n    rows, columns = rng.randint(1, 4), rng.randint(1, 4)\n    return {'grid': [[rng.choice((0, 1, 1, 2)) for _ in range(columns)] for _ in range(rows)]}\n",
+  "level": "mid",
+  "category": "Graphs",
+  "source_name": "Rotting Oranges"
+}

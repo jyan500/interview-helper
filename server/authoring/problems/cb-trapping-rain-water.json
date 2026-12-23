@@ -1,0 +1,56 @@
+{
+  "slug": "cb-trapping-rain-water",
+  "title": "Rainwater Between Walls",
+  "level": "senior",
+  "category": "Two Pointers",
+  "source_name": "Trapping Rain Water",
+  "text": "Each value in heights is the height of a wall of width 1, standing side by side. Return the total units of water held after it rains. The water level at each position is the lower of the tallest wall at or to its left and the tallest wall at or to its right. In the pictures, # is wall and ~~ represents one unit of water.",
+  "signature": "trappedWater(heights: list of non-negative integers) -> integer",
+  "constraints": [
+    "1 <= heights.length <= 2 * 10^4",
+    "0 <= heights[i] <= 10^5"
+  ],
+  "examples": [
+    {
+      "input": {
+        "heights": [
+          0,
+          1,
+          0,
+          2,
+          1,
+          0,
+          1,
+          3,
+          2,
+          1,
+          2,
+          1
+        ]
+      },
+      "explanation": "Positions 2, 4, 6 and 9 hold 1 unit each and position 5 holds 2."
+    },
+    {
+      "input": {
+        "heights": [
+          4,
+          2,
+          0,
+          3,
+          2,
+          5
+        ]
+      },
+      "explanation": "The end walls (4 and 5) hold water at level 4 over the middle: 2 + 4 + 1 + 2 = 9."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(heights):\n    left, right = 0, len(heights) - 1\n    left_max = right_max = 0\n    total = 0\n    while left < right:\n        if heights[left] < heights[right]:\n            left_max = max(left_max, heights[left])\n            total += left_max - heights[left]\n            left += 1\n        else:\n            right_max = max(right_max, heights[right])\n            total += right_max - heights[right]\n            right -= 1\n    return total\n",
+  "brute": "def solve(heights):\n    total = 0\n    for i in range(len(heights)):\n        level = min(max(heights[:i + 1]), max(heights[i:]))\n        total += level - heights[i]\n    return total\n",
+  "random_input": "def random_input(rng):\n    return {'heights': [rng.randint(0, 6) for _ in range(rng.randint(1, 12))]}\n",
+  "diagram": "def diagram(heights):\n    levels = []\n    for i in range(len(heights)):\n        levels.append(min(max(heights[:i + 1]), max(heights[i:])))\n    rows = []\n    for row in range(max(heights), 0, -1):\n        line = ''\n        for h, level in zip(heights, levels):\n            if h >= row:\n                line += '##'\n            elif level >= row:\n                line += '~~'\n            else:\n                line += '  '\n        rows.append(line.rstrip())\n    rows.append('--' * len(heights))\n    return '\\n'.join(rows)\n",
+  "diagram_examples": [
+    0,
+    1
+  ]
+}

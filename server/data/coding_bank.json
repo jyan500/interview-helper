@@ -1,0 +1,436 @@
+[
+  {
+    "id": "cb-climbing-stairs",
+    "title": "Ways Up the Staircase",
+    "level": "entry",
+    "category": "1-D Dynamic Programming",
+    "text": "You are climbing a staircase with n steps. Each move climbs either 1 or 2 steps. Return the number of distinct sequences of moves that end exactly on the top step.\n\nFunction signature:\n```\ncountWays(n: integer) -> integer\n```\n\nExample 1:\n```\nInput: n = 2\nResult: 2\n```\nExplanation: Two single steps, or one double step.\n\nExample 2:\n```\nInput: n = 3\nResult: 3\n```\nExplanation: The sequences are 1+1+1, 1+2 and 2+1.\n\nConstraints:\n- 1 <= n <= 45"
+  },
+  {
+    "id": "cb-two-integer-sum",
+    "title": "Pair With Target Sum",
+    "level": "entry",
+    "category": "Arrays & Hashing",
+    "text": "Given a list of integers nums and an integer target, return the indices of the two different positions whose values add up to target, smaller index first. Exactly one such pair exists.\n\nFunction signature:\n```\npairWithSum(nums: list of integers, target: integer) -> list of two integers\n```\n\nExample 1:\n```\nInput: nums = [2, 7, 11, 15], target = 9\nResult: [0, 1]\n```\nExplanation: nums[0] + nums[1] = 2 + 7 = 9.\n\nExample 2:\n```\nInput: nums = [3, 2, 4], target = 6\nResult: [1, 2]\n```\nExplanation: nums[1] + nums[2] = 2 + 4 = 6; the 3 can't be used twice.\n\nConstraints:\n- 2 <= nums.length <= 10^4\n- -10^9 <= nums[i], target <= 10^9\n- Exactly one pair of positions adds up to target"
+  },
+  {
+    "id": "cb-is-anagram",
+    "title": "Same Letters Check",
+    "level": "entry",
+    "category": "Arrays & Hashing",
+    "text": "Given two strings s and t, return true if t contains exactly the same letters as s, each the same number of times (t is a rearrangement of s), and false otherwise.\n\nFunction signature:\n```\nisRearrangement(s: string, t: string) -> boolean\n```\n\nExample 1:\n```\nInput: s = \"anagram\", t = \"nagaram\"\nResult: true\n```\nExplanation: Both have three a's and one each of n, g, r and m.\n\nExample 2:\n```\nInput: s = \"rat\", t = \"car\"\nResult: false\n```\nExplanation: t has a c and no t, unlike s.\n\nConstraints:\n- 1 <= s.length, t.length <= 5 * 10^4\n- s and t contain only lowercase English letters"
+  },
+  {
+    "id": "cb-search-insert-position",
+    "title": "Sorted Insert Position",
+    "level": "entry",
+    "category": "Binary Search",
+    "text": "Given a list nums of distinct integers sorted in increasing order and an integer target, return the index of target if it is in nums. Otherwise, return the index where target would be inserted to keep nums sorted. Your solution must run in O(log n) time.\n\nFunction signature:\n```\ninsertPosition(nums: list of integers, target: integer) -> integer\n```\n\nExample 1:\n```\nInput: nums = [1, 3, 5, 6], target = 5\nResult: 2\n```\nExplanation: 5 is at index 2.\n\nExample 2:\n```\nInput: nums = [1, 3, 5, 6], target = 2\nResult: 1\n```\nExplanation: 2 belongs between 1 and 3, which is index 1.\n\nConstraints:\n- 1 <= nums.length <= 10^4\n- -10^4 <= nums[i], target <= 10^4\n- nums is sorted in increasing order with no duplicates"
+  },
+  {
+    "id": "cb-island-perimeter",
+    "title": "Island Shoreline Length",
+    "level": "entry",
+    "category": "Graphs",
+    "text": "grid is a rectangle of cells where 1 is land and 0 is water. The land cells form one island: every land cell can reach every other through land cells that are up, down, left or right of each other. Each cell is a 1 by 1 square. Return the island's perimeter: the number of cell sides with land on one side and water or the edge of the grid on the other. In the pictures, # is land and . is water.\n\nFunction signature:\n```\nislandPerimeter(grid: list of lists of integers) -> integer\n```\n\nExample 1:\n```\nInput: grid = [[0, 1, 0, 0], [1, 1, 1, 0], [0, 1, 0, 0], [1, 1, 0, 0]]\nResult: 16\n```\nExplanation: The 7 land cells have 28 sides, and 12 of them face another land cell, leaving 16.\n```\n. # . .\n# # # .\n. # . .\n# # . .\n```\n\nExample 2:\n```\nInput: grid = [[1, 1], [1, 0]]\nResult: 8\n```\nExplanation: The 3 land cells have 12 sides, and 4 of them face another land cell, leaving 8.\n```\n# #\n# .\n```\n\nConstraints:\n- 1 <= rows, columns <= 100\n- grid[r][c] is 0 or 1\n- There is at least one land cell, and all land cells are connected"
+  },
+  {
+    "id": "cb-find-the-town-judge",
+    "title": "Find the Trusted Person",
+    "level": "entry",
+    "category": "Graphs",
+    "text": "There are n people labeled 1 to n. Each pair [a, b] in trust means person a trusts person b. A person is the judge if they trust nobody and every other person trusts them. Return the judge's label, or -1 if no one is the judge.\n\nFunction signature:\n```\nfindJudge(n: integer, trust: list of pairs of integers [a, b]) -> integer\n```\n\nExample 1:\n```\nInput: n = 2, trust = [[1, 2]]\nResult: 2\n```\nExplanation: Person 2 trusts no one and is trusted by person 1, the only other person.\n\nExample 2:\n```\nInput: n = 3, trust = [[1, 3], [2, 3], [3, 1]]\nResult: -1\n```\nExplanation: Person 3 is trusted by everyone else but trusts person 1, so there is no judge.\n\nConstraints:\n- 1 <= n <= 1000\n- 0 <= trust.length <= 10^4\n- 1 <= a, b <= n and a != b\n- No pair appears twice"
+  },
+  {
+    "id": "cb-last-stone-weight",
+    "title": "Smash the Heaviest Stones",
+    "level": "entry",
+    "category": "Heap / Priority Queue",
+    "text": "You are given the weights of some stones. Repeatedly take the two heaviest stones and smash them together. If they weigh the same, both are destroyed; otherwise the lighter one is destroyed and the heavier one's weight drops by the lighter one's weight. Stop when at most one stone is left, and return its weight, or 0 if no stone is left.\n\nFunction signature:\n```\nlastStoneWeight(stones: list of integers) -> integer\n```\n\nExample 1:\n```\nInput: stones = [2, 7, 4, 1, 8, 1]\nResult: 1\n```\nExplanation: 8 and 7 leave 1, then 4 and 2 leave 2, then 2 and 1 leave 1, then 1 and 1 destroy each other, leaving one stone of weight 1.\n\nExample 2:\n```\nInput: stones = [3, 3]\nResult: 0\n```\nExplanation: The two stones weigh the same, so both are destroyed.\n\nConstraints:\n- 1 <= stones.length <= 30\n- 1 <= stones[i] <= 1000"
+  },
+  {
+    "id": "cb-meeting-schedule",
+    "title": "Attend Every Meeting",
+    "level": "entry",
+    "category": "Intervals",
+    "text": "Given a list of meetings [start, end], return true if one person could attend all of them, which means no two meetings overlap. A meeting that ends exactly when another starts does not overlap it: [1, 3] and [3, 5] can both be attended.\n\nFunction signature:\n```\ncanAttendAll(meetings: list of pairs of integers [start, end]) -> boolean\n```\n\nExample 1:\n```\nInput: meetings = [[0, 30], [5, 10], [15, 20]]\nResult: false\n```\nExplanation: [0, 30] overlaps both [5, 10] and [15, 20].\n\nExample 2:\n```\nInput: meetings = [[7, 10], [2, 4]]\nResult: true\n```\nExplanation: [2, 4] ends before [7, 10] starts.\n\nConstraints:\n- 0 <= meetings.length <= 10^4\n- 0 <= start < end <= 10^6"
+  },
+  {
+    "id": "cb-reverse-a-linked-list",
+    "title": "Reverse a Singly Linked List",
+    "level": "entry",
+    "category": "Linked List",
+    "text": "Given the head of a singly linked list, reverse the list in place and return the new head.\n\nFunction signature:\n```\nreverseList(head: head node of a singly linked list) -> head node of the reversed list\n```\n\nExample 1:\n```\nInput: head = [1, 2, 3, 4, 5]\nResult: [5, 4, 3, 2, 1]\n```\nExplanation: The last node, 5, becomes the head, and every link points the other way.\n\nExample 2:\n```\nInput: head = [1, 2]\nResult: [2, 1]\n```\nExplanation: Node 2 now points to node 1, which points to nothing.\n\nConstraints:\n- The examples write a linked list as its values from head to tail\n- The list has between 0 and 5000 nodes\n- -5000 <= node value <= 5000"
+  },
+  {
+    "id": "cb-merge-two-sorted-linked-lists",
+    "title": "Merge Two Sorted Linked Lists",
+    "level": "entry",
+    "category": "Linked List",
+    "text": "Given the heads of two singly linked lists, each sorted in non-decreasing order, merge them into one sorted list by relinking their nodes, and return the head of the merged list.\n\nFunction signature:\n```\nmergeLists(list1: head node of a sorted linked list, list2: head node of a sorted linked list) -> head node of the merged list\n```\n\nExample 1:\n```\nInput: list1 = [1, 2, 4], list2 = [1, 3, 4]\nResult: [1, 1, 2, 3, 4, 4]\n```\nExplanation: The result holds all six values from both lists in sorted order.\n\nExample 2:\n```\nInput: list1 = [], list2 = [0]\nResult: [0]\n```\nExplanation: The first list is empty, so the result is the second.\n\nConstraints:\n- The examples write a linked list as its values from head to tail\n- Each list has between 0 and 50 nodes\n- -100 <= node value <= 100\n- Both lists are sorted in non-decreasing order"
+  },
+  {
+    "id": "cb-roman-to-integer",
+    "title": "Roman Numeral Value",
+    "level": "entry",
+    "category": "Math & Geometry",
+    "text": "Given a Roman numeral, return its value. The symbols are I = 1, V = 5, X = 10, L = 50, C = 100, D = 500 and M = 1000. Symbols are written from largest to smallest and added together, except that a smaller symbol written directly before a larger one is subtracted from it. Only six such pairs are used: IV = 4, IX = 9, XL = 40, XC = 90, CD = 400 and CM = 900.\n\nFunction signature:\n```\nromanToInteger(numeral: string) -> integer\n```\n\nExample 1:\n```\nInput: numeral = \"LVIII\"\nResult: 58\n```\nExplanation: L = 50, V = 5 and III = 3.\n\nExample 2:\n```\nInput: numeral = \"MCMXCIV\"\nResult: 1994\n```\nExplanation: M = 1000, CM = 900, XC = 90 and IV = 4.\n\nConstraints:\n- 1 <= numeral.length <= 15\n- numeral is a valid Roman numeral for a value from 1 to 3999"
+  },
+  {
+    "id": "cb-contains-duplicate-ii",
+    "title": "Nearby Duplicate Values",
+    "level": "entry",
+    "category": "Sliding Window",
+    "text": "Given a list of integers nums and an integer k, return true if two different positions i and j hold the same value and are at most k apart (|i - j| <= k), and false otherwise.\n\nFunction signature:\n```\nhasNearbyDuplicate(nums: list of integers, k: integer) -> boolean\n```\n\nExample 1:\n```\nInput: nums = [1, 2, 3, 1], k = 3\nResult: true\n```\nExplanation: The two 1s are at indices 0 and 3, which are 3 apart.\n\nExample 2:\n```\nInput: nums = [1, 2, 3, 1, 2, 3], k = 2\nResult: false\n```\nExplanation: Every pair of equal values is 3 positions apart, more than 2.\n\nConstraints:\n- 1 <= nums.length <= 10^5\n- -10^9 <= nums[i] <= 10^9\n- 0 <= k <= 10^5"
+  },
+  {
+    "id": "cb-buy-and-sell-crypto",
+    "title": "Best Single Trade",
+    "level": "entry",
+    "category": "Sliding Window",
+    "text": "prices[i] is a stock's price on day i. Choose one day to buy and a later day to sell. Return the largest profit you can make, or 0 if no trade makes a profit.\n\nFunction signature:\n```\nmaxProfit(prices: list of integers) -> integer\n```\n\nExample 1:\n```\nInput: prices = [7, 1, 5, 3, 6, 4]\nResult: 5\n```\nExplanation: Buy at 1 on day 1 and sell at 6 on day 4 for a profit of 5.\n\nExample 2:\n```\nInput: prices = [7, 6, 4, 3, 1]\nResult: 0\n```\nExplanation: The price only falls, so no trade makes a profit.\n\nConstraints:\n- 1 <= prices.length <= 10^5\n- 0 <= prices[i] <= 10^4"
+  },
+  {
+    "id": "cb-validate-parentheses",
+    "title": "Balanced Brackets",
+    "level": "entry",
+    "category": "Stack",
+    "text": "Given a string made only of the characters ( ) [ ] { }, return true if it is valid and false otherwise. It is valid when every opening bracket is closed by a bracket of the same type, the most recently opened bracket is always the first to close, and every closing bracket has a matching opening bracket.\n\nFunction signature:\n```\nisValid(s: string) -> boolean\n```\n\nExample 1:\n```\nInput: s = \"([]{})\"\nResult: true\n```\nExplanation: [ ] and { } close inside ( ), each by its own type.\n\nExample 2:\n```\nInput: s = \"([)]\"\nResult: false\n```\nExplanation: The ) arrives while [ is the most recently opened bracket.\n\nConstraints:\n- 1 <= s.length <= 10^4\n- s contains only the characters ( ) [ ] { }"
+  },
+  {
+    "id": "cb-binary-tree-diameter",
+    "title": "Longest Path in a Binary Tree",
+    "level": "entry",
+    "category": "Trees",
+    "text": "Given the root of a binary tree, return its diameter: the number of edges on the longest path between any two nodes. The path does not have to pass through the root.\n\nFunction signature:\n```\ndiameter(root: root node of a binary tree) -> integer\n```\n\nExample 1:\n```\nInput: root = [1, 2, 3, 4, 5]\nResult: 3\n```\nExplanation: The path 4, 2, 1, 3 has 3 edges.\n```\n    __1\n   /   \\\n  2     3\n / \\\n4   5\n```\n\nExample 2:\n```\nInput: root = [1, 2]\nResult: 1\n```\nExplanation: The only path, 1 to 2, has 1 edge.\n```\n  1\n /\n2\n```\n\nConstraints:\n- The examples write the tree in level order, with null for a missing child\n- The tree has between 1 and 10^4 nodes\n- -100 <= node value <= 100"
+  },
+  {
+    "id": "cb-balanced-binary-tree",
+    "title": "Height-Balanced Tree Check",
+    "level": "entry",
+    "category": "Trees",
+    "text": "Given the root of a binary tree, return true if it is height-balanced: at every node, the heights of the left and right subtrees differ by at most 1. An empty tree is balanced.\n\nFunction signature:\n```\nisBalanced(root: root node of a binary tree) -> boolean\n```\n\nExample 1:\n```\nInput: root = [3, 9, 20, null, null, 15, 7]\nResult: true\n```\nExplanation: The root's subtrees have heights 1 and 2, and every other node is balanced too.\n```\n  3___\n /    \\\n9     _20\n     /   \\\n    15    7\n```\n\nExample 2:\n```\nInput: root = [1, 2, 2, 3, 3, null, null, 4, 4]\nResult: false\n```\nExplanation: The root's left subtree has height 3 and its right subtree height 1.\n```\n        __1\n       /   \\\n    __2     2\n   /   \\\n  3     3\n / \\\n4   4\n```\n\nConstraints:\n- The examples write the tree in level order, with null for a missing child\n- The tree has between 0 and 5000 nodes\n- -10^4 <= node value <= 10^4"
+  },
+  {
+    "id": "cb-is-palindrome",
+    "title": "Palindrome After Cleanup",
+    "level": "entry",
+    "category": "Two Pointers",
+    "text": "Given a string s, convert every uppercase letter to lowercase and remove every character that is not a letter or a digit. Return true if what remains reads the same forward and backward, and false otherwise.\n\nFunction signature:\n```\nisCleanPalindrome(s: string) -> boolean\n```\n\nExample 1:\n```\nInput: s = \"A man, a plan, a canal: Panama\"\nResult: true\n```\nExplanation: It becomes amanaplanacanalpanama, which reads the same both ways.\n\nExample 2:\n```\nInput: s = \"race a car\"\nResult: false\n```\nExplanation: It becomes raceacar, which does not.\n\nConstraints:\n- 1 <= s.length <= 2 * 10^5\n- s contains only printable ASCII characters"
+  },
+  {
+    "id": "cb-valid-palindrome-ii",
+    "title": "Palindrome With One Deletion",
+    "level": "entry",
+    "category": "Two Pointers",
+    "text": "Given a string s, return true if s can become a palindrome by deleting at most one character, and false otherwise.\n\nFunction signature:\n```\nalmostPalindrome(s: string) -> boolean\n```\n\nExample 1:\n```\nInput: s = \"abca\"\nResult: true\n```\nExplanation: Deleting the c leaves aba, a palindrome.\n\nExample 2:\n```\nInput: s = \"abc\"\nResult: false\n```\nExplanation: No single deletion leaves a palindrome, and abc isn't one.\n\nConstraints:\n- 1 <= s.length <= 10^5\n- s contains only lowercase English letters"
+  },
+  {
+    "id": "cb-house-robber",
+    "title": "Non-Adjacent Rewards",
+    "level": "mid",
+    "category": "1-D Dynamic Programming",
+    "text": "A row of tasks pays nums[i] for task i. You may take any set of tasks, but never two that are next to each other in the row. Return the largest total you can earn.\n\nFunction signature:\n```\nmaxReward(nums: list of integers) -> integer\n```\n\nExample 1:\n```\nInput: nums = [1, 2, 3, 1]\nResult: 4\n```\nExplanation: Take tasks 0 and 2 for 1 + 3 = 4.\n\nExample 2:\n```\nInput: nums = [2, 7, 9, 3, 1]\nResult: 12\n```\nExplanation: Take tasks 0, 2 and 4 for 2 + 9 + 1 = 12.\n\nConstraints:\n- 1 <= nums.length <= 100\n- 0 <= nums[i] <= 400"
+  },
+  {
+    "id": "cb-coin-change",
+    "title": "Fewest Coins for an Amount",
+    "level": "mid",
+    "category": "1-D Dynamic Programming",
+    "text": "Given a list of coin values and an amount, return the fewest coins that add up to exactly the amount, using as many coins of each value as you like. Return -1 if the amount can't be made, and 0 if the amount is 0.\n\nFunction signature:\n```\nfewestCoins(coins: list of integers, amount: integer) -> integer\n```\n\nExample 1:\n```\nInput: coins = [1, 2, 5], amount = 11\nResult: 3\n```\nExplanation: 5 + 5 + 1 uses three coins.\n\nExample 2:\n```\nInput: coins = [2], amount = 3\nResult: -1\n```\nExplanation: Coins of 2 only make even amounts.\n\nConstraints:\n- 1 <= coins.length <= 12\n- 1 <= coins[i] <= 2^31 - 1, all different\n- 0 <= amount <= 10^4"
+  },
+  {
+    "id": "cb-word-break",
+    "title": "Split Into Dictionary Words",
+    "level": "mid",
+    "category": "1-D Dynamic Programming",
+    "text": "Given a string s and a list of dictionary words, return true if s can be split into a sequence of one or more dictionary words with nothing left over. A word may be used more than once.\n\nFunction signature:\n```\ncanSplit(s: string, words: list of strings) -> boolean\n```\n\nExample 1:\n```\nInput: s = \"applepenapple\", words = [\"apple\", \"pen\"]\nResult: true\n```\nExplanation: It splits as apple, pen, apple, reusing apple.\n\nExample 2:\n```\nInput: s = \"catsandog\", words = [\"cats\", \"dog\", \"sand\", \"and\", \"cat\"]\nResult: false\n```\nExplanation: Both ways to start, cats and cat, eventually leave og, which is not a word.\n\nConstraints:\n- 1 <= s.length <= 300\n- 1 <= words.length <= 1000\n- 1 <= words[i].length <= 20\n- s and every word contain only lowercase English letters, and the words are all different"
+  },
+  {
+    "id": "cb-longest-common-subsequence",
+    "title": "Longest Shared Subsequence",
+    "level": "mid",
+    "category": "2-D Dynamic Programming",
+    "text": "Given two strings a and b, return the length of their longest common subsequence. A subsequence is what remains after deleting any number of characters (possibly none) without changing the order of the rest. Return 0 if they share no character.\n\nFunction signature:\n```\nlongestCommonSubsequence(a: string, b: string) -> integer\n```\n\nExample 1:\n```\nInput: a = \"abcde\", b = \"ace\"\nResult: 3\n```\nExplanation: ace appears in order in both strings.\n\nExample 2:\n```\nInput: a = \"abc\", b = \"def\"\nResult: 0\n```\nExplanation: The strings share no character.\n\nConstraints:\n- 1 <= a.length, b.length <= 1000\n- a and b contain only lowercase English letters"
+  },
+  {
+    "id": "cb-network-delay-time",
+    "title": "Signal Spread Time",
+    "level": "mid",
+    "category": "Advanced Graphs",
+    "text": "A network has n nodes labeled 1 to n. Each entry [u, v, w] in times is a one-way link: a signal at node u reaches node v w time units later. A signal is sent from node k at time 0 and travels along every link. Return the time at which the last node receives it, or -1 if some node never does.\n\nFunction signature:\n```\nsignalTime(times: list of triples of integers [u, v, w], n: integer, k: integer) -> integer\n```\n\nExample 1:\n```\nInput: times = [[2, 1, 1], [2, 3, 1], [3, 4, 1]], n = 4, k = 2\nResult: 2\n```\nExplanation: Nodes 1 and 3 receive it at time 1, and node 4 at time 2.\n\nExample 2:\n```\nInput: times = [[1, 2, 1]], n = 2, k = 2\nResult: -1\n```\nExplanation: No link leads from node 2 to node 1.\n\nConstraints:\n- 1 <= k <= n <= 100\n- 1 <= times.length <= 6000\n- 1 <= u, v <= n and u != v\n- 0 <= w <= 100\n- No link [u, v] appears twice"
+  },
+  {
+    "id": "cb-anagram-groups",
+    "title": "Group Rearranged Words",
+    "level": "mid",
+    "category": "Arrays & Hashing",
+    "text": "Given a list of strings, group together the strings that are rearrangements of each other (they use the same letters, each the same number of times). Return the groups in any order, with the strings inside each group in any order.\n\nFunction signature:\n```\ngroupRearrangements(words: list of strings) -> list of lists of strings\n```\n\nExample 1:\n```\nInput: words = [\"eat\", \"tea\", \"tan\", \"ate\", \"nat\", \"bat\"]\nResult: [[\"eat\", \"tea\", \"ate\"], [\"tan\", \"nat\"], [\"bat\"]]\n```\nExplanation: eat, tea and ate share their letters, as do tan and nat, and bat stands alone.\n\nExample 2:\n```\nInput: words = [\"abc\", \"bca\", \"xyz\"]\nResult: [[\"abc\", \"bca\"], [\"xyz\"]]\n```\nExplanation: abc and bca are rearrangements of each other; xyz is not.\n\nConstraints:\n- 1 <= words.length <= 10^4\n- 0 <= words[i].length <= 100\n- words[i] contains only lowercase English letters"
+  },
+  {
+    "id": "cb-products-of-array-discluding-self",
+    "title": "Product of All Others",
+    "level": "mid",
+    "category": "Arrays & Hashing",
+    "text": "Given a list of integers nums, return a list where position i holds the product of every element of nums except nums[i]. Do it in O(n) time without using division.\n\nFunction signature:\n```\nproductOfOthers(nums: list of integers) -> list of integers\n```\n\nExample 1:\n```\nInput: nums = [1, 2, 3, 4]\nResult: [24, 12, 8, 6]\n```\nExplanation: Position 0 holds 2 * 3 * 4 = 24, and the others follow the same way.\n\nExample 2:\n```\nInput: nums = [-1, 1, 0, -3, 3]\nResult: [0, 0, 9, 0, 0]\n```\nExplanation: Every product includes the 0 except the one for position 2, which is -1 * 1 * -3 * 3 = 9.\n\nConstraints:\n- 2 <= nums.length <= 10^5\n- -30 <= nums[i] <= 30\n- Every product fits in a 32-bit integer"
+  },
+  {
+    "id": "cb-subarray-sum-equals-k",
+    "title": "Count Subarrays With a Given Sum",
+    "level": "mid",
+    "category": "Arrays & Hashing",
+    "text": "Given a list of integers nums and an integer k, return how many contiguous, non-empty subarrays of nums add up to exactly k.\n\nFunction signature:\n```\ncountSubarrays(nums: list of integers, k: integer) -> integer\n```\n\nExample 1:\n```\nInput: nums = [1, 1, 1], k = 2\nResult: 2\n```\nExplanation: The subarrays at positions 0 to 1 and 1 to 2 both add up to 2.\n\nExample 2:\n```\nInput: nums = [1, 2, 3], k = 3\nResult: 2\n```\nExplanation: [1, 2] and [3] both add up to 3.\n\nConstraints:\n- 1 <= nums.length <= 2 * 10^4\n- -1000 <= nums[i] <= 1000\n- -10^7 <= k <= 10^7"
+  },
+  {
+    "id": "cb-combination-target-sum",
+    "title": "Combinations Reaching a Target",
+    "level": "mid",
+    "category": "Backtracking",
+    "text": "Given a list of different positive integers candidates and a target, return every combination of candidates whose sum is target. A number may be used any number of times. Two combinations are the same if they use the same numbers the same number of times, so list each only once. Return the combinations in any order, with the numbers inside each in any order.\n\nFunction signature:\n```\ncombinationsForTarget(candidates: list of integers, target: integer) -> list of lists of integers\n```\n\nExample 1:\n```\nInput: candidates = [2, 3, 6, 7], target = 7\nResult: [[2, 2, 3], [7]]\n```\nExplanation: 2 + 2 + 3 = 7, and 7 alone.\n\nExample 2:\n```\nInput: candidates = [2, 3, 5], target = 8\nResult: [[2, 2, 2, 2], [2, 3, 3], [3, 5]]\n```\nExplanation: 2 + 2 + 2 + 2, 2 + 3 + 3 and 3 + 5 each make 8.\n\nConstraints:\n- 1 <= candidates.length <= 30\n- 2 <= candidates[i] <= 40, all different\n- 1 <= target <= 40"
+  },
+  {
+    "id": "cb-search-for-word",
+    "title": "Trace a Word in a Letter Grid",
+    "level": "mid",
+    "category": "Backtracking",
+    "text": "Given a grid of letters and a word, return true if the word can be spelled by a path of cells where each next cell is directly up, down, left or right of the previous one. A cell may be used at most once in the path.\n\nFunction signature:\n```\nwordInGrid(board: list of lists of characters, word: string) -> boolean\n```\n\nExample 1:\n```\nInput: board = [[\"A\", \"B\", \"C\", \"E\"], [\"S\", \"F\", \"C\", \"S\"], [\"A\", \"D\", \"E\", \"E\"]], word = \"ABCCED\"\nResult: true\n```\nExplanation: It runs A, B, C along the top row, then C and E down the third column, then left to D.\n```\nA B C E\nS F C S\nA D E E\n```\n\nExample 2:\n```\nInput: board = [[\"A\", \"B\", \"C\", \"E\"], [\"S\", \"F\", \"C\", \"S\"], [\"A\", \"D\", \"E\", \"E\"]], word = \"ABCB\"\nResult: false\n```\nExplanation: After A, B, C the only B nearby is the one already used.\n\nConstraints:\n- 1 <= rows, columns <= 6\n- 1 <= word.length <= 15\n- board and word contain only uppercase English letters"
+  },
+  {
+    "id": "cb-eating-bananas",
+    "title": "Slowest Eating Speed",
+    "level": "mid",
+    "category": "Binary Search",
+    "text": "piles[i] is the number of bananas in pile i, and you have h hours. Each hour you pick one pile and eat up to k bananas from it; if the pile has fewer than k left, you finish it and eat nothing more that hour. Return the smallest whole number k that lets you finish every pile within h hours.\n\nFunction signature:\n```\nminEatingSpeed(piles: list of integers, h: integer) -> integer\n```\n\nExample 1:\n```\nInput: piles = [3, 6, 7, 11], h = 8\nResult: 4\n```\nExplanation: At 4 per hour the piles take 1 + 2 + 2 + 3 = 8 hours; at 3 they would take 10.\n\nExample 2:\n```\nInput: piles = [30, 11, 23, 4, 20], h = 5\nResult: 30\n```\nExplanation: Five piles in five hours means one hour per pile, so k must cover the largest pile, 30.\n\nConstraints:\n- 1 <= piles.length <= 10^4\n- piles.length <= h <= 10^9\n- 1 <= piles[i] <= 10^9"
+  },
+  {
+    "id": "cb-find-target-in-rotated-sorted-array",
+    "title": "Search a Rotated Sorted List",
+    "level": "mid",
+    "category": "Binary Search",
+    "text": "nums was sorted in increasing order with no duplicates, then rotated: some number of elements from its start (possibly none) were moved, in order, to its end. Given nums and a target, return the index of target in nums, or -1 if it is not there. Your solution must run in O(log n) time.\n\nFunction signature:\n```\nsearchRotated(nums: list of integers, target: integer) -> integer\n```\n\nExample 1:\n```\nInput: nums = [4, 5, 6, 7, 0, 1, 2], target = 0\nResult: 4\n```\nExplanation: 0 is at index 4.\n\nExample 2:\n```\nInput: nums = [4, 5, 6, 7, 0, 1, 2], target = 3\nResult: -1\n```\nExplanation: 3 is not in the list.\n\nConstraints:\n- 1 <= nums.length <= 5000\n- -10^4 <= nums[i], target <= 10^4\n- All values are different"
+  },
+  {
+    "id": "cb-count-number-of-islands",
+    "title": "Count the Islands",
+    "level": "mid",
+    "category": "Graphs",
+    "text": "grid is a rectangle of cells where 1 is land and 0 is water. An island is a group of land cells connected through neighbors directly up, down, left or right (not diagonally). Return the number of islands. In the pictures, # is land and . is water.\n\nFunction signature:\n```\ncountIslands(grid: list of lists of integers) -> integer\n```\n\nExample 1:\n```\nInput: grid = [[1, 1, 1, 1, 0], [1, 1, 0, 1, 0], [1, 1, 0, 0, 0], [0, 0, 0, 0, 0]]\nResult: 1\n```\nExplanation: All the land cells connect into one island.\n```\n# # # # .\n# # . # .\n# # . . .\n. . . . .\n```\n\nExample 2:\n```\nInput: grid = [[1, 1, 0, 0, 0], [1, 1, 0, 0, 0], [0, 0, 1, 0, 0], [0, 0, 0, 1, 1]]\nResult: 3\n```\nExplanation: The top-left block, the single cell in the middle and the bottom-right pair are separate.\n```\n# # . . .\n# # . . .\n. . # . .\n. . . # #\n```\n\nConstraints:\n- 1 <= rows, columns <= 300\n- grid[r][c] is 0 or 1"
+  },
+  {
+    "id": "cb-rotting-fruit",
+    "title": "Spoiling Fruit",
+    "level": "mid",
+    "category": "Graphs",
+    "text": "In grid, 0 is an empty cell, 1 is fresh fruit and 2 is spoiled fruit. Every minute, each fresh fruit directly up, down, left or right of a spoiled fruit becomes spoiled. Return the number of minutes until no fresh fruit is left, 0 if there is none at the start, or -1 if some fresh fruit will never spoil.\n\nFunction signature:\n```\nminutesToSpoil(grid: list of lists of integers) -> integer\n```\n\nExample 1:\n```\nInput: grid = [[2, 1, 1], [1, 1, 0], [0, 1, 1]]\nResult: 4\n```\nExplanation: The spoiling spreads from the top-left corner and reaches the bottom-right fruit in minute 4.\n```\n2 1 1\n1 1 0\n0 1 1\n```\n\nExample 2:\n```\nInput: grid = [[2, 1, 1], [0, 1, 1], [1, 0, 1]]\nResult: -1\n```\nExplanation: The fruit in the bottom-left corner has no neighbor that can ever spoil it.\n```\n2 1 1\n0 1 1\n1 0 1\n```\n\nConstraints:\n- 1 <= rows, columns <= 10\n- grid[r][c] is 0, 1 or 2"
+  },
+  {
+    "id": "cb-course-schedule",
+    "title": "Finish Every Course",
+    "level": "mid",
+    "category": "Graphs",
+    "text": "There are n courses labeled 0 to n - 1. Each pair [a, b] in prerequisites means course b must be completed before course a. Return true if it is possible to complete every course, and false otherwise.\n\nFunction signature:\n```\ncanFinish(n: integer, prerequisites: list of pairs of integers [a, b]) -> boolean\n```\n\nExample 1:\n```\nInput: n = 2, prerequisites = [[1, 0]]\nResult: true\n```\nExplanation: Take course 0, then course 1.\n\nExample 2:\n```\nInput: n = 2, prerequisites = [[1, 0], [0, 1]]\nResult: false\n```\nExplanation: Each course must be completed before the other, so neither can start.\n\nConstraints:\n- 1 <= n <= 2000\n- 0 <= prerequisites.length <= 5000\n- 0 <= a, b < n and a != b\n- No pair appears twice"
+  },
+  {
+    "id": "cb-maximum-subarray",
+    "title": "Largest Subarray Sum",
+    "level": "mid",
+    "category": "Greedy",
+    "text": "Given a list of integers nums, return the largest sum of any contiguous, non-empty subarray.\n\nFunction signature:\n```\nmaxSubarraySum(nums: list of integers) -> integer\n```\n\nExample 1:\n```\nInput: nums = [-2, 1, -3, 4, -1, 2, 1, -5, 4]\nResult: 6\n```\nExplanation: The subarray [4, -1, 2, 1] adds up to 6.\n\nExample 2:\n```\nInput: nums = [-3, -1, -2]\nResult: -1\n```\nExplanation: Every value is negative, so the best is the single value -1.\n\nConstraints:\n- 1 <= nums.length <= 10^5\n- -10^4 <= nums[i] <= 10^4"
+  },
+  {
+    "id": "cb-jump-game",
+    "title": "Reach the Last Position",
+    "level": "mid",
+    "category": "Greedy",
+    "text": "You start at index 0 of a list nums. From index i you may jump forward any number of positions from 0 up to nums[i]. Return true if you can reach the last index, and false otherwise.\n\nFunction signature:\n```\ncanReachEnd(nums: list of integers) -> boolean\n```\n\nExample 1:\n```\nInput: nums = [2, 3, 1, 1, 4]\nResult: true\n```\nExplanation: Jump 1 to index 1, then 3 to the last index.\n\nExample 2:\n```\nInput: nums = [3, 2, 1, 0, 4]\nResult: false\n```\nExplanation: No route gets past index 3, whose 0 allows no further jump.\n\nConstraints:\n- 1 <= nums.length <= 10^4\n- 0 <= nums[i] <= 10^5"
+  },
+  {
+    "id": "cb-task-scheduling",
+    "title": "Tasks With a Cooldown",
+    "level": "mid",
+    "category": "Heap / Priority Queue",
+    "text": "tasks lists jobs by their letter, and every job takes one time unit. Jobs can run in any order, and the processor may also sit idle for a unit. After a job with some letter runs, at least n time units must pass before another job with the same letter runs: if one runs at time t, the next can run at time t + n + 1 at the earliest. Return the fewest time units needed to run every job.\n\nFunction signature:\n```\nleastTime(tasks: list of characters, n: integer) -> integer\n```\n\nExample 1:\n```\nInput: tasks = [\"A\", \"A\", \"A\", \"B\", \"B\", \"B\"], n = 2\nResult: 8\n```\nExplanation: A, B, idle, A, B, idle, A, B takes 8 units.\n\nExample 2:\n```\nInput: tasks = [\"A\", \"C\", \"A\", \"B\", \"D\", \"B\"], n = 1\nResult: 6\n```\nExplanation: A, B, A, B, C, D needs no idle time.\n\nConstraints:\n- 1 <= tasks.length <= 10^4\n- tasks[i] is an uppercase English letter\n- 0 <= n <= 100"
+  },
+  {
+    "id": "cb-merge-intervals",
+    "title": "Merge Overlapping Ranges",
+    "level": "mid",
+    "category": "Intervals",
+    "text": "Given a list of intervals [start, end], merge all overlapping intervals and return the result sorted by start. Intervals that touch, like [1, 3] and [3, 5], overlap.\n\nFunction signature:\n```\nmergeRanges(intervals: list of pairs of integers [start, end]) -> list of pairs of integers [start, end]\n```\n\nExample 1:\n```\nInput: intervals = [[1, 3], [2, 6], [8, 10], [15, 18]]\nResult: [[1, 6], [8, 10], [15, 18]]\n```\nExplanation: [1, 3] and [2, 6] overlap and merge into [1, 6].\n\nExample 2:\n```\nInput: intervals = [[4, 7], [1, 4]]\nResult: [[1, 7]]\n```\nExplanation: [1, 4] and [4, 7] touch at 4, so they merge into [1, 7].\n\nConstraints:\n- 1 <= number of intervals <= 10^4\n- 0 <= start <= end <= 10^4"
+  },
+  {
+    "id": "cb-meeting-schedule-ii",
+    "title": "Rooms Needed for Meetings",
+    "level": "mid",
+    "category": "Intervals",
+    "text": "Given a list of meetings [start, end], return the smallest number of rooms needed so that every meeting has a room for its whole time. A meeting that ends at time t frees its room for a meeting that starts at time t.\n\nFunction signature:\n```\nroomsNeeded(meetings: list of pairs of integers [start, end]) -> integer\n```\n\nExample 1:\n```\nInput: meetings = [[0, 30], [5, 10], [15, 20]]\nResult: 2\n```\nExplanation: [0, 30] overlaps the other two, which don't overlap each other.\n\nExample 2:\n```\nInput: meetings = [[1, 5], [5, 10], [2, 6]]\nResult: 2\n```\nExplanation: [1, 5] and [2, 6] overlap, and [5, 10] can take the room [1, 5] frees at time 5.\n\nConstraints:\n- 1 <= meetings.length <= 10^4\n- 0 <= start < end <= 10^6"
+  },
+  {
+    "id": "cb-remove-node-from-end-of-linked-list",
+    "title": "Remove the Nth Node From the End",
+    "level": "mid",
+    "category": "Linked List",
+    "text": "Given the head of a singly linked list and an integer n, remove the n-th node counting from the end of the list (n = 1 is the last node), and return the head of the resulting list.\n\nFunction signature:\n```\nremoveFromEnd(head: head node of a singly linked list, n: integer) -> head node of the resulting list\n```\n\nExample 1:\n```\nInput: head = [1, 2, 3, 4, 5], n = 2\nResult: [1, 2, 3, 5]\n```\nExplanation: The second node from the end holds 4, so it is removed.\n\nExample 2:\n```\nInput: head = [1], n = 1\nResult: []\n```\nExplanation: Removing the only node leaves an empty list.\n\nConstraints:\n- The examples write a linked list as its values from head to tail\n- The list has between 1 and 30 nodes\n- 0 <= node value <= 100\n- 1 <= n <= the number of nodes"
+  },
+  {
+    "id": "cb-spiral-matrix",
+    "title": "Spiral Order of a Matrix",
+    "level": "mid",
+    "category": "Math & Geometry",
+    "text": "Given a matrix, return all of its values in spiral order: start at the top-left value, go right along the top row, down the right column, left along the bottom row and up the left column, then repeat the same on the remaining inner rectangle until every value has been taken.\n\nFunction signature:\n```\nspiralOrder(matrix: list of lists of integers) -> list of integers\n```\n\nExample 1:\n```\nInput: matrix = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\nResult: [1, 2, 3, 6, 9, 8, 7, 4, 5]\n```\nExplanation: The outer ring gives 1, 2, 3, 6, 9, 8, 7, 4, and the center 5 comes last.\n```\n1 2 3\n4 5 6\n7 8 9\n```\n\nExample 2:\n```\nInput: matrix = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]]\nResult: [1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]\n```\nExplanation: The outer ring ends at 5, then the inner row gives 6 and 7.\n```\n 1  2  3  4\n 5  6  7  8\n 9 10 11 12\n```\n\nConstraints:\n- 1 <= rows, columns <= 10\n- -100 <= matrix[r][c] <= 100"
+  },
+  {
+    "id": "cb-longest-substring-without-duplicates",
+    "title": "Longest Run of Distinct Characters",
+    "level": "mid",
+    "category": "Sliding Window",
+    "text": "Given a string s, return the length of the longest substring (a contiguous run of characters) in which no character appears more than once.\n\nFunction signature:\n```\nlongestDistinctRun(s: string) -> integer\n```\n\nExample 1:\n```\nInput: s = \"abcabcbb\"\nResult: 3\n```\nExplanation: abc is the longest run with no repeated character.\n\nExample 2:\n```\nInput: s = \"pwwkew\"\nResult: 3\n```\nExplanation: wke has length 3; pwke has no repeats but isn't contiguous.\n\nConstraints:\n- 0 <= s.length <= 5 * 10^4\n- s contains English letters, digits, symbols and spaces"
+  },
+  {
+    "id": "cb-permutation-string",
+    "title": "Rearrangement Inside a String",
+    "level": "mid",
+    "category": "Sliding Window",
+    "text": "Given strings s1 and s2, return true if some contiguous substring of s2 is a rearrangement of s1 (it has the same letters as s1, each the same number of times), and false otherwise.\n\nFunction signature:\n```\ncontainsRearrangement(s1: string, s2: string) -> boolean\n```\n\nExample 1:\n```\nInput: s1 = \"ab\", s2 = \"eidbaooo\"\nResult: true\n```\nExplanation: The substring ba is a rearrangement of ab.\n\nExample 2:\n```\nInput: s1 = \"ab\", s2 = \"eidboaoo\"\nResult: false\n```\nExplanation: No two adjacent letters of s2 are a and b.\n\nConstraints:\n- 1 <= s1.length, s2.length <= 10^4\n- s1 and s2 contain only lowercase English letters"
+  },
+  {
+    "id": "cb-daily-temperatures",
+    "title": "Days Until a Warmer Day",
+    "level": "mid",
+    "category": "Stack",
+    "text": "temperatures[i] is the temperature on day i. Return a list where position i holds the number of days after day i until a strictly warmer temperature, or 0 if no later day is warmer.\n\nFunction signature:\n```\ndaysUntilWarmer(temperatures: list of integers) -> list of integers\n```\n\nExample 1:\n```\nInput: temperatures = [73, 74, 75, 71, 69, 72, 76, 73]\nResult: [1, 1, 4, 2, 1, 1, 0, 0]\n```\nExplanation: Day 2's 75 waits 4 days for the 76; the last two days never see a warmer one.\n\nExample 2:\n```\nInput: temperatures = [30, 40, 50, 60]\nResult: [1, 1, 1, 0]\n```\nExplanation: Each day is followed by a warmer one, except the last.\n\nConstraints:\n- 1 <= temperatures.length <= 10^5\n- 30 <= temperatures[i] <= 100"
+  },
+  {
+    "id": "cb-evaluate-reverse-polish-notation",
+    "title": "Evaluate a Postfix Expression",
+    "level": "mid",
+    "category": "Stack",
+    "text": "tokens is an arithmetic expression in postfix order: each operator comes after its two operands, so [\"2\", \"1\", \"+\"] means 2 + 1. The operators are +, -, * and /, and every other token is an integer. Division between two integers drops the fractional part, rounding toward zero. The expression is valid. Return its value.\n\nFunction signature:\n```\nevaluatePostfix(tokens: list of strings) -> integer\n```\n\nExample 1:\n```\nInput: tokens = [\"2\", \"1\", \"+\", \"3\", \"*\"]\nResult: 9\n```\nExplanation: (2 + 1) * 3 = 9.\n\nExample 2:\n```\nInput: tokens = [\"4\", \"13\", \"5\", \"/\", \"+\"]\nResult: 6\n```\nExplanation: 13 / 5 rounds toward zero to 2, and 4 + 2 = 6.\n\nConstraints:\n- 1 <= tokens.length <= 10^4\n- Each token is +, -, *, / or an integer between -200 and 200\n- No division by zero, and every intermediate value fits in a 32-bit integer"
+  },
+  {
+    "id": "cb-car-fleet",
+    "title": "Cars Arriving in Fleets",
+    "level": "mid",
+    "category": "Stack",
+    "text": "Cars drive toward a target on a one-lane road where passing is impossible. Car i starts at position[i] and drives at speed[i]. When a car catches up with a slower car ahead, it slows down and drives right behind it, and from then on they form one fleet. A car that catches up exactly at the target joins that fleet. A single car is also a fleet. Return how many fleets arrive at the target.\n\nFunction signature:\n```\ncountFleets(target: integer, position: list of integers, speed: list of integers) -> integer\n```\n\nExample 1:\n```\nInput: target = 12, position = [10, 8, 0, 5, 3], speed = [2, 4, 1, 1, 3]\nResult: 3\n```\nExplanation: The cars from 10 and 8 meet at 12, the car from 0 arrives alone, and the cars from 5 and 3 meet at 6 and arrive together.\n\nExample 2:\n```\nInput: target = 100, position = [0, 2, 4], speed = [4, 2, 1]\nResult: 1\n```\nExplanation: The car from 4 is slowest, and the other two catch it before 100.\n\nConstraints:\n- 1 <= position.length <= 10^5\n- speed.length == position.length\n- 0 <= position[i] < target <= 10^6, all positions different\n- 1 <= speed[i] <= 10^6"
+  },
+  {
+    "id": "cb-level-order-traversal-of-binary-tree",
+    "title": "Tree Values by Level",
+    "level": "mid",
+    "category": "Trees",
+    "text": "Given the root of a binary tree, return its values level by level: a list per level, from the root's level down, with each level's values from left to right. Return an empty list for an empty tree.\n\nFunction signature:\n```\nlevelOrder(root: root node of a binary tree) -> list of lists of integers\n```\n\nExample 1:\n```\nInput: root = [3, 9, 20, null, null, 15, 7]\nResult: [[3], [9, 20], [15, 7]]\n```\nExplanation: 3 is alone at the top, 9 and 20 are below it, and 15 and 7 are below 20.\n```\n  3___\n /    \\\n9     _20\n     /   \\\n    15    7\n```\n\nExample 2:\n```\nInput: root = [1, 2, 3, 4, null, null, 5]\nResult: [[1], [2, 3], [4, 5]]\n```\nExplanation: 4 is 2's left child and 5 is 3's right child, so they share the third level.\n```\n    1\n   / \\\n  2   3\n /     \\\n4       5\n```\n\nConstraints:\n- The examples write the tree in level order, with null for a missing child\n- The tree has between 0 and 2000 nodes\n- -1000 <= node value <= 1000"
+  },
+  {
+    "id": "cb-valid-binary-search-tree",
+    "title": "Check a Binary Search Tree",
+    "level": "mid",
+    "category": "Trees",
+    "text": "Given the root of a binary tree, return true if it is a valid binary search tree: for every node, every value in its left subtree is strictly less than the node's value, and every value in its right subtree is strictly greater.\n\nFunction signature:\n```\nisValidBST(root: root node of a binary tree) -> boolean\n```\n\nExample 1:\n```\nInput: root = [2, 1, 3]\nResult: true\n```\nExplanation: 1 is less than 2, and 3 is greater.\n```\n  2\n / \\\n1   3\n```\n\nExample 2:\n```\nInput: root = [5, 1, 4, null, null, 3, 6]\nResult: false\n```\nExplanation: 4 and 3 are in 5's right subtree but are smaller than 5.\n```\n  5__\n /   \\\n1     4\n     / \\\n    3   6\n```\n\nConstraints:\n- The examples write the tree in level order, with null for a missing child\n- The tree has between 1 and 10^4 nodes\n- -2^31 <= node value <= 2^31 - 1"
+  },
+  {
+    "id": "cb-extra-characters-in-a-string",
+    "title": "Fewest Leftover Characters",
+    "level": "mid",
+    "category": "Tries",
+    "text": "Given a string s and a list of dictionary words, cover parts of s with non-overlapping substrings that are dictionary words. Characters not covered are left over. Return the smallest possible number of leftover characters.\n\nFunction signature:\n```\nfewestLeftover(s: string, words: list of strings) -> integer\n```\n\nExample 1:\n```\nInput: s = \"sayhelloworld\", words = [\"hello\", \"world\"]\nResult: 3\n```\nExplanation: hello and world are covered, leaving the 3 letters of say.\n\nExample 2:\n```\nInput: s = \"catsxdog\", words = [\"cat\", \"cats\", \"dog\"]\nResult: 1\n```\nExplanation: cats and dog are covered, leaving only the x.\n\nConstraints:\n- 1 <= s.length <= 50\n- 1 <= words.length <= 50\n- 1 <= words[i].length <= 50\n- s and every word contain only lowercase English letters, and the words are all different"
+  },
+  {
+    "id": "cb-three-integer-sum",
+    "title": "Triplets Summing to Zero",
+    "level": "mid",
+    "category": "Two Pointers",
+    "text": "Given a list of integers nums, return every distinct triplet of values taken from three different positions that adds up to 0. Triplets with the same values count as the same, so list each only once. Return the triplets in any order, with the values inside each in any order.\n\nFunction signature:\n```\nzeroTriplets(nums: list of integers) -> list of lists of three integers\n```\n\nExample 1:\n```\nInput: nums = [-1, 0, 1, 2, -1, -4]\nResult: [[-1, -1, 2], [-1, 0, 1]]\n```\nExplanation: -1 + -1 + 2 and -1 + 0 + 1 are the only distinct triplets that make 0.\n\nExample 2:\n```\nInput: nums = [0, 1, 1]\nResult: []\n```\nExplanation: The only triplet adds up to 2.\n\nConstraints:\n- 3 <= nums.length <= 3000\n- -10^5 <= nums[i] <= 10^5"
+  },
+  {
+    "id": "cb-max-water-container",
+    "title": "Most Water Between Two Lines",
+    "level": "mid",
+    "category": "Two Pointers",
+    "text": "heights[i] is the height of a vertical line standing at position i. Pick two lines; together with the ground they form a container that holds water up to the shorter line's height, over the distance between them. Return the largest amount of water a container can hold, which is (j - i) * min(heights[i], heights[j]) for lines i < j. In the pictures, | is a line and ~~ is one unit of water in the best container.\n\nFunction signature:\n```\nmaxWater(heights: list of integers) -> integer\n```\n\nExample 1:\n```\nInput: heights = [1, 8, 6, 2, 5, 4, 8, 3, 7]\nResult: 49\n```\nExplanation: The lines at positions 1 and 8 are 7 apart and the shorter is 7 tall: 7 * 7 = 49.\n```\n   |              |\n   |~~ ~~ ~~ ~~ ~~|~~ ~~|\n   |~~|~~ ~~ ~~ ~~|~~ ~~|\n   |~~|~~ ~~|~~ ~~|~~ ~~|\n   |~~|~~ ~~|~~|~~|~~ ~~|\n   |~~|~~ ~~|~~|~~|~~|~~|\n   |~~|~~|~~|~~|~~|~~|~~|\n|  |~~|~~|~~|~~|~~|~~|~~|\n```\n\nExample 2:\n```\nInput: heights = [4, 3, 2, 1, 4]\nResult: 16\n```\nExplanation: The two lines of height 4 at the ends are 4 apart: 4 * 4 = 16.\n```\n|~~ ~~ ~~ ~~|\n|~~|~~ ~~ ~~|\n|~~|~~|~~ ~~|\n|~~|~~|~~|~~|\n```\n\nConstraints:\n- 2 <= heights.length <= 10^5\n- 0 <= heights[i] <= 10^4"
+  },
+  {
+    "id": "cb-longest-increasing-path-in-matrix",
+    "title": "Longest Climbing Path in a Grid",
+    "level": "senior",
+    "category": "2-D Dynamic Programming",
+    "text": "Given a grid of integers, return the number of cells on the longest path where each step moves up, down, left or right (not diagonally, and not off the grid) to a strictly larger value.\n\nFunction signature:\n```\nlongestClimb(matrix: list of lists of integers) -> integer\n```\n\nExample 1:\n```\nInput: matrix = [[9, 9, 4], [6, 6, 8], [2, 1, 1]]\nResult: 4\n```\nExplanation: The path through 1, 2, 6 and 9 climbs at every step, starting from the bottom row.\n```\n9 9 4\n6 6 8\n2 1 1\n```\n\nExample 2:\n```\nInput: matrix = [[3, 4, 5], [3, 2, 6], [2, 2, 1]]\nResult: 4\n```\nExplanation: 3, 4 and 5 along the top row, then down to 6.\n```\n3 4 5\n3 2 6\n2 2 1\n```\n\nConstraints:\n- 1 <= rows, columns <= 200\n- 0 <= matrix[r][c] <= 2^31 - 1"
+  },
+  {
+    "id": "cb-swim-in-rising-water",
+    "title": "Crossing a Flooding Grid",
+    "level": "senior",
+    "category": "Advanced Graphs",
+    "text": "grid is an n by n grid holding each number from 0 to n^2 - 1 exactly once, as the height of each cell. At time t the water everywhere is t deep, and you can move instantly between two cells directly up, down, left or right of each other when both heights are at most t. Starting in the top-left cell, return the smallest time t at which you can reach the bottom-right cell.\n\nFunction signature:\n```\nearliestCrossing(grid: list of lists of integers) -> integer\n```\n\nExample 1:\n```\nInput: grid = [[0, 2], [1, 3]]\nResult: 3\n```\nExplanation: The bottom-right cell has height 3, so nothing earlier than time 3 can work, and at time 3 every cell is covered.\n```\n0 2\n1 3\n```\n\nExample 2:\n```\nInput: grid = [[0, 1, 7], [8, 2, 6], [5, 3, 4]]\nResult: 4\n```\nExplanation: At time 4 the route 0, 1, 2, 3, 4 is all covered; the cells 6, 7 and 8 are never needed.\n```\n0 1 7\n8 2 6\n5 3 4\n```\n\nConstraints:\n- 1 <= n <= 50\n- grid holds each integer from 0 to n^2 - 1 exactly once"
+  },
+  {
+    "id": "cb-n-queens-ii",
+    "title": "Count Peaceful Queen Placements",
+    "level": "senior",
+    "category": "Backtracking",
+    "text": "Return the number of ways to place n queens on an n by n chessboard so that no two queens share a row, a column or a diagonal. In the picture, Q is a queen and . is an empty square.\n\nFunction signature:\n```\ncountPlacements(n: integer) -> integer\n```\n\nExample 1:\n```\nInput: n = 4\nResult: 2\n```\nExplanation: There are two placements; one is pictured, and the other is its mirror image.\n```\n. Q . .\n. . . Q\nQ . . .\n. . Q .\n```\n\nExample 2:\n```\nInput: n = 1\nResult: 1\n```\nExplanation: A single queen on a 1 by 1 board is the only placement.\n\nConstraints:\n- 1 <= n <= 9"
+  },
+  {
+    "id": "cb-split-array-largest-sum",
+    "title": "Split Into Parts With the Smallest Largest Sum",
+    "level": "senior",
+    "category": "Binary Search",
+    "text": "Split the list nums into exactly k non-empty contiguous parts. Among all ways to split it, return the smallest possible value of the largest part's sum.\n\nFunction signature:\n```\nsmallestLargestSum(nums: list of integers, k: integer) -> integer\n```\n\nExample 1:\n```\nInput: nums = [7, 2, 5, 10, 8], k = 2\nResult: 18\n```\nExplanation: [7, 2, 5] and [10, 8] have sums 14 and 18, and no split does better than 18.\n\nExample 2:\n```\nInput: nums = [1, 2, 3, 4, 5], k = 2\nResult: 9\n```\nExplanation: [1, 2, 3] and [4, 5] have sums 6 and 9.\n\nConstraints:\n- 1 <= nums.length <= 1000\n- 0 <= nums[i] <= 10^6\n- 1 <= k <= min(50, nums.length)"
+  },
+  {
+    "id": "cb-word-ladder",
+    "title": "Shortest Word Ladder",
+    "level": "senior",
+    "category": "Graphs",
+    "text": "A ladder from begin to end is a sequence of words that starts with begin, ends with end, and where each word after the first is in words and differs from the word before it in exactly one letter position. Return the number of words in the shortest ladder, counting both begin and end, or 0 if no ladder exists. begin itself does not need to be in words.\n\nFunction signature:\n```\nladderLength(begin: string, end: string, words: list of strings) -> integer\n```\n\nExample 1:\n```\nInput: begin = \"cold\", end = \"warm\", words = [\"cord\", \"card\", \"ward\", \"warm\", \"worm\", \"word\", \"wore\"]\nResult: 5\n```\nExplanation: One shortest ladder is cold, cord, card, ward, warm.\n\nExample 2:\n```\nInput: begin = \"abc\", end = \"xyz\", words = [\"abd\", \"xyz\"]\nResult: 0\n```\nExplanation: No chain of one-letter changes through the list connects abc to xyz.\n\nConstraints:\n- 1 <= begin.length <= 10\n- end and every word have the same length as begin\n- 1 <= words.length <= 5000\n- All words are lowercase, all different, and begin != end"
+  },
+  {
+    "id": "cb-merge-k-sorted-linked-lists",
+    "title": "Merge k Sorted Linked Lists",
+    "level": "senior",
+    "category": "Linked List",
+    "text": "Given a list of k singly linked lists, each sorted in non-decreasing order, merge them all into one sorted linked list and return its head.\n\nFunction signature:\n```\nmergeKLists(lists: list of head nodes of sorted linked lists) -> head node of the merged list\n```\n\nExample 1:\n```\nInput: lists = [[1, 4, 5], [1, 3, 4], [2, 6]]\nResult: [1, 1, 2, 3, 4, 4, 5, 6]\n```\nExplanation: The result holds all eight values from the three lists in sorted order.\n\nExample 2:\n```\nInput: lists = []\nResult: []\n```\nExplanation: There are no lists, so the merged list is empty.\n\nConstraints:\n- The examples write each linked list as its values from head to tail\n- 0 <= k <= 10^4\n- Each list has between 0 and 500 nodes, and all lists together at most 10^4\n- -10^4 <= node value <= 10^4"
+  },
+  {
+    "id": "cb-minimum-window-with-characters",
+    "title": "Smallest Window Containing All Letters",
+    "level": "senior",
+    "category": "Sliding Window",
+    "text": "Given strings s and t, return the shortest substring of s that contains every character of t, including repeats (each character at least as many times as it appears in t). If several are equally short, return the one that starts first. Return an empty string if there is none. Uppercase and lowercase letters are different characters.\n\nFunction signature:\n```\nsmallestWindow(s: string, t: string) -> string\n```\n\nExample 1:\n```\nInput: s = \"xaybxcxba\", t = \"abc\"\nResult: \"cxba\"\n```\nExplanation: cxba at the end contains a, b and c, and every other substring that does is longer.\n\nExample 2:\n```\nInput: s = \"aa\", t = \"aaa\"\nResult: \"\"\n```\nExplanation: s has two a's, but t needs three.\n\nConstraints:\n- 1 <= s.length, t.length <= 10^5\n- s and t contain only English letters"
+  },
+  {
+    "id": "cb-sliding-window-maximum",
+    "title": "Maximum of Every Window",
+    "level": "senior",
+    "category": "Sliding Window",
+    "text": "Given a list nums and an integer k, return the maximum of every window of k consecutive values, from the leftmost window to the rightmost.\n\nFunction signature:\n```\nwindowMaximums(nums: list of integers, k: integer) -> list of integers\n```\n\nExample 1:\n```\nInput: nums = [4, 2, 12, 3, 8, 1, 7], k = 3\nResult: [12, 12, 12, 8, 8]\n```\nExplanation: The first three windows all contain 12, and the last two, 3 8 1 and 8 1 7, have maximum 8.\n\nExample 2:\n```\nInput: nums = [9, 1], k = 1\nResult: [9, 1]\n```\nExplanation: Each window holds a single value.\n\nConstraints:\n- 1 <= nums.length <= 10^5\n- -10^4 <= nums[i] <= 10^4\n- 1 <= k <= nums.length"
+  },
+  {
+    "id": "cb-largest-rectangle-in-histogram",
+    "title": "Largest Rectangle Under the Bars",
+    "level": "senior",
+    "category": "Stack",
+    "text": "heights[i] is the height of a bar of width 1, and the bars stand side by side. Return the area of the largest rectangle that fits inside the bars: it covers a run of whole bars, and its height is at most the shortest bar in that run. In the pictures, ## is part of a bar and [] marks the cells of the largest rectangle.\n\nFunction signature:\n```\nlargestRectangle(heights: list of integers) -> integer\n```\n\nExample 1:\n```\nInput: heights = [2, 4, 5, 1, 3, 3]\nResult: 8\n```\nExplanation: The bars of heights 4 and 5 hold a rectangle 2 wide and 4 tall, an area of 8.\n```\n    ##\n  [][]\n  [][]  ####\n##[][]  ####\n##[][]######\n------------\n```\n\nExample 2:\n```\nInput: heights = [2, 2, 2, 1]\nResult: 6\n```\nExplanation: The three bars of height 2 hold a rectangle 3 wide and 2 tall, an area of 6.\n```\n[][][]\n[][][]##\n--------\n```\n\nConstraints:\n- 1 <= heights.length <= 10^5\n- 0 <= heights[i] <= 10^4"
+  },
+  {
+    "id": "cb-binary-tree-maximum-path-sum",
+    "title": "Largest Path Sum in a Tree",
+    "level": "senior",
+    "category": "Trees",
+    "text": "A path in a binary tree is a sequence of at least one node where each pair of neighboring nodes is connected by an edge, and no node appears twice. The path does not have to pass through the root. Given the root of a binary tree, return the largest sum of node values on any path.\n\nFunction signature:\n```\nmaxPathSum(root: root node of a binary tree) -> integer\n```\n\nExample 1:\n```\nInput: root = [1, 2, 3]\nResult: 6\n```\nExplanation: The path 2, 1, 3 adds up to 6.\n```\n  1\n / \\\n2   3\n```\n\nExample 2:\n```\nInput: root = [-3, 4, 5, null, null, -1, 6]\nResult: 12\n```\nExplanation: The path 4, -3, 5, 6 adds up to 12; passing through -3 is still worth it.\n```\n  -3___\n /     \\\n4      _5\n      /  \\\n     -1   6\n```\n\nConstraints:\n- The examples write the tree in level order, with null for a missing child\n- The tree has between 1 and 3 * 10^4 nodes\n- -1000 <= node value <= 1000"
+  },
+  {
+    "id": "cb-search-for-word-ii",
+    "title": "Find Every Word in a Letter Grid",
+    "level": "senior",
+    "category": "Tries",
+    "text": "Given a grid of letters and a list of words, return every word that can be spelled by a path of cells where each next cell is directly up, down, left or right of the previous one, using each cell at most once per word. Return each found word once, in any order.\n\nFunction signature:\n```\nfindWords(board: list of lists of characters, words: list of strings) -> list of strings\n```\n\nExample 1:\n```\nInput: board = [[\"C\", \"A\", \"T\"], [\"R\", \"O\", \"D\"], [\"E\", \"G\", \"S\"]], words = [\"CAT\", \"COD\", \"DOG\", \"DOGS\", \"CART\", \"GEAR\"]\nResult: [\"CAT\", \"DOG\", \"DOGS\"]\n```\nExplanation: CAT runs along the top row, DOG goes from D left to O and down to G, and DOGS continues right to S; no path of neighboring cells spells the others.\n```\nC A T\nR O D\nE G S\n```\n\nExample 2:\n```\nInput: board = [[\"A\", \"B\"], [\"C\", \"D\"]], words = [\"ABDC\", \"ACB\"]\nResult: [\"ABDC\"]\n```\nExplanation: ABDC goes around the square, but in ACB the C and B are not next to each other.\n```\nA B\nC D\n```\n\nConstraints:\n- 1 <= rows, columns <= 12\n- 1 <= words.length <= 3 * 10^4\n- 1 <= words[i].length <= 10\n- board and words contain only uppercase English letters, and the words are all different"
+  },
+  {
+    "id": "cb-trapping-rain-water",
+    "title": "Rainwater Between Walls",
+    "level": "senior",
+    "category": "Two Pointers",
+    "text": "Each value in heights is the height of a wall of width 1, standing side by side. Return the total units of water held after it rains. The water level at each position is the lower of the tallest wall at or to its left and the tallest wall at or to its right. In the pictures, # is wall and ~~ represents one unit of water.\n\nFunction signature:\n```\ntrappedWater(heights: list of non-negative integers) -> integer\n```\n\nExample 1:\n```\nInput: heights = [0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]\nResult: 6\n```\nExplanation: Positions 2, 4, 6 and 9 hold 1 unit each and position 5 holds 2.\n```\n              ##\n      ##~~~~~~####~~##\n  ##~~####~~############\n------------------------\n```\n\nExample 2:\n```\nInput: heights = [4, 2, 0, 3, 2, 5]\nResult: 9\n```\nExplanation: The end walls (4 and 5) hold water at level 4 over the middle: 2 + 4 + 1 + 2 = 9.\n```\n          ##\n##~~~~~~~~##\n##~~~~##~~##\n####~~######\n####~~######\n------------\n```\n\nConstraints:\n- 1 <= heights.length <= 2 * 10^4\n- 0 <= heights[i] <= 10^5"
+  }
+]

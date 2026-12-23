@@ -1,0 +1,52 @@
+{
+  "slug": "cb-max-water-container",
+  "title": "Most Water Between Two Lines",
+  "text": "heights[i] is the height of a vertical line standing at position i. Pick two lines; together with the ground they form a container that holds water up to the shorter line's height, over the distance between them. Return the largest amount of water a container can hold, which is (j - i) * min(heights[i], heights[j]) for lines i < j. In the pictures, | is a line and ~~ is one unit of water in the best container.",
+  "signature": "maxWater(heights: list of integers) -> integer",
+  "constraints": [
+    "2 <= heights.length <= 10^5",
+    "0 <= heights[i] <= 10^4"
+  ],
+  "examples": [
+    {
+      "input": {
+        "heights": [
+          1,
+          8,
+          6,
+          2,
+          5,
+          4,
+          8,
+          3,
+          7
+        ]
+      },
+      "explanation": "The lines at positions 1 and 8 are 7 apart and the shorter is 7 tall: 7 * 7 = 49."
+    },
+    {
+      "input": {
+        "heights": [
+          4,
+          3,
+          2,
+          1,
+          4
+        ]
+      },
+      "explanation": "The two lines of height 4 at the ends are 4 apart: 4 * 4 = 16."
+    }
+  ],
+  "compare": "exact",
+  "diagram": "def diagram(heights):\n    n = len(heights)\n    best = (-1, 0, 0)\n    for i in range(n):\n        for j in range(i + 1, n):\n            best = max(best, ((j - i) * min(heights[i], heights[j]), i, j))\n    _, left, right = best\n    level = min(heights[left], heights[right])\n    rows = []\n    for row in range(max(heights), 0, -1):\n        line = ''\n        for k in range(n):\n            line += '|' if heights[k] >= row else ' '\n            if k < n - 1:\n                line += '~~' if left <= k < right and row <= level else '  '\n        rows.append(line.rstrip())\n    return '\\n'.join(rows)\n",
+  "diagram_examples": [
+    0,
+    1
+  ],
+  "solve": "def solve(heights):\n    left, right = 0, len(heights) - 1\n    best = 0\n    while left < right:\n        best = max(best, (right - left) * min(heights[left], heights[right]))\n        if heights[left] < heights[right]:\n            left += 1\n        else:\n            right -= 1\n    return best\n",
+  "brute": "def solve(heights):\n    return max((j - i) * min(heights[i], heights[j])\n               for i in range(len(heights)) for j in range(i + 1, len(heights)))\n",
+  "random_input": "def random_input(rng):\n    return {'heights': [rng.randint(0, 9) for _ in range(rng.randint(2, 9))]}\n",
+  "level": "mid",
+  "category": "Two Pointers",
+  "source_name": "Container With Most Water"
+}

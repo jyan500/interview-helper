@@ -1,0 +1,60 @@
+{
+  "slug": "cb-network-delay-time",
+  "title": "Signal Spread Time",
+  "text": "A network has n nodes labeled 1 to n. Each entry [u, v, w] in times is a one-way link: a signal at node u reaches node v w time units later. A signal is sent from node k at time 0 and travels along every link. Return the time at which the last node receives it, or -1 if some node never does.",
+  "signature": "signalTime(times: list of triples of integers [u, v, w], n: integer, k: integer) -> integer",
+  "constraints": [
+    "1 <= k <= n <= 100",
+    "1 <= times.length <= 6000",
+    "1 <= u, v <= n and u != v",
+    "0 <= w <= 100",
+    "No link [u, v] appears twice"
+  ],
+  "examples": [
+    {
+      "input": {
+        "times": [
+          [
+            2,
+            1,
+            1
+          ],
+          [
+            2,
+            3,
+            1
+          ],
+          [
+            3,
+            4,
+            1
+          ]
+        ],
+        "n": 4,
+        "k": 2
+      },
+      "explanation": "Nodes 1 and 3 receive it at time 1, and node 4 at time 2."
+    },
+    {
+      "input": {
+        "times": [
+          [
+            1,
+            2,
+            1
+          ]
+        ],
+        "n": 2,
+        "k": 2
+      },
+      "explanation": "No link leads from node 2 to node 1."
+    }
+  ],
+  "compare": "exact",
+  "solve": "import heapq\n\ndef solve(times, n, k):\n    links = {}\n    for u, v, w in times:\n        links.setdefault(u, []).append((v, w))\n    arrival = {}\n    heap = [(0, k)]\n    while heap:\n        time, node = heapq.heappop(heap)\n        if node in arrival:\n            continue\n        arrival[node] = time\n        for neighbor, w in links.get(node, []):\n            if neighbor not in arrival:\n                heapq.heappush(heap, (time + w, neighbor))\n    return max(arrival.values()) if len(arrival) == n else -1\n",
+  "brute": "def solve(times, n, k):\n    # Bellman-Ford\n    infinity = float('inf')\n    arrival = [infinity] * (n + 1)\n    arrival[k] = 0\n    for _ in range(n):\n        for u, v, w in times:\n            if arrival[u] + w < arrival[v]:\n                arrival[v] = arrival[u] + w\n    worst = max(arrival[1:])\n    return -1 if worst == infinity else worst\n",
+  "random_input": "def random_input(rng):\n    n = rng.randint(1, 5)\n    pairs = [(u, v) for u in range(1, n + 1) for v in range(1, n + 1) if u != v]\n    chosen = rng.sample(pairs, rng.randint(min(1, len(pairs)), len(pairs)))\n    times = [[u, v, rng.randint(0, 6)] for u, v in chosen]\n    if not times:\n        return {'times': [], 'n': 1, 'k': 1}\n    return {'times': times, 'n': n, 'k': rng.randint(1, n)}\n",
+  "level": "mid",
+  "category": "Advanced Graphs",
+  "source_name": "Network Delay Time"
+}

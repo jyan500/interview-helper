@@ -1,0 +1,439 @@
+{
+  "source": "https://github.com/ascherj/neetcode-250-guide (neetcode_250_complete.json): problem names, difficulty and category only",
+  "problems": [
+    {
+      "slug": "cb-climbing-stairs",
+      "source_name": "Climbing Stairs",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "1-D Dynamic Programming"
+    },
+    {
+      "slug": "cb-two-integer-sum",
+      "source_name": "Two Sum",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Arrays & Hashing"
+    },
+    {
+      "slug": "cb-is-anagram",
+      "source_name": "Valid Anagram",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Arrays & Hashing"
+    },
+    {
+      "slug": "cb-search-insert-position",
+      "source_name": "Search Insert Position",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Binary Search"
+    },
+    {
+      "slug": "cb-island-perimeter",
+      "source_name": "Island Perimeter",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Graphs"
+    },
+    {
+      "slug": "cb-find-the-town-judge",
+      "source_name": "Find the Town Judge",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Graphs"
+    },
+    {
+      "slug": "cb-last-stone-weight",
+      "source_name": "Last Stone Weight",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Heap / Priority Queue"
+    },
+    {
+      "slug": "cb-meeting-schedule",
+      "source_name": "Meeting Rooms",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Intervals"
+    },
+    {
+      "slug": "cb-reverse-a-linked-list",
+      "source_name": "Reverse Linked List",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Linked List"
+    },
+    {
+      "slug": "cb-merge-two-sorted-linked-lists",
+      "source_name": "Merge Two Sorted Lists",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Linked List"
+    },
+    {
+      "slug": "cb-roman-to-integer",
+      "source_name": "Roman to Integer",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Math & Geometry"
+    },
+    {
+      "slug": "cb-contains-duplicate-ii",
+      "source_name": "Contains Duplicate II",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Sliding Window"
+    },
+    {
+      "slug": "cb-buy-and-sell-crypto",
+      "source_name": "Best Time to Buy And Sell Stock",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Sliding Window"
+    },
+    {
+      "slug": "cb-validate-parentheses",
+      "source_name": "Valid Parentheses",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Stack"
+    },
+    {
+      "slug": "cb-binary-tree-diameter",
+      "source_name": "Diameter of Binary Tree",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Trees"
+    },
+    {
+      "slug": "cb-balanced-binary-tree",
+      "source_name": "Balanced Binary Tree",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Trees"
+    },
+    {
+      "slug": "cb-is-palindrome",
+      "source_name": "Valid Palindrome",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Two Pointers"
+    },
+    {
+      "slug": "cb-valid-palindrome-ii",
+      "source_name": "Valid Palindrome II",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Two Pointers"
+    },
+    {
+      "slug": "cb-house-robber",
+      "source_name": "House Robber",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "1-D Dynamic Programming"
+    },
+    {
+      "slug": "cb-coin-change",
+      "source_name": "Coin Change",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "1-D Dynamic Programming"
+    },
+    {
+      "slug": "cb-word-break",
+      "source_name": "Word Break",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "1-D Dynamic Programming"
+    },
+    {
+      "slug": "cb-longest-common-subsequence",
+      "source_name": "Longest Common Subsequence",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "2-D Dynamic Programming"
+    },
+    {
+      "slug": "cb-network-delay-time",
+      "source_name": "Network Delay Time",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Advanced Graphs"
+    },
+    {
+      "slug": "cb-anagram-groups",
+      "source_name": "Group Anagrams",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Arrays & Hashing"
+    },
+    {
+      "slug": "cb-products-of-array-discluding-self",
+      "source_name": "Product of Array Except Self",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Arrays & Hashing"
+    },
+    {
+      "slug": "cb-subarray-sum-equals-k",
+      "source_name": "Subarray Sum Equals K",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Arrays & Hashing"
+    },
+    {
+      "slug": "cb-combination-target-sum",
+      "source_name": "Combination Sum",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Backtracking"
+    },
+    {
+      "slug": "cb-search-for-word",
+      "source_name": "Word Search",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Backtracking"
+    },
+    {
+      "slug": "cb-eating-bananas",
+      "source_name": "Koko Eating Bananas",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Binary Search"
+    },
+    {
+      "slug": "cb-find-target-in-rotated-sorted-array",
+      "source_name": "Search In Rotated Sorted Array",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Binary Search"
+    },
+    {
+      "slug": "cb-count-number-of-islands",
+      "source_name": "Number of Islands",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Graphs"
+    },
+    {
+      "slug": "cb-rotting-fruit",
+      "source_name": "Rotting Oranges",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Graphs"
+    },
+    {
+      "slug": "cb-course-schedule",
+      "source_name": "Course Schedule",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Graphs"
+    },
+    {
+      "slug": "cb-maximum-subarray",
+      "source_name": "Maximum Subarray",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Greedy"
+    },
+    {
+      "slug": "cb-jump-game",
+      "source_name": "Jump Game",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Greedy"
+    },
+    {
+      "slug": "cb-task-scheduling",
+      "source_name": "Task Scheduler",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Heap / Priority Queue"
+    },
+    {
+      "slug": "cb-merge-intervals",
+      "source_name": "Merge Intervals",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Intervals"
+    },
+    {
+      "slug": "cb-meeting-schedule-ii",
+      "source_name": "Meeting Rooms II",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Intervals"
+    },
+    {
+      "slug": "cb-remove-node-from-end-of-linked-list",
+      "source_name": "Remove Nth Node From End of List",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Linked List"
+    },
+    {
+      "slug": "cb-spiral-matrix",
+      "source_name": "Spiral Matrix",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Math & Geometry"
+    },
+    {
+      "slug": "cb-longest-substring-without-duplicates",
+      "source_name": "Longest Substring Without Repeating Characters",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Sliding Window"
+    },
+    {
+      "slug": "cb-permutation-string",
+      "source_name": "Permutation In String",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Sliding Window"
+    },
+    {
+      "slug": "cb-daily-temperatures",
+      "source_name": "Daily Temperatures",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Stack"
+    },
+    {
+      "slug": "cb-evaluate-reverse-polish-notation",
+      "source_name": "Evaluate Reverse Polish Notation",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Stack"
+    },
+    {
+      "slug": "cb-car-fleet",
+      "source_name": "Car Fleet",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Stack"
+    },
+    {
+      "slug": "cb-level-order-traversal-of-binary-tree",
+      "source_name": "Binary Tree Level Order Traversal",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Trees"
+    },
+    {
+      "slug": "cb-valid-binary-search-tree",
+      "source_name": "Validate Binary Search Tree",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Trees"
+    },
+    {
+      "slug": "cb-extra-characters-in-a-string",
+      "source_name": "Extra Characters in a String",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Tries"
+    },
+    {
+      "slug": "cb-three-integer-sum",
+      "source_name": "3Sum",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Two Pointers"
+    },
+    {
+      "slug": "cb-max-water-container",
+      "source_name": "Container With Most Water",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Two Pointers"
+    },
+    {
+      "slug": "cb-longest-increasing-path-in-matrix",
+      "source_name": "Longest Increasing Path In a Matrix",
+      "difficulty": "Hard",
+      "level": "senior",
+      "category": "2-D Dynamic Programming"
+    },
+    {
+      "slug": "cb-swim-in-rising-water",
+      "source_name": "Swim In Rising Water",
+      "difficulty": "Hard",
+      "level": "senior",
+      "category": "Advanced Graphs"
+    },
+    {
+      "slug": "cb-n-queens-ii",
+      "source_name": "N Queens II",
+      "difficulty": "Hard",
+      "level": "senior",
+      "category": "Backtracking"
+    },
+    {
+      "slug": "cb-split-array-largest-sum",
+      "source_name": "Split Array Largest Sum",
+      "difficulty": "Hard",
+      "level": "senior",
+      "category": "Binary Search"
+    },
+    {
+      "slug": "cb-word-ladder",
+      "source_name": "Word Ladder",
+      "difficulty": "Hard",
+      "level": "senior",
+      "category": "Graphs"
+    },
+    {
+      "slug": "cb-merge-k-sorted-linked-lists",
+      "source_name": "Merge K Sorted Lists",
+      "difficulty": "Hard",
+      "level": "senior",
+      "category": "Linked List"
+    },
+    {
+      "slug": "cb-minimum-window-with-characters",
+      "source_name": "Minimum Window Substring",
+      "difficulty": "Hard",
+      "level": "senior",
+      "category": "Sliding Window"
+    },
+    {
+      "slug": "cb-sliding-window-maximum",
+      "source_name": "Sliding Window Maximum",
+      "difficulty": "Hard",
+      "level": "senior",
+      "category": "Sliding Window"
+    },
+    {
+      "slug": "cb-largest-rectangle-in-histogram",
+      "source_name": "Largest Rectangle In Histogram",
+      "difficulty": "Hard",
+      "level": "senior",
+      "category": "Stack"
+    },
+    {
+      "slug": "cb-binary-tree-maximum-path-sum",
+      "source_name": "Binary Tree Maximum Path Sum",
+      "difficulty": "Hard",
+      "level": "senior",
+      "category": "Trees"
+    },
+    {
+      "slug": "cb-search-for-word-ii",
+      "source_name": "Word Search II",
+      "difficulty": "Hard",
+      "level": "senior",
+      "category": "Tries"
+    },
+    {
+      "slug": "cb-trapping-rain-water",
+      "source_name": "Trapping Rain Water",
+      "difficulty": "Hard",
+      "level": "senior",
+      "category": "Two Pointers"
+    }
+  ]
+}

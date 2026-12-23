@@ -9,9 +9,6 @@ no prose to parse):
     round_agent  writes a round's questions, from the job's summary and the round's `guidance`. The
                  STRONGER grader model: these questions are the whole interview, so quality is worth
                  paying for, and it runs once per round, not once per turn.
-    example_check_agent  re-derives each coding question's example results from the inputs alone,
-                 one call per coding question (see check_examples). The round writer states
-                 results in one pass, and a wrong one reads as confidently as a right one.
     round_brief_agent  writes one generated question's grading brief, AFTER kickoff (see
                  generate_round_brief), so the candidate doesn't wait on the answer key.
 
@@ -25,7 +22,12 @@ id we didn't give it" rule as the turn loop.
 COST GUARDRAILS (CLAUDE.md): max_tokens capped, request_limit capped, and every run logs its token
 counts + latency. The JD itself is length-capped by the route before it gets here.
 
-Smoke test (from server/, 2 LLM calls: extract, then generate a coding round — needs .env
+CODING ROUNDS ARE NOT GENERATED. Their problems come from the reviewed bank (RoundType.uses_question_bank,
+tools/coding_bank.py), because generated coding problems kept shipping false explanations, missing rules and the
+wrong difficulty (server/evals, 2026-12). The render_* helpers below still format a coding problem's parts; the
+bank's authoring tools use them.
+
+Smoke test (from server/, 2 LLM calls: extract, then generate a system-design round — needs .env
 GEMINI_API_KEY and a seeded DB):
     .venv/Scripts/python.exe simulation.py
 """
@@ -38,7 +40,7 @@ import time
 from typing import Literal
 
 from fastapi_pagination import Params
-from pydantic import BaseModel, Field, create_model, field_validator, model_validator
+from pydantic import BaseModel, Field, create_model
 from pydantic_ai import Agent
 from pydantic_ai.settings import ModelSettings
 from pydantic_ai.usage import UsageLimits
@@ -135,135 +137,36 @@ async def extract_job(description: str) -> BaseModel:
 
 
 # --- ROUND GENERATION ----------------------------------------------------------------------
-# The questions a simulation asks are WRITTEN here, once, at kickoff. Each one also gets a grading
-# brief, but NOT here: the briefs were most of this call's output tokens, and only the grader reads
-# them, so round_brief_agent writes them after the kickoff response (routers/interviews.py's
-# _write_missing_briefs). The brief is what keeps grading grounded: a generated question is graded
-# exactly like a bank question with an authored brief (grade_one -> get_reference), so the brief has
-# to be the same house style as data/reference_briefs/*.md. The candidate never sees it.
-#
-# A CODING question comes back in parts, not one prose `text`: the task, its `signature`, its
-# `constraints` and its `examples`. generate_round has the examples checked (check_examples), then
-# renders the parts into the stored text (render_statement, render_examples, then render_constraints
-# under the last example), with the signature and each example's input/result in ``` fences that the
-# client's FormattedText shows as code blocks.
-# Inputs and results are JSON so they're data, not prose (a future code runner can use them as test
-# cases as they are).
-CODING_EXAMPLE_COUNT = 2
-
-
-def _check_json(value: str) -> str:
-    """Field-validator body: `value` must be JSON text. A ValueError is a validation error, which
-    pydantic-ai sends back to the model as a retry."""
-    json.loads(value)
-    return value
-
-
-class _CodingExample(BaseModel):
-    """One worked example of a coding problem. `explanation` comes BEFORE `result` so the model
-    derives the answer before stating it (the same commit-first idea as `technique`)."""
-    input: str = Field(description="the example's arguments as a JSON object mapping each parameter "
-                                   "name in the signature to its value, e.g. "
-                                   "{\"nums\": [2, 7, 11], \"target\": 9}. Keep it small enough to "
-                                   "work out by hand")
-    explanation: str = Field(description="one or two sentences for the candidate stating why the "
-                                         "result is correct for this input, pointing at the specific "
-                                         "elements of the input that make it so (e.g. the substring "
-                                         "\"abc\" at indices 2-4). Say WHY, never HOW to compute it: "
-                                         "no algorithm, technique or step from the approach field "
-                                         "(no sorting, scanning, comparing neighbors, or data "
-                                         "structure), since that gives the solution away. "
-                                         "A finished, confident statement, "
-                                         "never your own working: do not walk through candidates, try "
-                                         "alternatives, or correct yourself (no \"wait\", \"ah\", or "
-                                         "\"let's look at\"), and never hedge between rules (no \"or "
-                                         "meeting the condition\")")
-    result: str = Field(description="the expected return value as JSON, e.g. 15, [0, 1], true or "
-                                    "\"abc\". It must be exactly what the explanation derives")
-
-    @field_validator("input")
-    @classmethod
-    def _input_is_json_object(cls, value: str) -> str:
-        if not isinstance(json.loads(value), dict):
-            raise ValueError("input must be a JSON object mapping parameter names to values")
-        return value
-
-    _result_is_json = field_validator("result")(_check_json)
-
-
+# The questions a simulation asks are WRITTEN here, once, at kickoff, for the rounds that aren't drawn from the
+# bank (behavioral and system design; coding rounds pick reviewed problems instead, see tools/coding_bank.py).
+# Each one also gets a grading brief, but NOT here: the briefs were most of this call's output tokens, and only
+# the grader reads them, so round_brief_agent writes them after the kickoff response (routers/interviews.py's
+# _write_missing_briefs). The brief is what keeps grading grounded: a generated question is graded exactly like a
+# bank question with an authored brief (grade_one -> get_reference), so the brief has to be the same house style
+# as data/reference_briefs/*.md. The candidate never sees it.
 class _GeneratedQuestionBase(BaseModel):
     """The free-text half of one generated question. `type_slug` is added per run (see
     _round_output_type), constrained to the live question types like the JD extractor's role.
 
     `technique` comes FIRST so the model commits to what the question exercises before writing it,
-    instead of writing the first problem that comes to mind and naming it after. It isn't stored:
+    instead of writing the first question that comes to mind and naming it after. It isn't stored:
     the plan insert reads only the keys it needs."""
-    technique: str = Field(description="what this question fundamentally exercises, in a few words "
-                                       "(for a coding question, its core data structure or algorithmic "
-                                       "technique). Must differ from the other questions' and from "
-                                       "every recently asked question's")
+    technique: str = Field(description="what this question fundamentally exercises, in a few words. Must differ "
+                                       "from the other questions' and from every recently asked question's")
     text: str = Field(description="the question exactly as the interviewer will present it to the "
-                                  "candidate, in plain text (no markdown headings). For a coding "
-                                  "question, the task alone: its signature, constraints and examples "
-                                  "go in their own fields and are shown after this text. A coding "
-                                  "task must state every rule precisely enough that a reader could "
-                                  "work out the result for any input from the text alone: spell out "
-                                  "the exact condition (e.g. 'contains at least k distinct "
-                                  "characters'), never a placeholder like 'the frequency condition' "
-                                  "or 'a valid window'")
-    signature: str = Field(default="", description="CODING questions only: the function signature "
-                                                   "on one line, e.g. twoSum(nums: list of integers, "
-                                                   "target: integer) -> list of two integers. Leave "
-                                                   "empty for every other question type")
-    constraints: list[str] = Field(default_factory=list,
-                                   description="CODING questions only: the input constraints, one "
-                                               "per item, e.g. 'The list has between 1 and 10^5 "
-                                               "elements'. Leave empty for every other question type")
+                                  "candidate, in plain text (no markdown headings)")
     title: str = Field(description="a short 2-6 word name for the question, shown in lists (e.g. "
                                    "'Rate limiter for a public API'); plain text, no trailing period")
-    # Scratch work, never stored or shown: it used to be the brief that came here, and writing out the
-    # optimal approach before the examples is what keeps the examples' results right. One or two
-    # sentences buy the same order for a fraction of the brief's tokens.
-    approach: str = Field(default="", description="CODING questions only: one or two sentences giving "
-                                                  "the optimal approach and its time and space "
-                                                  "complexity. Hidden from the candidate. Leave empty "
-                                                  "for every other question type")
-    # AFTER the approach, so the model has worked out the solution before it works examples.
-    examples: list[_CodingExample] = Field(
-        default_factory=list,
-        description=f"CODING questions only: exactly {CODING_EXAMPLE_COUNT} worked examples, shown "
-                    "to the candidate after the text. Leave empty for every other question type",
-    )
 
 
-def _round_output_type(
-    type_slugs: list[str], coding_slugs: list[str], plan_size: int
-) -> type[BaseModel]:
+def _round_output_type(type_slugs: list[str], plan_size: int) -> type[BaseModel]:
     """Build the round's output type: exactly `plan_size` questions, each typed from the live
     question-type slugs. Both constraints are in the JSON schema the model sees AND enforced by
     pydantic — a wrong count or an invented type is a validation error pydantic-ai retries, so the
-    plan the interview freezes is always the round's size.
-
-    `coding_slugs` are the types with a code editor: a question of one of those must carry a
-    signature, constraints, an approach and exactly CODING_EXAMPLE_COUNT examples, and any other
-    question none of them (also a retried validation error)."""
-    def check_coding_parts(question):
-        if question.type_slug in coding_slugs:
-            if not question.signature.strip() or not question.constraints:
-                raise ValueError("a coding question needs a signature and its constraints")
-            if not question.approach.strip():
-                raise ValueError("a coding question needs its approach")
-            if len(question.examples) != CODING_EXAMPLE_COUNT:
-                raise ValueError(f"a coding question needs exactly {CODING_EXAMPLE_COUNT} examples")
-        elif question.signature or question.constraints or question.approach or question.examples:
-            raise ValueError("signature, constraints, approach and examples are for coding questions "
-                             "only; leave them empty")
-        return question
-
+    plan the interview freezes is always the round's size."""
     question = create_model(
         "GeneratedQuestion",
         __base__=_GeneratedQuestionBase,
-        __validators__={"check_coding_parts": model_validator(mode="after")(check_coding_parts)},
         type_slug=(
             Literal[tuple(type_slugs)],
             Field(description="the question's type, from the allowed list — the round guidance "
@@ -300,8 +203,8 @@ BRIEF_HOUSE_STYLE = (
 
 
 # No output_type here either — supplied per run by generate_round. The stronger model (see the module
-# docstring). max_tokens is sized for the biggest round: two full coding problem statements with their
-# constraints and examples (the briefs that used to need 8000 are written after kickoff now).
+# docstring). max_tokens is a runaway cap for the biggest round (the briefs that used to need 8000 are written
+# after kickoff now).
 round_agent = Agent(
     grader_model,
     instructions=(
@@ -309,8 +212,7 @@ round_agent = Agent(
         "The round guidance says what the round contains and how many questions to write; follow it "
         "exactly, in its order. Tailor every question to this company and job using the job summary, "
         "and calibrate difficulty to the candidate's level. Do not invent facts about the company "
-        "beyond what the summary states. For a coding question, work out the optimal approach in its "
-        "approach field before you write its examples, so every example result is correct.\n\n"
+        "beyond what the summary states.\n\n"
         "When a CANDIDATE BACKGROUND section is present, it is the candidate's own profile (roles, "
         "projects, skills), and the round must be personal to it while still following the round "
         "guidance: every question that asks about their experience must NAME a specific role, company, "
@@ -322,101 +224,10 @@ round_agent = Agent(
 )
 
 
-# --- EXAMPLE CHECK (coding questions) -------------------------------------------------------
-# The round writer settles each example's result in one pass, alongside everything else it writes,
-# and nothing checked it: a 0/1-knapsack example once came back as "taking both crates weighs 3,
-# over the capacity of 2 ... so the answer is 10 + 15 = 25". This second pass re-derives every
-# result from the statement and the INPUTS alone (it never sees the writer's answers, so it can't
-# anchor on them), with THINKING on so it reasons before it commits. A scratch `working` field in the
-# output was tried first: with thinking off, flash-lite still settled the result early (it agreed with
-# the 25 once) and spilled its working into the explanation.
-#
-# The same pass catches an UNDERSPECIFIED statement: a "shortest valid window" problem once never said
-# what made a window valid, and the check, made to return a result, guessed one and agreed with the
-# writer. `missing_rule` gives it a way to say "this can't be worked out" instead.
-class _CheckedExample(BaseModel):
-    explanation: str = Field(description="one or two sentences for the candidate stating why the "
-                                         "result is correct for this input: the settled reason only, "
-                                         "as a confident statement. Say WHY, never HOW to compute it: "
-                                         "no algorithm, technique or step (no sorting, scanning, "
-                                         "comparing neighbors, or data structure), since that gives "
-                                         "the solution away. Never walk through candidates or "
-                                         "correct yourself (no \"wait\", \"ah\", or \"if we take\")")
-    result: str = Field(description="the correct return value as JSON, e.g. 15, [0, 1], true or "
-                                    "\"abc\"")
-
-    _result_is_json = field_validator("result")(_check_json)
-
-
-class _CheckedExamples(BaseModel):
-    missing_rule: str = Field(default="", description="if the problem statement leaves out a rule "
-                                                      "you need to work out a single correct result "
-                                                      "(an undefined condition such as 'valid' or "
-                                                      "'the constraint', or an unstated tie-break), "
-                                                      "name what is missing in one sentence. Leave "
-                                                      "empty when every result follows from the "
-                                                      "statement alone. Never fill a gap with your "
-                                                      "own guess")
-    examples: list[_CheckedExample] = Field(
-        min_length=CODING_EXAMPLE_COUNT, max_length=CODING_EXAMPLE_COUNT,
-        description="one checked example per input, in the order given",
-    )
-
-
-example_check_agent = Agent(
-    grader_model,
-    output_type=_CheckedExamples,
-    instructions=(
-        "You check the worked examples of a coding interview problem before a candidate sees them. "
-        "First decide whether the statement defines every rule a solver needs; if it does not (for "
-        "example it asks for a 'valid' window but never says what makes one valid), report what is "
-        "missing in missing_rule. A candidate can only solve what the statement actually says, so do "
-        "not supply the missing rule yourself. "
-        "For each example input you are given, work out the correct result yourself from the problem "
-        "statement alone: apply every rule and constraint in it, and for an optimization problem "
-        "consider every valid choice, not the first plausible one. Then write the candidate-facing "
-        "explanation and the result. The explanation says why the result is correct for that input, "
-        "never how you computed it: the candidate has to find the method, so no algorithm or "
-        "technique belongs in it. Return the examples in the order given."
-    ),
-    # max_tokens covers the thinking tokens too (Gemini counts them as output).
-    model_settings=ModelSettings(max_tokens=8000, thinking="medium"),
-)
-
-
-async def check_examples(text: str, examples: list[dict]) -> tuple[list[dict], str]:
-    """Re-derive the results of one coding question's `examples` (dicts of {input, explanation,
-    result}) and return them corrected, in order, with the statement's `missing_rule` ("" when the
-    statement is complete).
-
-    Where the check agrees with the writer (same JSON value), the writer's example is kept as is;
-    where it disagrees, the check's explanation and result replace the writer's, since the check
-    reasoned before committing and the writer didn't. Inputs are never changed.
-
-        writer:  {"input": '{"values": [10, 15, 40], "weights": [1, 2, 3], "maxCapacity": 2}',
-                  "explanation": "...", "result": "25"}
-        check:   result "15"  ->  ([... "result": "15" with the check's explanation], "")
-    """
-    # 1. the problem and the inputs only, numbered so the answers come back in order
-    inputs = "\n".join(f"{i}. {example['input']}" for i, example in enumerate(examples, start=1))
-    prompt = f"PROBLEM:\n{text}\n\nEXAMPLE INPUTS (JSON objects of the arguments, in order):\n{inputs}"
-    started = time.perf_counter()
-    result = await example_check_agent.run(prompt, usage_limits=UsageLimits(request_limit=3))
-    log_run("example_check", result, started)
-
-    # 2. keep the writer's example where the results agree; take the check's where they don't
-    checked_examples = []
-    for example, checked in zip(examples, result.output.examples):
-        if json.loads(checked.result) == json.loads(example["result"]):
-            checked_examples.append(example)
-        else:
-            log_perf("example_check corrected %s: %s -> %s",
-                     example["input"], example["result"], checked.result)
-            checked_examples.append({"input": example["input"], "explanation": checked.explanation,
-                                     "result": checked.result})
-    return checked_examples, result.output.missing_rule.strip()
-
-
+# --- RENDERING A CODING PROBLEM -------------------------------------------------------------
+# A coding problem's parts (task, signature, examples, constraints) rendered into one text, with the signature and
+# each example's input/result in ``` fences that the client's FormattedText shows as code blocks. Used by the
+# bank's authoring tools (server/authoring/check_bank.py), so bank problems look the way generated ones did.
 def render_statement(question: dict) -> str:
     """A coding question's task and fenced signature: the start of the stored text.
 
@@ -460,11 +271,10 @@ def render_examples(examples: list[dict]) -> str:
 async def generate_round(
     job: dict, round_type, candidate_background: str = "", recent_questions: list[dict] | None = None
 ) -> list[dict]:
-    """Write one round's questions for a job. Returns `plan_size` dicts of {text, title, type_slug},
+    """Write one round's questions for a job. Returns `plan_size` dicts of {technique, text, title, type_slug},
     in ask order — the shape create_interview(generated=...) takes (plain dicts, so the data layer
-    never imports this module's model stack). A coding question's dict also carries its signature,
-    constraints, approach and checked examples, already rendered into its `text` (the plan insert
-    reads only the text). No briefs: generate_round_brief writes those after kickoff.
+    never imports this module's model stack). No briefs: generate_round_brief writes those after kickoff.
+    Not used for a round that draws from the bank (RoundType.uses_question_bank, i.e. coding).
 
     `job` is the tools/jobs detail dict (company, title, summary, level); `round_type` is the
     RoundType ORM row, whose `question_guidance` says what to ask and `plan_size` how many. The allowed
@@ -476,12 +286,10 @@ async def generate_round(
 
     `recent_questions` (optional) is what this candidate was asked in their last rounds of this type
     (tools/interview.list_recent_round_questions). Without it every generation is the same prompt
-    and the model keeps returning its single likeliest pair of problems; with it, the model steers
-    away from techniques already used, with no topic list hard-coded anywhere."""
+    and the model keeps returning its single likeliest questions; with it, the model steers away from
+    what was already asked, with no topic list hard-coded anywhere."""
     types = (await list_question_types(Params(page=1, size=100))).items
-    output_type = _round_output_type(
-        [t.slug for t in types], [t.slug for t in types if t.has_code_editor], round_type.plan_size
-    )
+    output_type = _round_output_type([t.slug for t in types], round_type.plan_size)
 
     # The requirement is restated right under the background, not only in the instructions: with it
     # only in the instructions, the model used the background in 1 of 3 test rounds.
@@ -511,49 +319,12 @@ async def generate_round(
         f"Write exactly {round_type.plan_size} question(s)."
     )
 
-    # 1. write the round, then check every coding question's examples against its statement (one
-    #    call each, concurrently). Only coding questions carry examples (the output type enforces it).
-    # 2. if a check found a statement missing a rule, write the round once more with what was
-    #    missing as feedback. A second miss is kept and logged rather than failing the kickoff.
-    # 3. render each coding question's parts into its text.
-    feedback = ""
-    for attempt in range(2):
-        started = time.perf_counter()
-        result = await round_agent.run(
-            prompt + feedback,
-            output_type=output_type,
-            usage_limits=UsageLimits(request_limit=3),
-        )
-        log_run(f"round_generate[{round_type.slug}]", result, started)
-        log_perf("round_generate[%s] techniques: %s", round_type.slug,
-                 " | ".join(q.technique for q in result.output.questions))
-
-        questions = [q.model_dump() for q in result.output.questions]
-        coding_questions = [q for q in questions if q["examples"]]
-        checks = await asyncio.gather(
-            *(check_examples(f"{render_statement(q)}\n\n{render_constraints(q['constraints'])}",
-                             q["examples"])
-              for q in coding_questions)
-        )
-        missing_rules = []
-        for question, (examples, missing_rule) in zip(coding_questions, checks):
-            question["examples"] = examples
-            if missing_rule:
-                missing_rules.append(f"- {question['title']}: {missing_rule}")
-        if not missing_rules:
-            break
-        log_perf("round_generate[%s] attempt %s underspecified:\n%s",
-                 round_type.slug, attempt + 1, "\n".join(missing_rules))
-        feedback = (
-            "\n\nA previous draft of this round was rejected because a coding statement left out a "
-            "rule needed to work out its results:\n" + "\n".join(missing_rules) + "\n"
-            "Every coding task must define its conditions exactly, in the text itself."
-        )
-
-    for question in coding_questions:
-        question["text"] = (f"{render_statement(question)}\n\n{render_examples(question['examples'])}"
-                            f"\n\n{render_constraints(question['constraints'])}")
-    return questions
+    started = time.perf_counter()
+    result = await round_agent.run(prompt, output_type=output_type, usage_limits=UsageLimits(request_limit=3))
+    log_run(f"round_generate[{round_type.slug}]", result, started)
+    log_perf("round_generate[%s] techniques: %s", round_type.slug,
+             " | ".join(q.technique for q in result.output.questions))
+    return [q.model_dump() for q in result.output.questions]
 
 
 # --- BRIEF FOR A USER-WRITTEN QUESTION ------------------------------------------------------
@@ -664,7 +435,7 @@ if __name__ == "__main__":
             "level": extracted.level_slug,
             "level_name": extracted.level_slug,
         }
-        for q in await generate_round(job, await get_round_type_by_slug("coding")):
-            print(f"\n[{q['type_slug']}] {q['text']}\n--- approach ---\n{q['approach']}")
+        for q in await generate_round(job, await get_round_type_by_slug("system-design")):
+            print(f"\n[{q['type_slug']}] {q['title']}\n{q['text']}")
 
     asyncio.run(_smoke())

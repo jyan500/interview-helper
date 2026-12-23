@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
 import json
 from collections import Counter
 from pathlib import Path
@@ -47,6 +48,16 @@ def design_trios(records: list[dict]) -> dict[str, dict[str, str]]:
     return {company: texts for company, texts in by_company.items() if len(texts) == len(LEVELS)}
 
 
+# Coding labels by question, so a question asked in several runs (a bank problem) is paid for once. Keyed by the
+# judge model and effort too, so switching judges never reuses another judge's labels.
+CACHE = HERE / "runs" / "judge-cache.json"
+
+
+def cache_key(statement: str, examples: list[dict]) -> str:
+    text = json.dumps([JUDGE_MODEL, JUDGE_EFFORT, statement, examples], sort_keys=True)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
 async def judge_run(records: list[dict]) -> dict:
     """Judge every question. Returns {"questions": labels per record per question, "trios": {company:
     rating}, "usage": ...}. A question whose judge call failed gets {"judge_error": ...}."""
@@ -54,6 +65,19 @@ async def judge_run(records: list[dict]) -> dict:
     domains = {company["company"]: company["domain"] for company in companies}
     usage = RunUsage()
     slots = asyncio.Semaphore(MAX_CONCURRENT)
+    cache = json.loads(CACHE.read_text(encoding="utf-8")) if CACHE.exists() else {}
+    pending = {}  # key -> the task judging it, so a question asked twice in this run is judged once
+
+    async def judge_coding_cached(question: dict) -> dict:
+        key = cache_key(question["statement"], question["examples"])
+        if key in cache:
+            return cache[key]
+        if key not in pending:
+            pending[key] = asyncio.ensure_future(limited(judge_coding(question["statement"], question["examples"], usage)))
+        label = await pending[key]
+        if "judge_error" not in label:
+            cache[key] = label
+        return label
 
     async def limited(call) -> dict:
         async with slots:
@@ -66,17 +90,18 @@ async def judge_run(records: list[dict]) -> dict:
         calls = []
         for question in record["questions"]:
             if record["round"] == "coding":
-                calls.append(judge_coding(question["statement"], question["examples"], usage))
+                calls.append(judge_coding_cached(question))
             else:
-                calls.append(judge_design(record["company"], domains[record["company"]],
-                                          question["text"], usage))
-        return await asyncio.gather(*(limited(call) for call in calls))
+                calls.append(limited(judge_design(record["company"], domains[record["company"]],
+                                                  question["text"], usage)))
+        return await asyncio.gather(*calls)
 
     trios = design_trios(records)
     labels, ratings = await asyncio.gather(
         asyncio.gather(*(judge_record(record) for record in records)),
         asyncio.gather(*(limited(judge_demand(company, texts, usage)) for company, texts in trios.items())),
     )
+    CACHE.write_text(json.dumps(cache, indent=2, ensure_ascii=False), encoding="utf-8")
     return {
         "questions": labels,
         "trios": dict(zip(trios, ratings)),

@@ -1,0 +1,49 @@
+{
+  "slug": "cb-course-schedule",
+  "title": "Finish Every Course",
+  "text": "There are n courses labeled 0 to n - 1. Each pair [a, b] in prerequisites means course b must be completed before course a. Return true if it is possible to complete every course, and false otherwise.",
+  "signature": "canFinish(n: integer, prerequisites: list of pairs of integers [a, b]) -> boolean",
+  "constraints": [
+    "1 <= n <= 2000",
+    "0 <= prerequisites.length <= 5000",
+    "0 <= a, b < n and a != b",
+    "No pair appears twice"
+  ],
+  "examples": [
+    {
+      "input": {
+        "n": 2,
+        "prerequisites": [
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "explanation": "Take course 0, then course 1."
+    },
+    {
+      "input": {
+        "n": 2,
+        "prerequisites": [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "explanation": "Each course must be completed before the other, so neither can start."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(n, prerequisites):\n    # depth-first search for a cycle: 0 = unvisited, 1 = on the current path, 2 = done\n    needs = [[] for _ in range(n)]\n    for a, b in prerequisites:\n        needs[a].append(b)\n    state = [0] * n\n    for start in range(n):\n        if state[start]:\n            continue\n        stack = [(start, 0)]\n        state[start] = 1\n        while stack:\n            node, index = stack[-1]\n            if index < len(needs[node]):\n                stack[-1] = (node, index + 1)\n                nxt = needs[node][index]\n                if state[nxt] == 1:\n                    return False\n                if state[nxt] == 0:\n                    state[nxt] = 1\n                    stack.append((nxt, 0))\n            else:\n                state[node] = 2\n                stack.pop()\n    return True\n",
+  "brute": "def solve(n, prerequisites):\n    done = set()\n    progress = True\n    while progress:\n        progress = False\n        for course in range(n):\n            if course not in done and all(b in done for a, b in prerequisites if a == course):\n                done.add(course)\n                progress = True\n    return len(done) == n\n",
+  "random_input": "def random_input(rng):\n    n = rng.randint(1, 5)\n    pairs = [[a, b] for a in range(n) for b in range(n) if a != b]\n    return {'n': n, 'prerequisites': rng.sample(pairs, rng.randint(0, min(len(pairs), 6)))}\n",
+  "level": "mid",
+  "category": "Graphs",
+  "source_name": "Course Schedule"
+}

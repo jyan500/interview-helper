@@ -1,0 +1,45 @@
+{
+  "slug": "cb-eating-bananas",
+  "title": "Slowest Eating Speed",
+  "text": "piles[i] is the number of bananas in pile i, and you have h hours. Each hour you pick one pile and eat up to k bananas from it; if the pile has fewer than k left, you finish it and eat nothing more that hour. Return the smallest whole number k that lets you finish every pile within h hours.",
+  "signature": "minEatingSpeed(piles: list of integers, h: integer) -> integer",
+  "constraints": [
+    "1 <= piles.length <= 10^4",
+    "piles.length <= h <= 10^9",
+    "1 <= piles[i] <= 10^9"
+  ],
+  "examples": [
+    {
+      "input": {
+        "piles": [
+          3,
+          6,
+          7,
+          11
+        ],
+        "h": 8
+      },
+      "explanation": "At 4 per hour the piles take 1 + 2 + 2 + 3 = 8 hours; at 3 they would take 10."
+    },
+    {
+      "input": {
+        "piles": [
+          30,
+          11,
+          23,
+          4,
+          20
+        ],
+        "h": 5
+      },
+      "explanation": "Five piles in five hours means one hour per pile, so k must cover the largest pile, 30."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(piles, h):\n    def hours(k):\n        return sum((pile + k - 1) // k for pile in piles)\n    low, high = 1, max(piles)\n    while low < high:\n        middle = (low + high) // 2\n        if hours(middle) <= h:\n            high = middle\n        else:\n            low = middle + 1\n    return low\n",
+  "brute": "def solve(piles, h):\n    k = 1\n    while sum((pile + k - 1) // k for pile in piles) > h:\n        k += 1\n    return k\n",
+  "random_input": "def random_input(rng):\n    piles = [rng.randint(1, 30) for _ in range(rng.randint(1, 5))]\n    return {'piles': piles, 'h': rng.randint(len(piles), len(piles) + 10)}\n",
+  "level": "mid",
+  "category": "Binary Search",
+  "source_name": "Koko Eating Bananas"
+}

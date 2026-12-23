@@ -1,0 +1,30 @@
+{
+  "slug": "cb-climbing-stairs",
+  "title": "Ways Up the Staircase",
+  "text": "You are climbing a staircase with n steps. Each move climbs either 1 or 2 steps. Return the number of distinct sequences of moves that end exactly on the top step.",
+  "signature": "countWays(n: integer) -> integer",
+  "constraints": [
+    "1 <= n <= 45"
+  ],
+  "examples": [
+    {
+      "input": {
+        "n": 2
+      },
+      "explanation": "Two single steps, or one double step."
+    },
+    {
+      "input": {
+        "n": 3
+      },
+      "explanation": "The sequences are 1+1+1, 1+2 and 2+1."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(n):\n    previous, current = 1, 1\n    for _ in range(n - 1):\n        previous, current = current, previous + current\n    return current\n",
+  "brute": "def solve(n):\n    def count(remaining):\n        if remaining == 0:\n            return 1\n        if remaining < 0:\n            return 0\n        return count(remaining - 1) + count(remaining - 2)\n    return count(n)\n",
+  "random_input": "def random_input(rng):\n    return {'n': rng.randint(1, 18)}\n",
+  "level": "entry",
+  "category": "1-D Dynamic Programming",
+  "source_name": "Climbing Stairs"
+}

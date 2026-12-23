@@ -1,0 +1,34 @@
+{
+  "slug": "cb-n-queens-ii",
+  "title": "Count Peaceful Queen Placements",
+  "text": "Return the number of ways to place n queens on an n by n chessboard so that no two queens share a row, a column or a diagonal. In the picture, Q is a queen and . is an empty square.",
+  "signature": "countPlacements(n: integer) -> integer",
+  "constraints": [
+    "1 <= n <= 9"
+  ],
+  "examples": [
+    {
+      "input": {
+        "n": 4
+      },
+      "explanation": "There are two placements; one is pictured, and the other is its mirror image."
+    },
+    {
+      "input": {
+        "n": 1
+      },
+      "explanation": "A single queen on a 1 by 1 board is the only placement."
+    }
+  ],
+  "compare": "exact",
+  "diagram": "def diagram(n):\n    # the first placement found, row by row\n    def place(row, columns):\n        if row == n:\n            return columns\n        for c in range(n):\n            if all(c != pc and abs(c - pc) != row - pr for pr, pc in enumerate(columns)):\n                found = place(row + 1, columns + [c])\n                if found:\n                    return found\n        return None\n    columns = place(0, [])\n    return '\\n'.join(' '.join('Q' if c == columns[r] else '.' for c in range(n)) for r in range(n))\n",
+  "diagram_examples": [
+    0
+  ],
+  "solve": "def solve(n):\n    count = 0\n    columns, diagonals, anti = set(), set(), set()\n    def place(row):\n        nonlocal count\n        if row == n:\n            count += 1\n            return\n        for c in range(n):\n            if c in columns or row - c in diagonals or row + c in anti:\n                continue\n            columns.add(c)\n            diagonals.add(row - c)\n            anti.add(row + c)\n            place(row + 1)\n            columns.discard(c)\n            diagonals.discard(row - c)\n            anti.discard(row + c)\n    place(0)\n    return count\n",
+  "brute": "from itertools import permutations\n\ndef solve(n):\n    count = 0\n    for columns in permutations(range(n)):\n        if len({r - c for r, c in enumerate(columns)}) == n and len({r + c for r, c in enumerate(columns)}) == n:\n            count += 1\n    return count\n",
+  "random_input": "def random_input(rng):\n    return {'n': rng.randint(1, 7)}\n",
+  "level": "senior",
+  "category": "Backtracking",
+  "source_name": "N Queens II"
+}

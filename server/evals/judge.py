@@ -26,9 +26,12 @@ from pydantic_ai.models.openai import OpenAIResponsesModel, OpenAIResponsesModel
 from pydantic_ai.providers.openai import OpenAIProvider
 from pydantic_ai.usage import RunUsage, UsageLimits
 
-# Importing simulation runs pydantic_agent's load_dotenv, which is how OPENAI_API_KEY gets here.
-from simulation import CODING_EXAMPLE_COUNT
+# Importing pydantic_agent runs its load_dotenv, which is how OPENAI_API_KEY gets here.
+import pydantic_agent  # noqa: F401
 from evals.run_code import run_solution
+
+# Every coding question has two examples (the bank's, and the generated ones in the older runs).
+CODING_EXAMPLE_COUNT = 2
 
 JUDGE_MODEL = os.environ.get("EVAL_JUDGE_MODEL", "gpt-6.1-terra")
 JUDGE_EFFORT = os.environ.get("EVAL_JUDGE_EFFORT", "medium")

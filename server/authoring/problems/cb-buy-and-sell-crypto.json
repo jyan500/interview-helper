@@ -1,0 +1,44 @@
+{
+  "slug": "cb-buy-and-sell-crypto",
+  "title": "Best Single Trade",
+  "text": "prices[i] is a stock's price on day i. Choose one day to buy and a later day to sell. Return the largest profit you can make, or 0 if no trade makes a profit.",
+  "signature": "maxProfit(prices: list of integers) -> integer",
+  "constraints": [
+    "1 <= prices.length <= 10^5",
+    "0 <= prices[i] <= 10^4"
+  ],
+  "examples": [
+    {
+      "input": {
+        "prices": [
+          7,
+          1,
+          5,
+          3,
+          6,
+          4
+        ]
+      },
+      "explanation": "Buy at 1 on day 1 and sell at 6 on day 4 for a profit of 5."
+    },
+    {
+      "input": {
+        "prices": [
+          7,
+          6,
+          4,
+          3,
+          1
+        ]
+      },
+      "explanation": "The price only falls, so no trade makes a profit."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(prices):\n    lowest = prices[0]\n    best = 0\n    for price in prices:\n        lowest = min(lowest, price)\n        best = max(best, price - lowest)\n    return best\n",
+  "brute": "def solve(prices):\n    best = 0\n    for buy in range(len(prices)):\n        for sell in range(buy + 1, len(prices)):\n            best = max(best, prices[sell] - prices[buy])\n    return best\n",
+  "random_input": "def random_input(rng):\n    return {'prices': [rng.randint(0, 12) for _ in range(rng.randint(1, 9))]}\n",
+  "level": "entry",
+  "category": "Sliding Window",
+  "source_name": "Best Time to Buy And Sell Stock"
+}

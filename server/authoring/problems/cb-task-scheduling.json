@@ -1,0 +1,48 @@
+{
+  "slug": "cb-task-scheduling",
+  "title": "Tasks With a Cooldown",
+  "text": "tasks lists jobs by their letter, and every job takes one time unit. Jobs can run in any order, and the processor may also sit idle for a unit. After a job with some letter runs, at least n time units must pass before another job with the same letter runs: if one runs at time t, the next can run at time t + n + 1 at the earliest. Return the fewest time units needed to run every job.",
+  "signature": "leastTime(tasks: list of characters, n: integer) -> integer",
+  "constraints": [
+    "1 <= tasks.length <= 10^4",
+    "tasks[i] is an uppercase English letter",
+    "0 <= n <= 100"
+  ],
+  "examples": [
+    {
+      "input": {
+        "tasks": [
+          "A",
+          "A",
+          "A",
+          "B",
+          "B",
+          "B"
+        ],
+        "n": 2
+      },
+      "explanation": "A, B, idle, A, B, idle, A, B takes 8 units."
+    },
+    {
+      "input": {
+        "tasks": [
+          "A",
+          "C",
+          "A",
+          "B",
+          "D",
+          "B"
+        ],
+        "n": 1
+      },
+      "explanation": "A, B, A, B, C, D needs no idle time."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(tasks, n):\n    counts = {}\n    for task in tasks:\n        counts[task] = counts.get(task, 0) + 1\n    highest = max(counts.values())\n    tied = sum(1 for count in counts.values() if count == highest)\n    return max(len(tasks), (highest - 1) * (n + 1) + tied)\n",
+  "brute": "def solve(tasks, n):\n    # simulate: each unit run the available letter with the most jobs left\n    remaining = {}\n    for task in tasks:\n        remaining[task] = remaining.get(task, 0) + 1\n    ready_at = {task: 0 for task in remaining}\n    time = 0\n    while any(remaining.values()):\n        available = [t for t in remaining if remaining[t] and ready_at[t] <= time]\n        if available:\n            pick = max(available, key=lambda t: (remaining[t], t))\n            remaining[pick] -= 1\n            ready_at[pick] = time + n + 1\n        time += 1\n    return time\n",
+  "random_input": "def random_input(rng):\n    return {'tasks': [rng.choice('ABC') for _ in range(rng.randint(1, 8))], 'n': rng.randint(0, 3)}\n",
+  "level": "mid",
+  "category": "Heap / Priority Queue",
+  "source_name": "Task Scheduler"
+}

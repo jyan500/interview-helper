@@ -1,0 +1,43 @@
+{
+  "slug": "cb-anagram-groups",
+  "title": "Group Rearranged Words",
+  "text": "Given a list of strings, group together the strings that are rearrangements of each other (they use the same letters, each the same number of times). Return the groups in any order, with the strings inside each group in any order.",
+  "signature": "groupRearrangements(words: list of strings) -> list of lists of strings",
+  "constraints": [
+    "1 <= words.length <= 10^4",
+    "0 <= words[i].length <= 100",
+    "words[i] contains only lowercase English letters"
+  ],
+  "examples": [
+    {
+      "input": {
+        "words": [
+          "eat",
+          "tea",
+          "tan",
+          "ate",
+          "nat",
+          "bat"
+        ]
+      },
+      "explanation": "eat, tea and ate share their letters, as do tan and nat, and bat stands alone."
+    },
+    {
+      "input": {
+        "words": [
+          "abc",
+          "bca",
+          "xyz"
+        ]
+      },
+      "explanation": "abc and bca are rearrangements of each other; xyz is not."
+    }
+  ],
+  "compare": "unordered_nested",
+  "solve": "def solve(words):\n    groups = {}\n    for word in words:\n        counts = [0] * 26\n        for letter in word:\n            counts[ord(letter) - ord('a')] += 1\n        groups.setdefault(tuple(counts), []).append(word)\n    return list(groups.values())\n",
+  "brute": "def solve(words):\n    groups = []\n    for word in words:\n        for group in groups:\n            if sorted(group[0]) == sorted(word):\n                group.append(word)\n                break\n        else:\n            groups.append([word])\n    return groups\n",
+  "random_input": "def random_input(rng):\n    return {'words': [''.join(rng.choice('abc') for _ in range(rng.randint(0, 3)))\n                      for _ in range(rng.randint(1, 7))]}\n",
+  "level": "mid",
+  "category": "Arrays & Hashing",
+  "source_name": "Group Anagrams"
+}

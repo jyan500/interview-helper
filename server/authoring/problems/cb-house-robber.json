@@ -1,0 +1,42 @@
+{
+  "slug": "cb-house-robber",
+  "title": "Non-Adjacent Rewards",
+  "text": "A row of tasks pays nums[i] for task i. You may take any set of tasks, but never two that are next to each other in the row. Return the largest total you can earn.",
+  "signature": "maxReward(nums: list of integers) -> integer",
+  "constraints": [
+    "1 <= nums.length <= 100",
+    "0 <= nums[i] <= 400"
+  ],
+  "examples": [
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          1
+        ]
+      },
+      "explanation": "Take tasks 0 and 2 for 1 + 3 = 4."
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          7,
+          9,
+          3,
+          1
+        ]
+      },
+      "explanation": "Take tasks 0, 2 and 4 for 2 + 9 + 1 = 12."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(nums):\n    skip, take = 0, 0\n    for value in nums:\n        skip, take = max(skip, take), skip + value\n    return max(skip, take)\n",
+  "brute": "from itertools import product\n\ndef solve(nums):\n    best = 0\n    for choice in product((0, 1), repeat=len(nums)):\n        if any(choice[i] and choice[i + 1] for i in range(len(nums) - 1)):\n            continue\n        best = max(best, sum(v for v, chosen in zip(nums, choice) if chosen))\n    return best\n",
+  "random_input": "def random_input(rng):\n    return {'nums': [rng.randint(0, 20) for _ in range(rng.randint(1, 10))]}\n",
+  "level": "mid",
+  "category": "1-D Dynamic Programming",
+  "source_name": "House Robber"
+}

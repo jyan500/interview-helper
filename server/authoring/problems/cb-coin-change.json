@@ -1,0 +1,40 @@
+{
+  "slug": "cb-coin-change",
+  "title": "Fewest Coins for an Amount",
+  "text": "Given a list of coin values and an amount, return the fewest coins that add up to exactly the amount, using as many coins of each value as you like. Return -1 if the amount can't be made, and 0 if the amount is 0.",
+  "signature": "fewestCoins(coins: list of integers, amount: integer) -> integer",
+  "constraints": [
+    "1 <= coins.length <= 12",
+    "1 <= coins[i] <= 2^31 - 1, all different",
+    "0 <= amount <= 10^4"
+  ],
+  "examples": [
+    {
+      "input": {
+        "coins": [
+          1,
+          2,
+          5
+        ],
+        "amount": 11
+      },
+      "explanation": "5 + 5 + 1 uses three coins."
+    },
+    {
+      "input": {
+        "coins": [
+          2
+        ],
+        "amount": 3
+      },
+      "explanation": "Coins of 2 only make even amounts."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(coins, amount):\n    fewest = [0] + [None] * amount\n    for total in range(1, amount + 1):\n        for coin in coins:\n            if coin <= total and fewest[total - coin] is not None:\n                candidate = fewest[total - coin] + 1\n                if fewest[total] is None or candidate < fewest[total]:\n                    fewest[total] = candidate\n    return -1 if fewest[amount] is None else fewest[amount]\n",
+  "brute": "def solve(coins, amount):\n    # breadth-first over amounts reached with 0, 1, 2, ... coins\n    reached = {0}\n    frontier = [0]\n    count = 0\n    while frontier:\n        if amount in reached:\n            return count\n        count += 1\n        next_frontier = []\n        for total in frontier:\n            for coin in coins:\n                if total + coin <= amount and total + coin not in reached:\n                    reached.add(total + coin)\n                    next_frontier.append(total + coin)\n        frontier = next_frontier\n    return count if amount in reached else -1\n",
+  "random_input": "def random_input(rng):\n    return {'coins': rng.sample(range(1, 12), rng.randint(1, 4)), 'amount': rng.randint(0, 30)}\n",
+  "level": "mid",
+  "category": "1-D Dynamic Programming",
+  "source_name": "Coin Change"
+}

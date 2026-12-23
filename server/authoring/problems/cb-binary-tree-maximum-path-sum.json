@@ -1,0 +1,49 @@
+{
+  "slug": "cb-binary-tree-maximum-path-sum",
+  "title": "Largest Path Sum in a Tree",
+  "text": "A path in a binary tree is a sequence of at least one node where each pair of neighboring nodes is connected by an edge, and no node appears twice. The path does not have to pass through the root. Given the root of a binary tree, return the largest sum of node values on any path.",
+  "signature": "maxPathSum(root: root node of a binary tree) -> integer",
+  "constraints": [
+    "The examples write the tree in level order, with null for a missing child",
+    "The tree has between 1 and 3 * 10^4 nodes",
+    "-1000 <= node value <= 1000"
+  ],
+  "examples": [
+    {
+      "input": {
+        "root": [
+          1,
+          2,
+          3
+        ]
+      },
+      "explanation": "The path 2, 1, 3 adds up to 6."
+    },
+    {
+      "input": {
+        "root": [
+          -3,
+          4,
+          5,
+          null,
+          null,
+          -1,
+          6
+        ]
+      },
+      "explanation": "The path 4, -3, 5, 6 adds up to 12; passing through -3 is still worth it."
+    }
+  ],
+  "compare": "exact",
+  "diagram": "def diagram(root):\n    return draw_tree(root)\n",
+  "diagram_examples": [
+    0,
+    1
+  ],
+  "solve": "def build(values):\n    if not values or values[0] is None:\n        return None\n    root = [values[0], None, None]\n    present, slot, k = [root], 1, 0\n    while k < len(present) and slot < len(values):\n        for side in (1, 2):\n            if slot < len(values) and values[slot] is not None:\n                child = [values[slot], None, None]\n                present[k][side] = child\n                present.append(child)\n            slot += 1\n        k += 1\n    return root\n\ndef solve(root):\n    tree = build(root)\n    best = tree[0]\n    gain = {}\n    stack = [(tree, False)]\n    while stack:\n        node, done = stack.pop()\n        if node is None:\n            continue\n        if not done:\n            stack.append((node, True))\n            stack.append((node[1], False))\n            stack.append((node[2], False))\n            continue\n        left = max(gain[id(node[1])], 0) if node[1] is not None else 0\n        right = max(gain[id(node[2])], 0) if node[2] is not None else 0\n        best = max(best, node[0] + left + right)\n        gain[id(node)] = node[0] + max(left, right)\n    return best\n",
+  "brute": "def solve(root):\n    # nodes by level-order position, an undirected adjacency, then every path between two nodes\n    present = [0]\n    neighbors = {0: []}\n    slot, k = 1, 0\n    while k < len(present) and slot < len(root):\n        for _ in range(2):\n            if slot < len(root) and root[slot] is not None:\n                neighbors[slot] = [present[k]]\n                neighbors[present[k]].append(slot)\n                present.append(slot)\n            slot += 1\n        k += 1\n    best = None\n    for start in present:\n        totals = {start: root[start]}\n        queue = [start]\n        for node in queue:\n            for nxt in neighbors[node]:\n                if nxt not in totals:\n                    totals[nxt] = totals[node] + root[nxt]\n                    queue.append(nxt)\n        top = max(totals.values())\n        best = top if best is None else max(best, top)\n    return best\n",
+  "random_input": "def random_input(rng):\n    def grow(depth):\n        if depth == 0 or rng.random() < 0.3:\n            return None\n        return [rng.randint(-9, 9), grow(depth - 1), grow(depth - 1)]\n    tree = None\n    while tree is None:\n        tree = grow(rng.randint(1, 5))\n    values, level = [], [tree]\n    while level:\n        next_level = []\n        for node in level:\n            if node is None:\n                values.append(None)\n            else:\n                values.append(node[0])\n                next_level += [node[1], node[2]]\n        level = next_level\n    while values and values[-1] is None:\n        values.pop()\n    return {'root': values}\n",
+  "level": "senior",
+  "category": "Trees",
+  "source_name": "Binary Tree Maximum Path Sum"
+}

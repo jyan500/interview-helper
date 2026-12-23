@@ -1,0 +1,49 @@
+{
+  "slug": "cb-valid-binary-search-tree",
+  "title": "Check a Binary Search Tree",
+  "text": "Given the root of a binary tree, return true if it is a valid binary search tree: for every node, every value in its left subtree is strictly less than the node's value, and every value in its right subtree is strictly greater.",
+  "signature": "isValidBST(root: root node of a binary tree) -> boolean",
+  "constraints": [
+    "The examples write the tree in level order, with null for a missing child",
+    "The tree has between 1 and 10^4 nodes",
+    "-2^31 <= node value <= 2^31 - 1"
+  ],
+  "examples": [
+    {
+      "input": {
+        "root": [
+          2,
+          1,
+          3
+        ]
+      },
+      "explanation": "1 is less than 2, and 3 is greater."
+    },
+    {
+      "input": {
+        "root": [
+          5,
+          1,
+          4,
+          null,
+          null,
+          3,
+          6
+        ]
+      },
+      "explanation": "4 and 3 are in 5's right subtree but are smaller than 5."
+    }
+  ],
+  "compare": "exact",
+  "diagram": "def diagram(root):\n    return draw_tree(root)\n",
+  "diagram_examples": [
+    0,
+    1
+  ],
+  "solve": "def build(values):\n    if not values or values[0] is None:\n        return None\n    root = [values[0], None, None]\n    present, slot, k = [root], 1, 0\n    while k < len(present) and slot < len(values):\n        for side in (1, 2):\n            if slot < len(values) and values[slot] is not None:\n                child = [values[slot], None, None]\n                present[k][side] = child\n                present.append(child)\n            slot += 1\n        k += 1\n    return root\n\ndef solve(root):\n    stack = [(build(root), None, None)]\n    while stack:\n        node, low, high = stack.pop()\n        if node is None:\n            continue\n        if (low is not None and node[0] <= low) or (high is not None and node[0] >= high):\n            return False\n        stack.append((node[1], low, node[0]))\n        stack.append((node[2], node[0], high))\n    return True\n",
+  "brute": "def build(values):\n    if not values or values[0] is None:\n        return None\n    root = [values[0], None, None]\n    present, slot, k = [root], 1, 0\n    while k < len(present) and slot < len(values):\n        for side in (1, 2):\n            if slot < len(values) and values[slot] is not None:\n                child = [values[slot], None, None]\n                present[k][side] = child\n                present.append(child)\n            slot += 1\n        k += 1\n    return root\n\ndef solve(root):\n    def values(node):\n        if node is None:\n            return []\n        return values(node[1]) + [node[0]] + values(node[2])\n    def check(node):\n        if node is None:\n            return True\n        if any(v >= node[0] for v in values(node[1])) or any(v <= node[0] for v in values(node[2])):\n            return False\n        return check(node[1]) and check(node[2])\n    return check(build(root))\n",
+  "random_input": "def random_input(rng):\n    def grow(depth, low, high):\n        if depth == 0 or rng.random() < 0.3 or low > high:\n            return None\n        value = rng.randint(low, high)\n        if rng.random() < 0.15:\n            value = rng.randint(0, 20)\n        return [value, grow(depth - 1, low, value - 1), grow(depth - 1, value + 1, high)]\n    tree = None\n    while tree is None:\n        tree = grow(rng.randint(1, 5), 0, 20)\n    values, level = [], [tree]\n    while level:\n        next_level = []\n        for node in level:\n            if node is None:\n                values.append(None)\n            else:\n                values.append(node[0])\n                next_level += [node[1], node[2]]\n        level = next_level\n    while values and values[-1] is None:\n        values.pop()\n    return {'root': values}\n",
+  "level": "mid",
+  "category": "Trees",
+  "source_name": "Validate Binary Search Tree"
+}

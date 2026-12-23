@@ -220,6 +220,37 @@ async def list_recent_round_questions(
     return recent
 
 
+async def list_recent_round_question_ids(
+    profile_id: str, round_type_id: int, limit: int = 10
+) -> list[int]:
+    """The ids of the questions this candidate was asked in their most recent interviews of one round type,
+    newest first: what tools/coding_bank.py avoids when it picks a bank round. Same reach as
+    list_recent_round_questions (every job, through the frozen plan); ids instead of text, since bank problems
+    are matched exactly."""
+    async with get_session() as db:
+        return list((await db.execute(
+            select(InterviewQuestion.question_id)
+            .join(Interview, Interview.id == InterviewQuestion.interview_id)
+            .where(and_(Interview.profile_id == profile_id, Interview.round_type_id == round_type_id))
+            .order_by(Interview.created_at.desc(), InterviewQuestion.position)
+            .limit(limit)
+        )).scalars().all())
+
+
+async def _bank_plan(db, slugs: list[str]) -> list[Question] | None:
+    """The bank questions with these slugs, in this order, or None if any slug isn't a bank question (one that
+    belongs to no job and no user). The guard keeps a Job round from freezing someone else's question into its
+    plan."""
+    rows = (await db.execute(
+        select(Question).where(and_(Question.slug.in_(slugs), Question.job_id.is_(None),
+                                    Question.profile_id.is_(None)))
+    )).scalars().all()
+    by_slug = {question.slug: question for question in rows}
+    if len(by_slug) != len(slugs):
+        return None
+    return [by_slug[slug] for slug in slugs]
+
+
 async def create_interview(
     role: str,
     level: str,
@@ -229,6 +260,7 @@ async def create_interview(
     job: str | None = None,
     round_type: str | None = None,
     generated: list[dict] | None = None,
+    bank_questions: list[str] | None = None,
     time_limit_seconds: int | None = None,
 ) -> dict:
     """Start an interview: mint its id and INSERT the row. Called by POST /api/interview.
@@ -260,6 +292,11 @@ async def create_interview(
     From here the turn loop and the grader can't tell a simulation from a bank interview. The caller
     checks job ownership before spending on generation.
 
+    A BANK ROUND (RoundType.uses_question_bank, i.e. coding) passes `bank_questions` instead of `generated`: the
+    slugs tools/coding_bank.py picked, in ask order. Those existing bank questions ARE the frozen plan, so nothing
+    is inserted into `questions` and their authored briefs are already there. A slug that isn't a bank question
+    fails the whole call.
+
     TIMED: `time_limit_seconds` is the limit picked at kickoff (None = untimed), frozen on the row.
 
     THE PERSONA IS BUILT FROM THE PLAN: `build_persona(kinds)` gets the plan's distinct question kinds,
@@ -268,8 +305,10 @@ async def create_interview(
     (prompts.py) belong to the caller: this module stays free of them. That's what puts the coding
     guidance into a coding-only Practice interview and keeps the profile background out of it.
     """
-    if (job is None) != (round_type is None) or (job is not None and not generated):
-        return {"ok": False, "error": "a simulation needs a job, a round, and generated questions"}
+    if (job is None) != (round_type is None) or (job is not None and not (generated or bank_questions)):
+        return {"ok": False, "error": "a simulation needs a job, a round, and its questions"}
+    if generated and bank_questions:
+        return {"ok": False, "error": "a round's questions are either generated or picked from the bank"}
 
     async with get_session() as db:
         # both arrive as slugs from the HTTP request ("backend-engineer", "mid")
@@ -312,6 +351,13 @@ async def create_interview(
             if plan is None:
                 await db.rollback()
                 return {"ok": False, "error": "generated question has an unknown type"}
+            from_saved = False
+        elif bank_questions:
+            # the round's plan is the bank problems tools/coding_bank.py picked
+            plan = await _bank_plan(db, bank_questions)
+            if plan is None:
+                await db.rollback()
+                return {"ok": False, "error": "a picked question is not in the bank"}
             from_saved = False
         else:
             # MATERIALIZE THE PLAN — the ordered subset this interview will ask, from the candidate's

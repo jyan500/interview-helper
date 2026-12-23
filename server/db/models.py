@@ -360,6 +360,11 @@ class RoundType(Base, TimestampMixin):
                        round type and told to vary away from them. On for coding and system design,
                        where a stateless generator kept returning the same likeliest problems. Off for
                        behavioral: its fixed structure (intro, project, why this company) SHOULD repeat.
+      uses_question_bank  whether the round PICKS its questions from the reviewed bank
+                       (tools/coding_bank.py) instead of generating them. On for coding only: generated
+                       coding problems kept shipping wrong explanations, missing rules and the wrong
+                       difficulty, so they come from data/coding_bank.json, checked offline. Such a round
+                       makes no LLM call at kickoff, and question_guidance goes unused for it.
 
     WHAT IT DOESN'T OWN: the follow-up budget, the voice mode, the per-kind probing guidance and the
     grading rubric describe a KIND of question, not a round, and Practice interviews (no round) need
@@ -377,6 +382,7 @@ class RoundType(Base, TimestampMixin):
     plan_size: Mapped[int] = mapped_column(Integer)
     uses_candidate_background: Mapped[bool] = mapped_column(Boolean, default=False)
     avoids_recent_questions: Mapped[bool] = mapped_column(Boolean, default=False)
+    uses_question_bank: Mapped[bool] = mapped_column(Boolean, default=False)
 
 
 class Tag(Base, TimestampMixin):

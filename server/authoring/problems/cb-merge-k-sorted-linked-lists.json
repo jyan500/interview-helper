@@ -1,0 +1,48 @@
+{
+  "slug": "cb-merge-k-sorted-linked-lists",
+  "title": "Merge k Sorted Linked Lists",
+  "text": "Given a list of k singly linked lists, each sorted in non-decreasing order, merge them all into one sorted linked list and return its head.",
+  "signature": "mergeKLists(lists: list of head nodes of sorted linked lists) -> head node of the merged list",
+  "constraints": [
+    "The examples write each linked list as its values from head to tail",
+    "0 <= k <= 10^4",
+    "Each list has between 0 and 500 nodes, and all lists together at most 10^4",
+    "-10^4 <= node value <= 10^4"
+  ],
+  "examples": [
+    {
+      "input": {
+        "lists": [
+          [
+            1,
+            4,
+            5
+          ],
+          [
+            1,
+            3,
+            4
+          ],
+          [
+            2,
+            6
+          ]
+        ]
+      },
+      "explanation": "The result holds all eight values from the three lists in sorted order."
+    },
+    {
+      "input": {
+        "lists": []
+      },
+      "explanation": "There are no lists, so the merged list is empty."
+    }
+  ],
+  "compare": "exact",
+  "solve": "import heapq\n\ndef solve(lists):\n    heap = [(values[0], i, 0) for i, values in enumerate(lists) if values]\n    heapq.heapify(heap)\n    merged = []\n    while heap:\n        value, i, j = heapq.heappop(heap)\n        merged.append(value)\n        if j + 1 < len(lists[i]):\n            heapq.heappush(heap, (lists[i][j + 1], i, j + 1))\n    return merged\n",
+  "brute": "def solve(lists):\n    return sorted(value for values in lists for value in values)\n",
+  "random_input": "def random_input(rng):\n    return {'lists': [sorted(rng.randint(-5, 5) for _ in range(rng.randint(0, 4)))\n                      for _ in range(rng.randint(0, 4))]}\n",
+  "level": "senior",
+  "category": "Linked List",
+  "source_name": "Merge K Sorted Lists"
+}

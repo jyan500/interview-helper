@@ -12,8 +12,9 @@
  * An UNGRADED interview (scorecard === null) still shows its transcript — the scorecard column just
  * says so, no branching in the transcript itself.
  *
- * SAVING A QUESTION (job interviews only): each scorecard card gets a SaveQuestionButton, which claims
- * the generated question as a read-only practice question in "My questions". A SaveQuestionsBanner points
+ * SAVING A QUESTION (job interviews only): each GENERATED question's scorecard card gets a SaveQuestionButton,
+ * which claims it as a read-only practice question in "My questions". A coding round's questions come from the
+ * shared bank, so they're not in `savable_question_ids` and get no button. A SaveQuestionsBanner points
  * this out while at least one question is still unsaved (and until the user dismisses it).
  */
 import { useParams, Link } from "react-router";
@@ -65,12 +66,15 @@ export default function InterviewDetailPage() {
         );
     }
 
-    const { interview_id, created_at, turns, scorecard, job_id, saved_question_ids } = data;
+    const { interview_id, created_at, turns, scorecard, job_id, saved_question_ids, savable_question_ids } = data;
     // company · round for a job simulation, role · level for a bank interview
     const [title, subtitle] = interviewTitle(data);
-    // the save banner only makes sense on a graded job interview with a question still unsaved
+    // the save banner only makes sense on a graded job interview with a savable question still unsaved
     const hasUnsavedQuestion = Boolean(
-        job_id && scorecard?.answers.some((grade) => !saved_question_ids.includes(grade.question_id))
+        scorecard?.answers.some(
+            (grade) =>
+                savable_question_ids.includes(grade.question_id) && !saved_question_ids.includes(grade.question_id)
+        )
     );
 
     return (
@@ -137,8 +141,8 @@ export default function InterviewDetailPage() {
                             <ScorecardPanel
                                 card={scorecard}
                                 interviewId={interview_id}
-                                isJobInterview={Boolean(job_id)}
                                 savedQuestionIds={saved_question_ids}
+                                savableQuestionIds={savable_question_ids}
                             />
                         ) : (
                             <div>
@@ -157,17 +161,17 @@ export default function InterviewDetailPage() {
 
 // The graded panel — overall donut, per-dimension criteria bars, and one card per question. Split
 // out so the null (ungraded) case above stays a plain one-liner and this only renders with a grade.
-// A job interview's cards also get a SaveQuestionButton.
+// A job interview's generated questions' cards also get a SaveQuestionButton.
 function ScorecardPanel({
     card,
     interviewId,
-    isJobInterview,
     savedQuestionIds,
+    savableQuestionIds,
 }: {
     card: Scorecard;
     interviewId: string;
-    isJobInterview: boolean;
     savedQuestionIds: string[];
+    savableQuestionIds: string[];
 }) {
     return (
         <>
@@ -260,7 +264,7 @@ function ScorecardPanel({
                             ))}
                         </div>
 
-                        {isJobInterview && (
+                        {savableQuestionIds.includes(grade.question_id) && (
                             <div className="mt-3.5 flex justify-end border-t border-divider pt-3">
                                 <SaveQuestionButton
                                     interviewId={interviewId}

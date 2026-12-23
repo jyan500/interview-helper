@@ -1,0 +1,31 @@
+{
+  "slug": "cb-roman-to-integer",
+  "title": "Roman Numeral Value",
+  "text": "Given a Roman numeral, return its value. The symbols are I = 1, V = 5, X = 10, L = 50, C = 100, D = 500 and M = 1000. Symbols are written from largest to smallest and added together, except that a smaller symbol written directly before a larger one is subtracted from it. Only six such pairs are used: IV = 4, IX = 9, XL = 40, XC = 90, CD = 400 and CM = 900.",
+  "signature": "romanToInteger(numeral: string) -> integer",
+  "constraints": [
+    "1 <= numeral.length <= 15",
+    "numeral is a valid Roman numeral for a value from 1 to 3999"
+  ],
+  "examples": [
+    {
+      "input": {
+        "numeral": "LVIII"
+      },
+      "explanation": "L = 50, V = 5 and III = 3."
+    },
+    {
+      "input": {
+        "numeral": "MCMXCIV"
+      },
+      "explanation": "M = 1000, CM = 900, XC = 90 and IV = 4."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(numeral):\n    values = {'I': 1, 'V': 5, 'X': 10, 'L': 50, 'C': 100, 'D': 500, 'M': 1000}\n    total = 0\n    for i, symbol in enumerate(numeral):\n        if i + 1 < len(numeral) and values[symbol] < values[numeral[i + 1]]:\n            total -= values[symbol]\n        else:\n            total += values[symbol]\n    return total\n",
+  "brute": "def solve(numeral):\n    # write every value from 1 to 3999 as a numeral and find the one that matches\n    parts = [(1000, 'M'), (900, 'CM'), (500, 'D'), (400, 'CD'), (100, 'C'), (90, 'XC'),\n             (50, 'L'), (40, 'XL'), (10, 'X'), (9, 'IX'), (5, 'V'), (4, 'IV'), (1, 'I')]\n    for value in range(1, 4000):\n        remaining, written = value, ''\n        for amount, symbols in parts:\n            while remaining >= amount:\n                written += symbols\n                remaining -= amount\n        if written == numeral:\n            return value\n",
+  "random_input": "def random_input(rng):\n    parts = [(1000, 'M'), (900, 'CM'), (500, 'D'), (400, 'CD'), (100, 'C'), (90, 'XC'),\n             (50, 'L'), (40, 'XL'), (10, 'X'), (9, 'IX'), (5, 'V'), (4, 'IV'), (1, 'I')]\n    remaining, written = rng.randint(1, 3999), ''\n    for amount, symbols in parts:\n        while remaining >= amount:\n            written += symbols\n            remaining -= amount\n    return {'numeral': written}\n",
+  "level": "entry",
+  "category": "Math & Geometry",
+  "source_name": "Roman to Integer"
+}

@@ -21,7 +21,7 @@ _HEDGES = re.compile(
 # Level -> the (lowest, highest) difficulty for the round's first and second question, from the coding
 # round's guidance in data/questions.json. LeetCode's scale: 1 Easy, 3 Medium, 5 Hard.
 DIFFICULTY_BANDS = {
-    "entry": [(1, 1), (1, 2)],
+    "entry": [(1, 1), (1, 3)],  # second: "easy-to-medium", which the bank fills with Easy or Medium
     "mid": [(3, 3), (3, 3)],
     "senior": [(3, 3), (4, 5)],
 }
@@ -100,6 +100,8 @@ if __name__ == "__main__":
 
     assert compare_to_band("mid", 0, 1) == "too easy"
     assert compare_to_band("entry", 1, 2) == "in band"
+    assert compare_to_band("entry", 1, 3) == "in band"
+    assert compare_to_band("entry", 1, 4) == "too hard"
     assert compare_to_band("entry", 0, 2) == "too hard"
     assert compare_to_band("senior", 1, 3) == "too easy"
 

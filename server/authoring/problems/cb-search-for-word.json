@@ -1,0 +1,76 @@
+{
+  "slug": "cb-search-for-word",
+  "title": "Trace a Word in a Letter Grid",
+  "text": "Given a grid of letters and a word, return true if the word can be spelled by a path of cells where each next cell is directly up, down, left or right of the previous one. A cell may be used at most once in the path.",
+  "signature": "wordInGrid(board: list of lists of characters, word: string) -> boolean",
+  "constraints": [
+    "1 <= rows, columns <= 6",
+    "1 <= word.length <= 15",
+    "board and word contain only uppercase English letters"
+  ],
+  "examples": [
+    {
+      "input": {
+        "board": [
+          [
+            "A",
+            "B",
+            "C",
+            "E"
+          ],
+          [
+            "S",
+            "F",
+            "C",
+            "S"
+          ],
+          [
+            "A",
+            "D",
+            "E",
+            "E"
+          ]
+        ],
+        "word": "ABCCED"
+      },
+      "explanation": "It runs A, B, C along the top row, then C and E down the third column, then left to D."
+    },
+    {
+      "input": {
+        "board": [
+          [
+            "A",
+            "B",
+            "C",
+            "E"
+          ],
+          [
+            "S",
+            "F",
+            "C",
+            "S"
+          ],
+          [
+            "A",
+            "D",
+            "E",
+            "E"
+          ]
+        ],
+        "word": "ABCB"
+      },
+      "explanation": "After A, B, C the only B nearby is the one already used."
+    }
+  ],
+  "compare": "exact",
+  "diagram": "def diagram(board, word):\n    return draw_grid(board)\n",
+  "diagram_examples": [
+    0
+  ],
+  "solve": "def solve(board, word):\n    rows, columns = len(board), len(board[0])\n\n    def search(r, c, i, used):\n        if board[r][c] != word[i]:\n            return False\n        if i == len(word) - 1:\n            return True\n        used.add((r, c))\n        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n            nr, nc = r + dr, c + dc\n            if 0 <= nr < rows and 0 <= nc < columns and (nr, nc) not in used:\n                if search(nr, nc, i + 1, used):\n                    return True\n        used.discard((r, c))\n        return False\n\n    return any(search(r, c, 0, set()) for r in range(rows) for c in range(columns))\n",
+  "brute": "from itertools import permutations\n\ndef solve(board, word):\n    cells = [(r, c) for r in range(len(board)) for c in range(len(board[0]))]\n    if len(word) > len(cells):\n        return False\n    for path in permutations(cells, len(word)):\n        if all(board[r][c] == letter for (r, c), letter in zip(path, word)) and all(\n                abs(a[0] - b[0]) + abs(a[1] - b[1]) == 1 for a, b in zip(path, path[1:])):\n            return True\n    return False\n",
+  "random_input": "def random_input(rng):\n    rows, columns = rng.randint(1, 3), rng.randint(1, 3)\n    board = [[rng.choice('AB') for _ in range(columns)] for _ in range(rows)]\n    word = ''.join(rng.choice('AB') for _ in range(rng.randint(1, 4)))\n    return {'board': board, 'word': word}\n",
+  "level": "mid",
+  "category": "Backtracking",
+  "source_name": "Word Search"
+}

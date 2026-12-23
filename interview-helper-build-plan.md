@@ -411,6 +411,95 @@ get different questions and level-calibrated feedback).
 
 ## CURRENT STATUS (resume point)
 
+*2026-12-22: **Coding question bank, Phases 4-5 DONE: the coding-bank plan is complete** (uncommitted).
+- **Phase 4 (measure):** `evals/bank.py` + `evals/generate.py` build bank rounds with the app's picker (`--all-bank`
+  writes every problem once); `score.py` caches coding labels by question (`evals/runs/judge-cache.json`), so each
+  bank problem is judged once ($0.19 for all 62). The entry band in `evals/checks.py` is now Easy then Easy-or-Medium.
+  Bank rounds vs the generated baseline: false explanations 0/48 (was 14/46), wrong level 0/48 (14/46), missing rule
+  0/48 (13/46), wrong results 0/96 (4/92), repeated problems 0/48 (9/46), kickoff instant. The judge rated all 62 at
+  their LeetCode difficulty. Hand-check fixed one real example error (Crossing a Flooding Grid had a 9 in a 0-8
+  grid: checks test solutions, not hand-written example inputs) and three explanations; re-exported and re-seeded.
+  Repeating a category across separate interviews is fine (user).
+- **Phase 5 (cleanup):** coding generation removed from `simulation.py` (example checker, coding fields, retry loop;
+  `render_*` kept for the bank's tools); `evals/variants.py` removed; `evals/generate.py` now does bank coding +
+  generated system design; `judge.py` loads .env via pydantic_agent. The coding round's `question_guidance` is now ""
+  in questions.json (re-seed to sync the DB). Data: the 58 generated coding questions and the 30 job coding
+  interviews that used them were deleted (test data; 98 -> 68 interviews; the 7 user-owned coding questions kept).
+  Local backups in `server/db/backups/` (gitignored). Verified: free checks, `import api`, a live behavioral and
+  system-design generation.
+**Next action:** commit; optionally re-seed so the DB's coding question_guidance is emptied.*
+
+*2026-12-18: **Coding question bank, Phase 3 (job coding rounds pick from the bank) CODED, awaiting migration +
+a live round** (uncommitted). Seed ran: 62 bank coding questions + briefs, no role pairing. Changes:
+- Migration `d8f0b2c4e6a9`: `round_types.uses_question_bank` (true for coding, backfilled), also in the model,
+  questions.json (one line per round, file not reformatted) and the seed.
+- `tools/coding_bank.py`: `pick_round_questions(level, recent_ids)`, plain code. Slots: entry Easy then Easy-or-Medium
+  (level picked 50/50), mid Medium x2, senior Medium then Hard; the two in different categories (tags); skips
+  recent ids, falling back to the one asked longest ago. Free checks: `python -m tools.coding_bank`.
+- `tools/interview.py`: `list_recent_round_question_ids`; `create_interview(bank_questions=[slugs])` freezes them as
+  the plan (`_bank_plan` refuses anything that belongs to a job or a user).
+- `routers/interviews.py` kickoff: a `uses_question_bank` round picks (window = last 100 questions, so nothing
+  repeats until a level runs out; simulated: 32 distinct of 32 over 16 mid rounds) instead of `generate_round`; no
+  LLM call at kickoff.
+- Detail page: new `savable_question_ids` (`tools/custom_questions.savable_question_slugs`); "Save to My questions"
+  shows only on generated questions, since bank problems can't be claimed.
+- Note for Phase 4: entry's second slot can be Medium, which `evals/checks.py`'s band (1-2) calls too hard.
+**Next action:** user runs `.venv/Scripts/python.exe -m alembic upgrade head` (the app's queries need the column),
+then one coding round in the app; then Phase 4 (evals on bank rounds).*
+
+*2026-12-17: **Coding question bank, Phase 2 (seed) READY, user to run the seed** (uncommitted). The bank lives in
+its own file, `server/data/coding_bank.json` (not inside questions.json: re-dumping that hand-authored file would
+reformat all of it), written by `python -m authoring.export_bank`, which runs the full check first and refuses
+unless all 62 pass; briefs copied to `data/reference_briefs/cb-*.md`. `db/seed.py` loads it: a coding question per
+entry with its level and a category tag, NO `question_roles` pairing (so Practice and the bank browser don't see
+them), updated in place on re-seed (the authoring folder is the source; turns keep their own prompt text). Dry run in
+a rolled-back transaction: 62 questions + 62 briefs + 17 tags, 0 role pairings, Practice's pool unchanged (33).
+The seed also re-syncs round guidance in place as always, which fixes the stale coding `question_guidance` row.
+**Next action:** user runs `.venv/Scripts/python.exe -m db.seed`; then Phase 3 (job coding rounds pick from the bank,
+`round_types.uses_question_bank`, no LLM call at kickoff).*
+
+*2026-12-17: **Coding question bank, Phase 1 (write the problems) DONE, awaiting review** (uncommitted; the app is
+unchanged). Plan: `~/.claude/plans/polymorphic-nibbling-crystal-of-5ed33ffb-3837-4c78-a488-a72481c044fe.md`. Coding
+rounds will pick 2 problems from a reviewed bank instead of generating them (the A/B test showed generation keeps
+making mistakes). Decisions (user): problems chosen from the NeetCode 250 list (`ascherj/neetcode-250-guide`, names /
+difficulty / category only), written in our own words (no scraping: LeetCode's terms), Bit Manipulation excluded,
+authored and checked in Claude Code (no API calls), ASCII pictures per example (trees, grids, walls, bars) drawn by
+code in a code block under that example (speech skips code blocks), tree / linked-list signatures name the node and a
+constraint says how examples write them, and no company tailoring: problems are shown as written (decided
+2026-12-17, so a coding round's kickoff makes no LLM call).
+- `server/authoring/`: `coding_sources.json` (the 62 approved: 18 Easy, 32 Medium, 12 Hard), `batches/batch1-6.py`
+  (the source; `python -m authoring.write_batch batchN` writes `problems/cb-*.json` + `cb-*.md` briefs),
+  `drawing.py` (draw_tree / draw_grid), `check_bank.py` (free: solve vs brute on the examples + 300 random inputs,
+  the blind reader's solution too, explanation rambling check; `--self-test`, `--blind-packet`), `blind/` (a fresh
+  subagent's solutions from the statement and example inputs only, plus rules it had to guess).
+- Result: all 62 pass; every blind solution agrees; 2 guessed rules were found and fixed (Word Search letter case;
+  "deleting exactly one" wording). Every explanation was compared with its computed result by hand (1 fixed).
+- Output: `authoring/coding_bank_review.md` (what to read) and `authoring/coding_bank.json` (rendered text +
+  computed results, for the seed). Edit the batch files, not the review file: it is rewritten on every run.
+**Next action:** user reviews the 62; then Phase 2 (seed them as bank questions with no role pairing).*
+
+*2026-12-16: **Coding-round A/B test DONE** (branch `coding-question-pipeline-parts-a-b-test`, uncommitted; the app is
+unchanged). Question: do the baseline's mistakes come from one prompt doing too much? `evals/variants.py` has A =
+today's single writer call with `thinking="medium"`, and B = the same guidance split into plan -> write -> solve
+and explain, also thinking. 24 coding rounds each, judge cost $0.32. `evals/compare.py` (free) prints the table.
+Baseline / A / B:
+- **Questions with a false explanation** (hand-checked, versions hidden for A and B): 13 of 46 / 3-6 of 48 (3 are
+  borderline) / 3 of 48.
+- **Outside the level's band:** 19 of 46 / 15 of 48 / 15 of 48: no clear change. Senior second questions above
+  Medium: 0 of 8 / 2 of 8 / 4 of 8.
+- **Repeats a recent problem:** 9 of 46 / 2 of 48 / 0 of 48. **Recent technique:** 25 of 46 / 10 of 48 / 3 of 48.
+- **Wrong results** (by hand): 3 of 92 / 2 of 96 (plus 1 ambiguous task) / 3 of 96. No change: the same checker
+  settles them in every version.
+- **Explanations over 2 sentences or rambling:** 2 of 92 / 6 of 96 / 0 of 96. B always uses the checker's explanation.
+- **Cost:** Gemini output tokens 55k / 100k / 138k; median seconds per round about 5-6 (estimated from the log) /
+  13.7 / 15.4 (slowest 34.8).
+Reading: thinking explains most of the gain. B isn't measurably better than A on the three main measures fixed
+beforehand; it is better on repeated techniques, a secondary one.
+- **The DB's coding `question_guidance` is older than `data/questions.json`** (it still asks for the signature and
+  constraints inside the text). All three versions ran on the DB wording. Re-seeding is a separate change to make.
+**Next action:** user to choose the fix. Recommended: thinking on, plus always using the checker's explanation, then
+firmer difficulty guidance, each compared with run A.*
+
 *2026-12-16: **Question evals, Phase 2 (baseline) DONE** (branch `prompt-evals`, uncommitted). `evals/jobs.json`
 (4 invented companies x 3 levels), `generate.py` (real `generate_round`, one simulated candidate per level with
 history), `score.py` (judge + markdown report; `--report-only` is free). Run: 24 coding rounds, 12 design

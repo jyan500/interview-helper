@@ -1,0 +1,33 @@
+{
+  "slug": "cb-is-anagram",
+  "title": "Same Letters Check",
+  "text": "Given two strings s and t, return true if t contains exactly the same letters as s, each the same number of times (t is a rearrangement of s), and false otherwise.",
+  "signature": "isRearrangement(s: string, t: string) -> boolean",
+  "constraints": [
+    "1 <= s.length, t.length <= 5 * 10^4",
+    "s and t contain only lowercase English letters"
+  ],
+  "examples": [
+    {
+      "input": {
+        "s": "anagram",
+        "t": "nagaram"
+      },
+      "explanation": "Both have three a's and one each of n, g, r and m."
+    },
+    {
+      "input": {
+        "s": "rat",
+        "t": "car"
+      },
+      "explanation": "t has a c and no t, unlike s."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(s, t):\n    if len(s) != len(t):\n        return False\n    counts = {}\n    for letter in s:\n        counts[letter] = counts.get(letter, 0) + 1\n    for letter in t:\n        if counts.get(letter, 0) == 0:\n            return False\n        counts[letter] -= 1\n    return True\n",
+  "brute": "def solve(s, t):\n    return sorted(s) == sorted(t)\n",
+  "random_input": "def random_input(rng):\n    s = ''.join(rng.choice('abc') for _ in range(rng.randint(1, 6)))\n    if rng.random() < 0.5:\n        letters = list(s)\n        rng.shuffle(letters)\n        t = ''.join(letters)\n    else:\n        t = ''.join(rng.choice('abc') for _ in range(rng.randint(1, 6)))\n    return {'s': s, 't': t}\n",
+  "level": "entry",
+  "category": "Arrays & Hashing",
+  "source_name": "Valid Anagram"
+}

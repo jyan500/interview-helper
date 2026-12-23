@@ -320,6 +320,8 @@ export interface InterviewDetail extends SimulationFields {
     scorecard: Scorecard | null;
     // a job interview's question slugs the caller has saved to "My questions"; [] for a practice one
     saved_question_ids: string[];
+    // the ones "Save to My questions" applies to: generated questions, not a coding round's bank problems
+    savable_question_ids: string[];
 }
 
 // Resume — GET /api/interviews/{id}/resume (mirrors load_resume_payload in tools/interview.py).
