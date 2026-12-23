@@ -1,0 +1,30 @@
+{
+  "slug": "cb-generate-parentheses",
+  "title": "All Balanced Bracket Strings",
+  "text": "Given n, return every string made of n '(' and n ')' that is balanced (every '(' closed by a later ')', and no ')' without an earlier '(' to close). Return them in any order.",
+  "signature": "generateParenthesis(n: integer) -> list of strings",
+  "constraints": [
+    "1 <= n <= 8"
+  ],
+  "examples": [
+    {
+      "input": {
+        "n": 2
+      },
+      "explanation": "(()) and ()() are the only balanced strings with two pairs."
+    },
+    {
+      "input": {
+        "n": 1
+      },
+      "explanation": "() is the only one."
+    }
+  ],
+  "compare": "unordered",
+  "solve": "def solve(n):\n    result = []\n    def build(text, opened, closed):\n        if len(text) == 2 * n:\n            result.append(text)\n            return\n        if opened < n:\n            build(text + '(', opened + 1, closed)\n        if closed < opened:\n            build(text + ')', opened, closed + 1)\n    build('', 0, 0)\n    return result\n",
+  "brute": "from itertools import product\n\ndef solve(n):\n    found = []\n    for chars in product('()', repeat=2 * n):\n        depth = 0\n        for c in chars:\n            depth += 1 if c == '(' else -1\n            if depth < 0:\n                break\n        if depth == 0 and all(True for _ in chars):\n            balance, ok = 0, True\n            for c in chars:\n                balance += 1 if c == '(' else -1\n                if balance < 0:\n                    ok = False\n            if ok and balance == 0:\n                found.append(''.join(chars))\n    return found\n",
+  "random_input": "def random_input(rng):\n    return {'n': rng.randint(1, 6)}\n",
+  "level": "mid",
+  "category": "Stack",
+  "source_name": "Generate Parentheses"
+}

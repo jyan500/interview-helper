@@ -1,0 +1,31 @@
+{
+  "slug": "cb-palindromic-substrings",
+  "title": "Count Palindromic Substrings",
+  "text": "Given a string s, return how many of its substrings read the same forward and backward. Substrings at different positions count separately, even if they are equal.",
+  "signature": "countPalindromes(s: string) -> integer",
+  "constraints": [
+    "1 <= s.length <= 1000",
+    "s contains only lowercase English letters"
+  ],
+  "examples": [
+    {
+      "input": {
+        "s": "aba"
+      },
+      "explanation": "The palindromes are a, b, a and aba."
+    },
+    {
+      "input": {
+        "s": "abba"
+      },
+      "explanation": "The four single letters, bb and abba make 6."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(s):\n    count = 0\n    for center in range(2 * len(s) - 1):\n        left, right = center // 2, center // 2 + center % 2\n        while left >= 0 and right < len(s) and s[left] == s[right]:\n            count += 1\n            left -= 1\n            right += 1\n    return count\n",
+  "brute": "def solve(s):\n    return sum(1 for i in range(len(s)) for j in range(i + 1, len(s) + 1) if s[i:j] == s[i:j][::-1])\n",
+  "random_input": "def random_input(rng):\n    return {'s': ''.join(rng.choice('ab') for _ in range(rng.randint(1, 9)))}\n",
+  "level": "mid",
+  "category": "1-D Dynamic Programming",
+  "source_name": "Palindromic Substrings"
+}

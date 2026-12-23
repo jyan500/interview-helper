@@ -1,0 +1,60 @@
+{
+  "slug": "cb-minimum-path-sum",
+  "title": "Cheapest Path Through a Grid",
+  "text": "grid holds non-negative numbers. Moving only right or down from the top-left cell to the bottom-right cell, return the smallest possible sum of the numbers on the path, including both corners.",
+  "signature": "minPathSum(grid: list of lists of integers) -> integer",
+  "constraints": [
+    "1 <= rows, columns <= 200",
+    "0 <= grid[r][c] <= 200"
+  ],
+  "examples": [
+    {
+      "input": {
+        "grid": [
+          [
+            2,
+            1,
+            4
+          ],
+          [
+            3,
+            1,
+            1
+          ],
+          [
+            5,
+            2,
+            1
+          ]
+        ]
+      },
+      "explanation": "Right, down, right, down passes 2, 1, 1, 1, 1 for a sum of 6."
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "explanation": "Right then down gives 1 + 2 + 4 = 7."
+    }
+  ],
+  "compare": "exact",
+  "diagram": "def diagram(grid):\n    return draw_grid(grid)\n",
+  "diagram_examples": [
+    0
+  ],
+  "solve": "def solve(grid):\n    columns = len(grid[0])\n    row = [0] * columns\n    for r, values in enumerate(grid):\n        for c, value in enumerate(values):\n            if r == 0 and c == 0:\n                row[c] = value\n            elif r == 0:\n                row[c] = row[c - 1] + value\n            elif c == 0:\n                row[c] = row[c] + value\n            else:\n                row[c] = min(row[c], row[c - 1]) + value\n    return row[-1]\n",
+  "brute": "def solve(grid):\n    rows, columns = len(grid), len(grid[0])\n    def walk(r, c):\n        if (r, c) == (rows - 1, columns - 1):\n            return grid[r][c]\n        options = []\n        if r + 1 < rows:\n            options.append(walk(r + 1, c))\n        if c + 1 < columns:\n            options.append(walk(r, c + 1))\n        return grid[r][c] + min(options)\n    return walk(0, 0)\n",
+  "random_input": "def random_input(rng):\n    rows, columns = rng.randint(1, 4), rng.randint(1, 4)\n    return {'grid': [[rng.randint(0, 9) for _ in range(columns)] for _ in range(rows)]}\n",
+  "level": "mid",
+  "category": "2-D Dynamic Programming",
+  "source_name": "Minimum Path Sum"
+}

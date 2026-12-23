@@ -1,0 +1,45 @@
+{
+  "slug": "cb-capacity-to-ship-packages-within-d-days",
+  "title": "Smallest Ship Capacity",
+  "text": "weights[i] is the weight of package i. A ship carries packages in the given order: each day it loads the next packages in line, stopping before the total would exceed its capacity. Packages can't be split or reordered. Return the smallest capacity that ships every package within days days.",
+  "signature": "shipCapacity(weights: list of integers, days: integer) -> integer",
+  "constraints": [
+    "1 <= days <= weights.length <= 5 * 10^4",
+    "1 <= weights[i] <= 500"
+  ],
+  "examples": [
+    {
+      "input": {
+        "weights": [
+          4,
+          1,
+          3,
+          2,
+          5
+        ],
+        "days": 3
+      },
+      "explanation": "With capacity 5 the days carry 4 + 1, 3 + 2 and 5; the package of 5 rules out anything smaller."
+    },
+    {
+      "input": {
+        "weights": [
+          1,
+          2,
+          3,
+          1,
+          1
+        ],
+        "days": 4
+      },
+      "explanation": "The 3 can't be split, and capacity 3 ships everything in three days: 1 + 2, 3, 1 + 1."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(weights, days):\n    def days_needed(capacity):\n        count, load = 1, 0\n        for weight in weights:\n            if load + weight > capacity:\n                count += 1\n                load = 0\n            load += weight\n        return count\n    low, high = max(weights), sum(weights)\n    while low < high:\n        middle = (low + high) // 2\n        if days_needed(middle) <= days:\n            high = middle\n        else:\n            low = middle + 1\n    return low\n",
+  "brute": "def solve(weights, days):\n    capacity = max(weights)\n    while True:\n        count, load = 1, 0\n        for weight in weights:\n            if load + weight > capacity:\n                count, load = count + 1, 0\n            load += weight\n        if count <= days:\n            return capacity\n        capacity += 1\n",
+  "random_input": "def random_input(rng):\n    weights = [rng.randint(1, 9) for _ in range(rng.randint(1, 8))]\n    return {'weights': weights, 'days': rng.randint(1, len(weights))}\n",
+  "level": "mid",
+  "category": "Binary Search",
+  "source_name": "Capacity to Ship Packages Within D Days"
+}

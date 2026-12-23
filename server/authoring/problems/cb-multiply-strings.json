@@ -1,0 +1,35 @@
+{
+  "slug": "cb-multiply-strings",
+  "title": "Multiply Numbers Given as Strings",
+  "text": "Given two non-negative integers as decimal strings, return their product as a decimal string, without converting the inputs to built-in integers or using big-number libraries.",
+  "signature": "multiply(num1: string, num2: string) -> string",
+  "constraints": [
+    "1 <= num1.length, num2.length <= 200",
+    "Both contain only digits",
+    "No leading zeros except for the number 0 itself"
+  ],
+  "examples": [
+    {
+      "input": {
+        "num1": "12",
+        "num2": "34"
+      },
+      "explanation": "12 * 34 = 408."
+    },
+    {
+      "input": {
+        "num1": "0",
+        "num2": "987"
+      },
+      "explanation": "Anything times 0 is 0."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(num1, num2):\n    for number in (num1, num2):\n        if len(number) > 1 and number[0] == '0':\n            return 'leading zero'\n    return ''\n",
+  "solve": "def solve(num1, num2):\n    digits = [0] * (len(num1) + len(num2))\n    for i in range(len(num1) - 1, -1, -1):\n        for j in range(len(num2) - 1, -1, -1):\n            total = digits[i + j + 1] + (ord(num1[i]) - 48) * (ord(num2[j]) - 48)\n            digits[i + j + 1] = total % 10\n            digits[i + j] += total // 10\n    text = ''.join(map(str, digits)).lstrip('0')\n    return text or '0'\n",
+  "brute": "def solve(num1, num2):\n    return str(int(num1) * int(num2))\n",
+  "random_input": "def random_input(rng):\n    def number():\n        if rng.random() < 0.15:\n            return '0'\n        return str(rng.randint(1, 9)) + ''.join(rng.choice('0123456789') for _ in range(rng.randint(0, 5)))\n    return {'num1': number(), 'num2': number()}\n",
+  "level": "mid",
+  "category": "Math & Geometry",
+  "source_name": "Multiply Strings"
+}

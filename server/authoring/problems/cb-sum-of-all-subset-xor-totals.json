@@ -1,0 +1,38 @@
+{
+  "slug": "cb-sum-of-all-subset-xor-totals",
+  "title": "Sum of Subset XOR Totals",
+  "text": "A subset's XOR total is the bitwise XOR of its values, or 0 for the empty subset. Given a list nums, return the sum of the XOR totals of all its subsets. Subsets are chosen by position, so equal values at different positions make different subsets.",
+  "signature": "subsetXorSum(nums: list of integers) -> integer",
+  "constraints": [
+    "1 <= nums.length <= 12",
+    "1 <= nums[i] <= 20"
+  ],
+  "examples": [
+    {
+      "input": {
+        "nums": [
+          1,
+          3
+        ]
+      },
+      "explanation": "The subsets give 0, 1, 3 and 1 XOR 3 = 2, which add up to 6."
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          1,
+          6
+        ]
+      },
+      "explanation": "The eight subsets' XOR totals add up to 28."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(nums):\n    combined = 0\n    for value in nums:\n        combined |= value\n    return combined << (len(nums) - 1)\n",
+  "brute": "def solve(nums):\n    total = 0\n    for mask in range(1 << len(nums)):\n        value = 0\n        for i, number in enumerate(nums):\n            if mask >> i & 1:\n                value ^= number\n        total += value\n    return total\n",
+  "random_input": "def random_input(rng):\n    return {'nums': [rng.randint(1, 20) for _ in range(rng.randint(1, 8))]}\n",
+  "level": "entry",
+  "category": "Backtracking",
+  "source_name": "Sum of All Subsets XOR Total"
+}

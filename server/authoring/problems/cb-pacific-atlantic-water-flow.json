@@ -1,0 +1,55 @@
+{
+  "slug": "cb-pacific-atlantic-water-flow",
+  "title": "Cells Draining to Both Oceans",
+  "text": "heights is a grid of land heights. The Pacific Ocean touches the top and left edges, and the Atlantic touches the bottom and right edges. Rain on a cell can flow to a neighbor up, down, left or right if that neighbor is no higher, and from an edge cell straight into the ocean it touches. Return the coordinates [row, column] of every cell whose rain can reach both oceans, in any order.",
+  "signature": "pacificAtlantic(heights: list of lists of integers) -> list of pairs of integers [row, column]",
+  "constraints": [
+    "1 <= rows, columns <= 200",
+    "0 <= heights[r][c] <= 10^5"
+  ],
+  "examples": [
+    {
+      "input": {
+        "heights": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            8,
+            9,
+            4
+          ],
+          [
+            7,
+            6,
+            5
+          ]
+        ]
+      },
+      "explanation": "Every cell except the 1 and 2 in the top row can drain both ways; those two reach only the Pacific."
+    },
+    {
+      "input": {
+        "heights": [
+          [
+            1
+          ]
+        ]
+      },
+      "explanation": "A single cell touches both oceans."
+    }
+  ],
+  "compare": "unordered",
+  "diagram": "def diagram(heights):\n    return draw_grid(heights)\n",
+  "diagram_examples": [
+    0
+  ],
+  "solve": "def solve(heights):\n    rows, columns = len(heights), len(heights[0])\n    def reach(starts):\n        seen, stack = set(starts), list(starts)\n        while stack:\n            r, c = stack.pop()\n            for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):\n                if 0 <= nr < rows and 0 <= nc < columns and (nr, nc) not in seen \\\n                        and heights[nr][nc] >= heights[r][c]:\n                    seen.add((nr, nc))\n                    stack.append((nr, nc))\n        return seen\n    pacific = reach([(0, c) for c in range(columns)] + [(r, 0) for r in range(rows)])\n    atlantic = reach([(rows - 1, c) for c in range(columns)] + [(r, columns - 1) for r in range(rows)])\n    return [[r, c] for r, c in sorted(pacific & atlantic)]\n",
+  "brute": "def solve(heights):\n    rows, columns = len(heights), len(heights[0])\n    result = []\n    for r in range(rows):\n        for c in range(columns):\n            seen, stack = {(r, c)}, [(r, c)]\n            pacific = atlantic = False\n            while stack:\n                cr, cc = stack.pop()\n                if cr == 0 or cc == 0:\n                    pacific = True\n                if cr == rows - 1 or cc == columns - 1:\n                    atlantic = True\n                for nr, nc in ((cr + 1, cc), (cr - 1, cc), (cr, cc + 1), (cr, cc - 1)):\n                    if 0 <= nr < rows and 0 <= nc < columns and (nr, nc) not in seen \\\n                            and heights[nr][nc] <= heights[cr][cc]:\n                        seen.add((nr, nc))\n                        stack.append((nr, nc))\n            if pacific and atlantic:\n                result.append([r, c])\n    return result\n",
+  "random_input": "def random_input(rng):\n    rows, columns = rng.randint(1, 4), rng.randint(1, 4)\n    return {'heights': [[rng.randint(0, 5) for _ in range(columns)] for _ in range(rows)]}\n",
+  "level": "mid",
+  "category": "Graphs",
+  "source_name": "Pacific Atlantic Water Flow"
+}

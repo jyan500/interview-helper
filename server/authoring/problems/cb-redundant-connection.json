@@ -1,0 +1,66 @@
+{
+  "slug": "cb-redundant-connection",
+  "title": "Find the Extra Edge",
+  "text": "A tree with n nodes labeled 1 to n had one extra undirected edge added, between two different nodes that weren't already connected directly. Given the resulting list of edges, return an edge that can be removed so the rest forms a tree. If several edges would work, return the one that appears last in edges.",
+  "signature": "extraEdge(edges: list of pairs of integers [a, b]) -> pair of integers",
+  "constraints": [
+    "3 <= n == edges.length <= 1000",
+    "1 <= a < b <= n",
+    "The edges are a tree on n nodes plus one more edge, and no edge repeats"
+  ],
+  "examples": [
+    {
+      "input": {
+        "edges": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            5
+          ]
+        ]
+      },
+      "explanation": "1, 2, 3 and 4 form a cycle, and [1, 4] is the last of its edges in the list."
+    },
+    {
+      "input": {
+        "edges": [
+          [
+            2,
+            3
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ]
+        ]
+      },
+      "explanation": "All three edges form the cycle, and [1, 3] comes last."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(edges):\n    parent = list(range(len(edges) + 1))\n    def find(x):\n        while parent[x] != x:\n            parent[x] = parent[parent[x]]\n            x = parent[x]\n        return x\n    for a, b in edges:\n        ra, rb = find(a), find(b)\n        if ra == rb:\n            return [a, b]\n        parent[ra] = rb\n",
+  "brute": "def solve(edges):\n    n = len(edges)\n    for skip in range(n - 1, -1, -1):\n        kept = [e for i, e in enumerate(edges) if i != skip]\n        neighbors = {i: [] for i in range(1, n + 1)}\n        for a, b in kept:\n            neighbors[a].append(b)\n            neighbors[b].append(a)\n        seen, stack = {1}, [1]\n        while stack:\n            node = stack.pop()\n            for other in neighbors[node]:\n                if other not in seen:\n                    seen.add(other)\n                    stack.append(other)\n        if len(seen) == n:\n            return edges[skip]\n",
+  "random_input": "def random_input(rng):\n    n = rng.randint(3, 7)\n    labels = list(range(1, n + 1))\n    rng.shuffle(labels)\n    edges = [sorted([labels[rng.randrange(i)], labels[i]]) for i in range(1, n)]\n    missing = [[a, b] for a in range(1, n + 1) for b in range(a + 1, n + 1) if [a, b] not in edges]\n    edges.append(rng.choice(missing))\n    rng.shuffle(edges)\n    return {'edges': edges}\n",
+  "level": "mid",
+  "category": "Graphs",
+  "source_name": "Redundant Connection"
+}

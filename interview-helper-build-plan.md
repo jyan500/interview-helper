@@ -411,6 +411,26 @@ get different questions and level-calibrated feedback).
 
 ## CURRENT STATUS (resume point)
 
+*2026-12-22: **Coding bank expansion to the rest of the NeetCode 250 DONE; NEXT: user re-runs the seed** (uncommitted). Decisions (user):
+all remaining problems except Bit Manipulation (178 more, 240 total); class-design problems in an OPERATIONS format
+(operations + arguments, results with null for no return value); problems with several correct answers use the new
+`"compare": "validate"` mode (a per-problem `validate(answer, **args)`); interactive problems (Guess Number, Find in
+Mountain Array) included, with the hidden value in the examples; in-place problems return their result (count + kept
+values, or the changed list). `check_bank.py` also gained an optional `check_input(**args)` run on every example and
+random input (catches hand-written examples that break their own constraints). `coding_sources.json` now lists all
+240. Result: batches 7-24 written; all 240 pass check_bank (solve vs brute vs blind reader, 302 cases each), every
+batch blind-read clean, and `export_bank` wrote `data/coding_bank.json` (240) plus 240 briefs. Validate mode: Delete
+Node in a BST, Reorganize String, Longest Happy String, Course Schedule II, Alien Dictionary, Build a Matrix.
+Quad tree output format (ours): a leaf is 0/1, a split region a list of 4 quarters (TL, TR, BL, BR).
+Every batch's results are also compared by hand with its explanations (caught one wrong example in Jump Game VII);
+earlier: batches 7-14 blind-read
+clean (one clarification added: Single-Threaded CPU, a task arriving as another finishes is available). Next: `python -m db.seed` (user), then optionally re-run
+the bank evals.
+- Process per batch: write `authoring/batches/batchN.py`, `python -m authoring.write_batch batchN`, `python -m
+  authoring.check_bank <slugs>`, blind packet (`--blind-packet`) to a fresh subagent, re-check, fix guessed rules.
+- `export_bank` refuses until all 240 pass, so the app keeps the 62 until the expansion is done (then export + seed).
+**Next action:** Medium batches (119), then Hard (23); then export, seed, and re-run `evals` on bank-all.*
+
 *2026-12-22: **Coding question bank, Phases 4-5 DONE: the coding-bank plan is complete** (uncommitted).
 - **Phase 4 (measure):** `evals/bank.py` + `evals/generate.py` build bank rounds with the app's picker (`--all-bank`
   writes every problem once); `score.py` caches coding labels by question (`evals/runs/judge-cache.json`), so each

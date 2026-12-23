@@ -1,0 +1,53 @@
+{
+  "slug": "cb-k-closest-points-to-origin",
+  "title": "K Points Closest to the Origin",
+  "text": "Given a list of points [x, y] and an integer k, return the k points closest to the origin (0, 0) by straight-line distance, in any order. The input guarantees the answer is unique.",
+  "signature": "kClosestPoints(points: list of pairs of integers, k: integer) -> list of pairs of integers",
+  "constraints": [
+    "1 <= k <= points.length <= 10^4",
+    "-10^4 <= x, y <= 10^4",
+    "The set of k closest points is unique"
+  ],
+  "examples": [
+    {
+      "input": {
+        "points": [
+          [
+            3,
+            3
+          ],
+          [
+            5,
+            -1
+          ],
+          [
+            -2,
+            4
+          ]
+        ],
+        "k": 2
+      },
+      "explanation": "Squared distances are 18, 26 and 20, so (3, 3) and (-2, 4) are closest."
+    },
+    {
+      "input": {
+        "points": [
+          [
+            0,
+            1
+          ]
+        ],
+        "k": 1
+      },
+      "explanation": "There is only one point."
+    }
+  ],
+  "compare": "unordered",
+  "check_input": "def check_input(points, k):\n    distances = sorted(x * x + y * y for x, y in points)\n    if k < len(distances) and distances[k - 1] == distances[k]:\n        return 'a tie decides the answer'\n    return ''\n",
+  "solve": "import heapq\n\ndef solve(points, k):\n    heap = []\n    for x, y in points:\n        heapq.heappush(heap, (-(x * x + y * y), x, y))\n        if len(heap) > k:\n            heapq.heappop(heap)\n    return [[x, y] for _, x, y in heap]\n",
+  "brute": "def solve(points, k):\n    return sorted(points, key=lambda p: p[0] * p[0] + p[1] * p[1])[:k]\n",
+  "random_input": "def random_input(rng):\n    while True:\n        points = [[rng.randint(-5, 5), rng.randint(-5, 5)] for _ in range(rng.randint(1, 6))]\n        k = rng.randint(1, len(points))\n        distances = sorted(x * x + y * y for x, y in points)\n        if k == len(distances) or distances[k - 1] != distances[k]:\n            return {'points': points, 'k': k}\n",
+  "level": "mid",
+  "category": "Heap / Priority Queue",
+  "source_name": "K Closest Points to Origin"
+}

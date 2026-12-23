@@ -1,0 +1,44 @@
+{
+  "slug": "cb-median-of-two-sorted-arrays",
+  "title": "Median of Two Sorted Lists",
+  "text": "Given two lists nums1 and nums2, each sorted in non-decreasing order, return the median of all their values combined: the middle value, or the average of the two middle values when the total count is even. Your solution must run in O(log(m + n)) time.",
+  "signature": "findMedianSortedArrays(nums1: list of integers, nums2: list of integers) -> number",
+  "constraints": [
+    "0 <= m, n <= 1000",
+    "1 <= m + n <= 2000",
+    "-10^6 <= values <= 10^6",
+    "Both lists are sorted in non-decreasing order"
+  ],
+  "examples": [
+    {
+      "input": {
+        "nums1": [
+          1,
+          4
+        ],
+        "nums2": [
+          2,
+          3
+        ]
+      },
+      "explanation": "Combined, 1, 2, 3, 4: the middle pair averages 2.5."
+    },
+    {
+      "input": {
+        "nums1": [
+          5
+        ],
+        "nums2": []
+      },
+      "explanation": "The only value is 5."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(nums1, nums2):\n    if nums1 != sorted(nums1) or nums2 != sorted(nums2):\n        return 'a list is not sorted'\n    return '' if nums1 or nums2 else 'both lists are empty'\n",
+  "solve": "def solve(nums1, nums2):\n    a, b = (nums1, nums2) if len(nums1) <= len(nums2) else (nums2, nums1)\n    m, n = len(a), len(b)\n    half = (m + n + 1) // 2\n    low, high = 0, m\n    infinity = float('inf')\n    while True:\n        i = (low + high) // 2\n        j = half - i\n        a_left = a[i - 1] if i > 0 else -infinity\n        a_right = a[i] if i < m else infinity\n        b_left = b[j - 1] if j > 0 else -infinity\n        b_right = b[j] if j < n else infinity\n        if a_left <= b_right and b_left <= a_right:\n            if (m + n) % 2:\n                return float(max(a_left, b_left))\n            return (max(a_left, b_left) + min(a_right, b_right)) / 2\n        if a_left > b_right:\n            high = i - 1\n        else:\n            low = i + 1\n",
+  "brute": "def solve(nums1, nums2):\n    values = sorted(nums1 + nums2)\n    n = len(values)\n    if n % 2:\n        return float(values[n // 2])\n    return (values[n // 2 - 1] + values[n // 2]) / 2\n",
+  "random_input": "def random_input(rng):\n    while True:\n        a = sorted(rng.randint(-9, 9) for _ in range(rng.randint(0, 5)))\n        b = sorted(rng.randint(-9, 9) for _ in range(rng.randint(0, 5)))\n        if a or b:\n            return {'nums1': a, 'nums2': b}\n",
+  "level": "senior",
+  "category": "Binary Search",
+  "source_name": "Median of Two Sorted Arrays"
+}

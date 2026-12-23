@@ -1,0 +1,36 @@
+{
+  "slug": "cb-subsets",
+  "title": "All Subsets",
+  "text": "Given a list of different integers nums, return every subset of it, including the empty subset and nums itself. Return the subsets in any order, with the values inside each in any order.",
+  "signature": "subsets(nums: list of integers) -> list of lists of integers",
+  "constraints": [
+    "1 <= nums.length <= 10",
+    "-10 <= nums[i] <= 10, all different"
+  ],
+  "examples": [
+    {
+      "input": {
+        "nums": [
+          4,
+          7
+        ]
+      },
+      "explanation": "The empty subset, 4 alone, 7 alone, and both."
+    },
+    {
+      "input": {
+        "nums": [
+          0
+        ]
+      },
+      "explanation": "The empty subset and 0 alone."
+    }
+  ],
+  "compare": "unordered_nested",
+  "solve": "def solve(nums):\n    result = [[]]\n    for value in nums:\n        result += [subset + [value] for subset in result]\n    return result\n",
+  "brute": "def solve(nums):\n    return [[nums[i] for i in range(len(nums)) if mask >> i & 1] for mask in range(1 << len(nums))]\n",
+  "random_input": "def random_input(rng):\n    return {'nums': rng.sample(range(-5, 6), rng.randint(1, 5))}\n",
+  "level": "mid",
+  "category": "Backtracking",
+  "source_name": "Subsets"
+}

@@ -1,0 +1,68 @@
+{
+  "slug": "cb-merge-triplets-to-form-target",
+  "title": "Build a Target Triplet",
+  "text": "triplets is a list of [a, b, c] triplets. In one operation you choose two triplets i and j and replace triplet j with [max(a_i, a_j), max(b_i, b_j), max(c_i, c_j)]. Return true if, after any number of operations, target appears as one of the triplets, and false otherwise.",
+  "signature": "mergeTriplets(triplets: list of triples of integers, target: triple of integers) -> boolean",
+  "constraints": [
+    "1 <= triplets.length <= 10^5",
+    "1 <= every value <= 1000"
+  ],
+  "examples": [
+    {
+      "input": {
+        "triplets": [
+          [
+            1,
+            3,
+            2
+          ],
+          [
+            2,
+            1,
+            1
+          ],
+          [
+            4,
+            3,
+            4
+          ]
+        ],
+        "target": [
+          2,
+          3,
+          2
+        ]
+      },
+      "explanation": "Merging [1, 3, 2] and [2, 1, 1] gives [2, 3, 2]; [4, 3, 4] is too big to use."
+    },
+    {
+      "input": {
+        "triplets": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            3,
+            1,
+            1
+          ]
+        ],
+        "target": [
+          3,
+          2,
+          4
+        ]
+      },
+      "explanation": "No triplet has 4 as its third value, so it can never appear."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(triplets, target):\n    found = [False, False, False]\n    for triplet in triplets:\n        if all(v <= t for v, t in zip(triplet, target)):\n            for k in range(3):\n                if triplet[k] == target[k]:\n                    found[k] = True\n    return all(found)\n",
+  "brute": "def solve(triplets, target):\n    # every triplet reachable by merging is the elementwise max of some non-empty subset\n    states = set()\n    for triplet in triplets:\n        t = tuple(triplet)\n        states |= {tuple(max(a, b) for a, b in zip(s, t)) for s in states} | {t}\n    return tuple(target) in states\n",
+  "random_input": "def random_input(rng):\n    return {'triplets': [[rng.randint(1, 3) for _ in range(3)] for _ in range(rng.randint(1, 5))],\n            'target': [rng.randint(1, 3) for _ in range(3)]}\n",
+  "level": "mid",
+  "category": "Greedy",
+  "source_name": "Merge Triplets to Form Target Triplet"
+}

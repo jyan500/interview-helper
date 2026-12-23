@@ -1,0 +1,36 @@
+{
+  "slug": "cb-pow-x-n",
+  "title": "Raise to a Power",
+  "text": "Given a number x and an integer n (which may be negative), return x raised to the power n, rounded to 5 decimal places. Aim for O(log |n|) multiplications rather than |n|.",
+  "signature": "myPow(x: number, n: integer) -> number",
+  "constraints": [
+    "-100 < x < 100",
+    "-2^31 <= n <= 2^31 - 1",
+    "x is not 0 when n < 0",
+    "-10^4 <= x^n <= 10^4"
+  ],
+  "examples": [
+    {
+      "input": {
+        "x": 3,
+        "n": 4
+      },
+      "explanation": "3 * 3 * 3 * 3 = 81."
+    },
+    {
+      "input": {
+        "x": 2.5,
+        "n": -1
+      },
+      "explanation": "2.5 to the power -1 is 1 / 2.5 = 0.4."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(x, n):\n    if n < 0 and x == 0:\n        return 'zero to a negative power'\n    return '' if abs(x ** n) <= 10 ** 4 else 'result out of range'\n",
+  "solve": "def solve(x, n):\n    base, exponent, result = x, abs(n), 1.0\n    while exponent:\n        if exponent & 1:\n            result *= base\n        base *= base\n        exponent >>= 1\n    return round(1 / result if n < 0 else result, 5)\n",
+  "brute": "def solve(x, n):\n    result = 1.0\n    for _ in range(abs(n)):\n        result *= x\n    return round(1 / result if n < 0 else result, 5)\n",
+  "random_input": "def random_input(rng):\n    while True:\n        x = rng.choice([rng.randint(-5, 5), rng.choice([-2.5, -0.5, 0.5, 1.5, 2.5])])\n        n = rng.randint(-6, 8)\n        if (x != 0 or n >= 0) and abs(x ** n) <= 10 ** 4:\n            return {'x': x, 'n': n}\n",
+  "level": "mid",
+  "category": "Math & Geometry",
+  "source_name": "Pow(x, n)"
+}

@@ -1,0 +1,75 @@
+{
+  "slug": "cb-cheapest-flight-path",
+  "title": "Cheapest Flight With Limited Stops",
+  "text": "There are n cities labeled 0 to n - 1. flights[i] = [from, to, price] is a one-way flight. Return the cheapest total price to travel from src to dst using at most k stops (cities visited in between), or -1 if no such route exists.",
+  "signature": "cheapestFlight(n: integer, flights: list of triples [from, to, price], src: integer, dst: integer, k: integer) -> integer",
+  "constraints": [
+    "1 <= n <= 100",
+    "0 <= flights.length <= n(n - 1)",
+    "from != to, and no flight repeats",
+    "1 <= price <= 10^4",
+    "0 <= src, dst, k < n",
+    "src != dst"
+  ],
+  "examples": [
+    {
+      "input": {
+        "n": 3,
+        "flights": [
+          [
+            0,
+            1,
+            50
+          ],
+          [
+            1,
+            2,
+            50
+          ],
+          [
+            0,
+            2,
+            200
+          ]
+        ],
+        "src": 0,
+        "dst": 2,
+        "k": 1
+      },
+      "explanation": "Flying through city 1 costs 50 + 50 = 100 with one stop."
+    },
+    {
+      "input": {
+        "n": 3,
+        "flights": [
+          [
+            0,
+            1,
+            50
+          ],
+          [
+            1,
+            2,
+            50
+          ],
+          [
+            0,
+            2,
+            200
+          ]
+        ],
+        "src": 0,
+        "dst": 2,
+        "k": 0
+      },
+      "explanation": "With no stops allowed, only the direct flight for 200 works."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(n, flights, src, dst, k):\n    infinity = float('inf')\n    cost = [infinity] * n\n    cost[src] = 0\n    for _ in range(k + 1):\n        updated = list(cost)\n        for start, end, price in flights:\n            if cost[start] + price < updated[end]:\n                updated[end] = cost[start] + price\n        cost = updated\n    return -1 if cost[dst] == infinity else cost[dst]\n",
+  "brute": "def solve(n, flights, src, dst, k):\n    out = {}\n    for start, end, price in flights:\n        out.setdefault(start, []).append((end, price))\n    best = [None]\n    def fly(city, spent, stops, visited):\n        if city == dst:\n            if best[0] is None or spent < best[0]:\n                best[0] = spent\n            return\n        if stops > k:\n            return\n        for nxt, price in out.get(city, []):\n            if nxt not in visited:\n                fly(nxt, spent + price, stops + (nxt != dst), visited | {nxt})\n    fly(src, 0, 0, {src})\n    return -1 if best[0] is None else best[0]\n",
+  "random_input": "def random_input(rng):\n    n = rng.randint(2, 5)\n    pairs = [(a, b) for a in range(n) for b in range(n) if a != b]\n    flights = [[a, b, rng.randint(1, 9)] for a, b in rng.sample(pairs, rng.randint(0, len(pairs)))]\n    src, dst = rng.sample(range(n), 2)\n    return {'n': n, 'flights': flights, 'src': src, 'dst': dst, 'k': rng.randint(0, n - 1)}\n",
+  "level": "mid",
+  "category": "Advanced Graphs",
+  "source_name": "Cheapest Flights Within K Stops"
+}

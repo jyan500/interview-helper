@@ -1,0 +1,41 @@
+{
+  "slug": "cb-duplicate-integer",
+  "title": "Any Repeated Value",
+  "text": "Given a list of integers nums, return true if any value appears at least twice, and false if every value is different.",
+  "signature": "hasDuplicate(nums: list of integers) -> boolean",
+  "constraints": [
+    "1 <= nums.length <= 10^5",
+    "-10^9 <= nums[i] <= 10^9"
+  ],
+  "examples": [
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          1
+        ]
+      },
+      "explanation": "1 appears twice."
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "explanation": "Every value is different."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(nums):\n    seen = set()\n    for value in nums:\n        if value in seen:\n            return True\n        seen.add(value)\n    return False\n",
+  "brute": "def solve(nums):\n    return any(nums[i] == nums[j] for i in range(len(nums)) for j in range(i + 1, len(nums)))\n",
+  "random_input": "def random_input(rng):\n    return {'nums': [rng.randint(-5, 5) for _ in range(rng.randint(1, 7))]}\n",
+  "level": "entry",
+  "category": "Arrays & Hashing",
+  "source_name": "Contains Duplicate"
+}

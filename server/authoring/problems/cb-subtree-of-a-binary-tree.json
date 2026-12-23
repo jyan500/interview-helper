@@ -1,0 +1,65 @@
+{
+  "slug": "cb-subtree-of-a-binary-tree",
+  "title": "Tree Inside Another Tree",
+  "text": "Given the roots of two binary trees root and subRoot, return true if some node of root, together with all of its descendants, is identical to subRoot (the same shape and the same values). Otherwise return false.",
+  "signature": "containsSubtree(root: root node of a binary tree, subRoot: root node of a binary tree) -> boolean",
+  "constraints": [
+    "The examples write a tree in level order, with null for a missing child",
+    "root has between 1 and 2000 nodes",
+    "subRoot has between 1 and 1000 nodes",
+    "-10^4 <= node value <= 10^4"
+  ],
+  "examples": [
+    {
+      "input": {
+        "root": [
+          3,
+          4,
+          5,
+          1,
+          2
+        ],
+        "subRoot": [
+          4,
+          1,
+          2
+        ]
+      },
+      "explanation": "The node 4 in root has exactly the children 1 and 2, like subRoot."
+    },
+    {
+      "input": {
+        "root": [
+          3,
+          4,
+          5,
+          1,
+          2,
+          null,
+          null,
+          null,
+          null,
+          0
+        ],
+        "subRoot": [
+          4,
+          1,
+          2
+        ]
+      },
+      "explanation": "The node 4 in root also has the descendant 0, which subRoot lacks."
+    }
+  ],
+  "compare": "exact",
+  "diagram": "def diagram(**trees):\n    parts = []\n    for name, values in trees.items():\n        parts.append(name + ':\\n' + draw_tree(values))\n    return '\\n\\n'.join(parts)\n",
+  "diagram_examples": [
+    0,
+    1
+  ],
+  "solve": "def build(values):\n    if not values or values[0] is None:\n        return None\n    root = [values[0], None, None]\n    present, slot, k = [root], 1, 0\n    while k < len(present) and slot < len(values):\n        for side in (1, 2):\n            if slot < len(values) and values[slot] is not None:\n                child = [values[slot], None, None]\n                present[k][side] = child\n                present.append(child)\n            slot += 1\n        k += 1\n    return root\n\ndef solve(root, subRoot):\n    def same(a, b):\n        stack = [(a, b)]\n        while stack:\n            x, y = stack.pop()\n            if x is None and y is None:\n                continue\n            if x is None or y is None or x[0] != y[0]:\n                return False\n            stack += [(x[1], y[1]), (x[2], y[2])]\n        return True\n    target = build(subRoot)\n    stack = [build(root)]\n    while stack:\n        node = stack.pop()\n        if node is None:\n            continue\n        if same(node, target):\n            return True\n        stack += [node[1], node[2]]\n    return False\n",
+  "brute": "def build(values):\n    if not values or values[0] is None:\n        return None\n    root = [values[0], None, None]\n    present, slot, k = [root], 1, 0\n    while k < len(present) and slot < len(values):\n        for side in (1, 2):\n            if slot < len(values) and values[slot] is not None:\n                child = [values[slot], None, None]\n                present[k][side] = child\n                present.append(child)\n            slot += 1\n        k += 1\n    return root\n\ndef serialize(tree):\n    values, level = [], [tree]\n    while level:\n        next_level = []\n        for node in level:\n            if node is None:\n                values.append(None)\n            else:\n                values.append(node[0])\n                next_level += [node[1], node[2]]\n        level = next_level\n    while values and values[-1] is None:\n        values.pop()\n    return values\n\ndef solve(root, subRoot):\n    target = serialize(build(subRoot))\n    found = []\n    def visit(node):\n        if node is None:\n            return\n        found.append(serialize(node) == target)\n        visit(node[1])\n        visit(node[2])\n    visit(build(root))\n    return any(found)\n",
+  "random_input": "def random_input(rng):\n    def grow(depth):\n        if depth == 0 or rng.random() < 0.3:\n            return None\n        return [rng.randint(0, 2), grow(depth - 1), grow(depth - 1)]\n    def serialize(tree):\n        values, level = [], [tree]\n        while level:\n            next_level = []\n            for node in level:\n                if node is None:\n                    values.append(None)\n                else:\n                    values.append(node[0])\n                    next_level += [node[1], node[2]]\n            level = next_level\n        while values and values[-1] is None:\n            values.pop()\n        return values\n    root = None\n    while root is None:\n        root = grow(rng.randint(1, 4))\n    if rng.random() < 0.5:\n        node = root\n        while rng.random() < 0.6 and (node[1] or node[2]):\n            node = node[1] if node[1] and (not node[2] or rng.random() < 0.5) else node[2]\n        sub = node\n    else:\n        sub = None\n        while sub is None:\n            sub = grow(rng.randint(1, 3))\n    return {'root': serialize(root), 'subRoot': serialize(sub)}\n",
+  "level": "entry",
+  "category": "Trees",
+  "source_name": "Subtree of Another Tree"
+}

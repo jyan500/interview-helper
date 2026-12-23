@@ -1,0 +1,39 @@
+{
+  "slug": "cb-reverse-string",
+  "title": "Reverse Characters in Place",
+  "text": "Given a list of characters, reverse it in place using O(1) extra memory, and return the list.",
+  "signature": "reverseCharacters(characters: list of characters) -> list of characters",
+  "constraints": [
+    "1 <= characters.length <= 10^5",
+    "Each character is a printable ASCII character"
+  ],
+  "examples": [
+    {
+      "input": {
+        "characters": [
+          "c",
+          "o",
+          "d",
+          "e"
+        ]
+      },
+      "explanation": "The last character, e, comes first."
+    },
+    {
+      "input": {
+        "characters": [
+          "a",
+          "b"
+        ]
+      },
+      "explanation": "The two characters swap."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(characters):\n    left, right = 0, len(characters) - 1\n    while left < right:\n        characters[left], characters[right] = characters[right], characters[left]\n        left += 1\n        right -= 1\n    return characters\n",
+  "brute": "def solve(characters):\n    return list(reversed(characters))\n",
+  "random_input": "def random_input(rng):\n    return {'characters': [rng.choice('abc!') for _ in range(rng.randint(1, 7))]}\n",
+  "level": "entry",
+  "category": "Two Pointers",
+  "source_name": "Reverse String"
+}

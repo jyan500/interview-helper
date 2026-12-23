@@ -1,0 +1,42 @@
+{
+  "slug": "cb-serialize-and-deserialize-binary-tree",
+  "title": "Serialize and Deserialize a Binary Tree",
+  "text": "Design two functions: serialize(root) turns a binary tree into a string, and deserialize(data) rebuilds exactly the same tree from that string. Any string format is fine as long as the round trip restores the same shape and values. Return the root of deserialize(serialize(root)).",
+  "signature": "serialize(root: root node of a binary tree) -> string; deserialize(data: string) -> root node",
+  "constraints": [
+    "The examples write a tree in level order, with null for a missing child, and the result the same way without trailing nulls",
+    "The tree has between 0 and 10^4 nodes",
+    "-1000 <= node value <= 1000"
+  ],
+  "examples": [
+    {
+      "input": {
+        "root": [
+          5,
+          3,
+          8,
+          null,
+          4
+        ]
+      },
+      "explanation": "The round trip restores the same tree."
+    },
+    {
+      "input": {
+        "root": []
+      },
+      "explanation": "An empty tree round-trips to an empty tree."
+    }
+  ],
+  "compare": "exact",
+  "diagram": "def diagram(root):\n    return draw_tree(root)\n",
+  "diagram_examples": [
+    0
+  ],
+  "solve": "def build(values):\n    if not values or values[0] is None:\n        return None\n    root = [values[0], None, None]\n    present, slot, k = [root], 1, 0\n    while k < len(present) and slot < len(values):\n        for side in (1, 2):\n            if slot < len(values) and values[slot] is not None:\n                child = [values[slot], None, None]\n                present[k][side] = child\n                present.append(child)\n            slot += 1\n        k += 1\n    return root\n\ndef serialize(tree):\n    values, level = [], [tree]\n    while level:\n        next_level = []\n        for node in level:\n            if node is None:\n                values.append(None)\n            else:\n                values.append(node[0])\n                next_level += [node[1], node[2]]\n        level = next_level\n    while values and values[-1] is None:\n        values.pop()\n    return values\n\ndef encode(tree):\n    out, stack = [], [tree]\n    while stack:\n        node = stack.pop()\n        if node is None:\n            out.append('#')\n        else:\n            out.append(str(node[0]))\n            stack += [node[2], node[1]]\n    return ','.join(out)\n\ndef decode(data):\n    tokens = data.split(',')\n    position = [0]\n    def read():\n        token = tokens[position[0]]\n        position[0] += 1\n        if token == '#':\n            return None\n        return [int(token), read(), read()]\n    return read()\n\ndef solve(root):\n    return serialize(decode(encode(build(root))))\n",
+  "brute": "def solve(root):\n    return list(root)\n",
+  "random_input": "def random_input(rng):\n    def grow(depth):\n        if depth == 0 or rng.random() < 0.3:\n            return None\n        return [rng.randint(-20, 20), grow(depth - 1), grow(depth - 1)]\n    tree = grow(rng.randint(0, 5))\n    values, level = [], [tree]\n    while level:\n        next_level = []\n        for node in level:\n            if node is None:\n                values.append(None)\n            else:\n                values.append(node[0])\n                next_level += [node[1], node[2]]\n        level = next_level\n    while values and values[-1] is None:\n        values.pop()\n    return {'root': values}\n",
+  "level": "senior",
+  "category": "Trees",
+  "source_name": "Serialize And Deserialize Binary Tree"
+}

@@ -1,0 +1,31 @@
+{
+  "slug": "cb-partition-labels",
+  "title": "Split So Letters Don't Repeat Across Parts",
+  "text": "Given a string s, split it into as many parts as possible so that each letter appears in at most one part. Return the sizes of the parts, in order.",
+  "signature": "partitionLabels(s: string) -> list of integers",
+  "constraints": [
+    "1 <= s.length <= 500",
+    "s contains only lowercase English letters"
+  ],
+  "examples": [
+    {
+      "input": {
+        "s": "abacdc"
+      },
+      "explanation": "aba holds every a and b, and cdc holds every c and d."
+    },
+    {
+      "input": {
+        "s": "xyz"
+      },
+      "explanation": "Every letter appears once, so each is its own part."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(s):\n    last = {c: i for i, c in enumerate(s)}\n    sizes, start, end = [], 0, 0\n    for i, c in enumerate(s):\n        end = max(end, last[c])\n        if i == end:\n            sizes.append(end - start + 1)\n            start = i + 1\n    return sizes\n",
+  "brute": "def solve(s):\n    # try cut sets from the most parts down; the first valid one wins (parts in order)\n    n = len(s)\n    best = None\n    for mask in range(1 << (n - 1)):\n        cuts = [i for i in range(1, n) if mask >> (i - 1) & 1]\n        bounds = [0] + cuts + [n]\n        parts = [s[a:b] for a, b in zip(bounds, bounds[1:])]\n        if all(not (set(p) & set(q)) for i, p in enumerate(parts) for q in parts[i + 1:]):\n            if best is None or len(parts) > len(best):\n                best = parts\n    return [len(p) for p in best]\n",
+  "random_input": "def random_input(rng):\n    return {'s': ''.join(rng.choice('abcd') for _ in range(rng.randint(1, 9)))}\n",
+  "level": "mid",
+  "category": "Greedy",
+  "source_name": "Partition Labels"
+}

@@ -1,0 +1,62 @@
+{
+  "slug": "cb-course-schedule-iv",
+  "title": "Prerequisite Queries",
+  "text": "There are n courses labeled 0 to n - 1. Each pair [a, b] in prerequisites means course a must be taken before course b. A course u is a prerequisite of v if u must come before v directly or through a chain of prerequisites. For each query [u, v], answer whether u is a prerequisite of v. Return the answers in order.",
+  "signature": "checkPrerequisites(n: integer, prerequisites: list of pairs of integers [a, b], queries: list of pairs of integers [u, v]) -> list of booleans",
+  "constraints": [
+    "2 <= n <= 100",
+    "0 <= prerequisites.length <= n(n - 1)/2",
+    "There are no cycles",
+    "1 <= queries.length <= 10^4",
+    "u != v in every query"
+  ],
+  "examples": [
+    {
+      "input": {
+        "n": 3,
+        "prerequisites": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "queries": [
+          [
+            0,
+            2
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      "explanation": "0 comes before 1, which comes before 2, so 0 is a prerequisite of 2 but not the reverse."
+    },
+    {
+      "input": {
+        "n": 2,
+        "prerequisites": [],
+        "queries": [
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "explanation": "There are no prerequisites."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(n, prerequisites, queries):\n    needs = {i: [] for i in range(n)}\n    for a, b in prerequisites:\n        needs[a].append(b)\n    state = {}\n    def has_cycle(node):\n        state[node] = 1\n        for nxt in needs[node]:\n            if state.get(nxt) == 1 or (nxt not in state and has_cycle(nxt)):\n                return True\n        state[node] = 2\n        return False\n    if any(node not in state and has_cycle(node) for node in range(n)):\n        return 'prerequisites have a cycle'\n    return ''\n",
+  "solve": "def solve(n, prerequisites, queries):\n    reach = [[False] * n for _ in range(n)]\n    for a, b in prerequisites:\n        reach[a][b] = True\n    for middle in range(n):\n        for a in range(n):\n            if reach[a][middle]:\n                for b in range(n):\n                    if reach[middle][b]:\n                        reach[a][b] = True\n    return [reach[u][v] for u, v in queries]\n",
+  "brute": "def solve(n, prerequisites, queries):\n    after = {i: [] for i in range(n)}\n    for a, b in prerequisites:\n        after[a].append(b)\n    answers = []\n    for u, v in queries:\n        seen, stack = {u}, [u]\n        while stack:\n            node = stack.pop()\n            for nxt in after[node]:\n                if nxt not in seen:\n                    seen.add(nxt)\n                    stack.append(nxt)\n        answers.append(v in seen and v != u)\n    return answers\n",
+  "random_input": "def random_input(rng):\n    n = rng.randint(2, 6)\n    pairs = [[a, b] for a in range(n) for b in range(a + 1, n)]\n    prerequisites = rng.sample(pairs, rng.randint(0, len(pairs)))\n    relabel = list(range(n))\n    rng.shuffle(relabel)\n    prerequisites = [[relabel[a], relabel[b]] for a, b in prerequisites]\n    queries = []\n    for _ in range(rng.randint(1, 5)):\n        u, v = rng.sample(range(n), 2)\n        queries.append([u, v])\n    return {'n': n, 'prerequisites': prerequisites, 'queries': queries}\n",
+  "level": "mid",
+  "category": "Graphs",
+  "source_name": "Course Schedule IV"
+}

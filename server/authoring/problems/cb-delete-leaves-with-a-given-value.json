@@ -1,0 +1,51 @@
+{
+  "slug": "cb-delete-leaves-with-a-given-value",
+  "title": "Prune Leaves With a Value",
+  "text": "Given the root of a binary tree and a value target, delete every leaf whose value is target. Keep going: a node that becomes a leaf after its children are deleted is deleted too if its value is target. Return the root of the resulting tree, or an empty tree if everything is deleted.",
+  "signature": "pruneLeaves(root: root node of a binary tree, target: integer) -> root node of the tree",
+  "constraints": [
+    "The examples write a tree in level order, with null for a missing child, and the result the same way without trailing nulls",
+    "The tree has between 1 and 3000 nodes",
+    "1 <= node value, target <= 1000"
+  ],
+  "examples": [
+    {
+      "input": {
+        "root": [
+          5,
+          3,
+          5,
+          5,
+          null,
+          null,
+          5
+        ],
+        "target": 5
+      },
+      "explanation": "The 5s at the bottom go, which makes the right 5 a leaf, so it goes too; 3 keeps the root from becoming a leaf."
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          1,
+          1
+        ],
+        "target": 1
+      },
+      "explanation": "Both leaves go, then the root becomes a leaf with value 1 and goes too."
+    }
+  ],
+  "compare": "exact",
+  "diagram": "def diagram(root, **others):\n    return draw_tree(root)\n",
+  "diagram_examples": [
+    0,
+    1
+  ],
+  "solve": "def build(values):\n    if not values or values[0] is None:\n        return None\n    root = [values[0], None, None]\n    present, slot, k = [root], 1, 0\n    while k < len(present) and slot < len(values):\n        for side in (1, 2):\n            if slot < len(values) and values[slot] is not None:\n                child = [values[slot], None, None]\n                present[k][side] = child\n                present.append(child)\n            slot += 1\n        k += 1\n    return root\n\ndef serialize(tree):\n    values, level = [], [tree]\n    while level:\n        next_level = []\n        for node in level:\n            if node is None:\n                values.append(None)\n            else:\n                values.append(node[0])\n                next_level += [node[1], node[2]]\n        level = next_level\n    while values and values[-1] is None:\n        values.pop()\n    return values\n\ndef solve(root, target):\n    def prune(node):\n        if node is None:\n            return None\n        node[1] = prune(node[1])\n        node[2] = prune(node[2])\n        if node[1] is None and node[2] is None and node[0] == target:\n            return None\n        return node\n    return serialize(prune(build(root)))\n",
+  "brute": "def build(values):\n    if not values or values[0] is None:\n        return None\n    root = [values[0], None, None]\n    present, slot, k = [root], 1, 0\n    while k < len(present) and slot < len(values):\n        for side in (1, 2):\n            if slot < len(values) and values[slot] is not None:\n                child = [values[slot], None, None]\n                present[k][side] = child\n                present.append(child)\n            slot += 1\n        k += 1\n    return root\n\ndef serialize(tree):\n    values, level = [], [tree]\n    while level:\n        next_level = []\n        for node in level:\n            if node is None:\n                values.append(None)\n            else:\n                values.append(node[0])\n                next_level += [node[1], node[2]]\n        level = next_level\n    while values and values[-1] is None:\n        values.pop()\n    return values\n\ndef solve(root, target):\n    tree = build(root)\n    while tree is not None:\n        removed = False\n        if tree[1] is None and tree[2] is None and tree[0] == target:\n            return []\n        stack = [tree]\n        while stack:\n            node = stack.pop()\n            for side in (1, 2):\n                child = node[side]\n                if child is None:\n                    continue\n                if child[1] is None and child[2] is None and child[0] == target:\n                    node[side] = None\n                    removed = True\n                else:\n                    stack.append(child)\n        if not removed:\n            break\n    return serialize(tree)\n",
+  "random_input": "def grow(rng, depth, low, high):\n    if depth == 0 or rng.random() < 0.3:\n        return None\n    return [rng.randint(low, high), grow(rng, depth - 1, low, high), grow(rng, depth - 1, low, high)]\n\ndef serialize(tree):\n    values, level = [], [tree]\n    while level:\n        next_level = []\n        for node in level:\n            if node is None:\n                values.append(None)\n            else:\n                values.append(node[0])\n                next_level += [node[1], node[2]]\n        level = next_level\n    while values and values[-1] is None:\n        values.pop()\n    return values\n\ndef random_input(rng):\n    tree = grow(rng, rng.randint(0, 5), 1, 2)\n    while tree is None and not False:\n        tree = grow(rng, rng.randint(1, 5), 1, 2)\n    values = serialize(tree)\n    arguments = {'root': values}\n    arguments['target'] = rng.randint(1, 2)\n    return arguments\n",
+  "level": "mid",
+  "category": "Trees",
+  "source_name": "Delete Leaves With a Given Value"
+}

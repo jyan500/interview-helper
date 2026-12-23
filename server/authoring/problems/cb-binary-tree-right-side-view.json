@@ -1,0 +1,46 @@
+{
+  "slug": "cb-binary-tree-right-side-view",
+  "title": "Tree Seen From the Right",
+  "text": "Given the root of a binary tree, imagine standing to its right. Return the values of the nodes you can see, from top to bottom: on each level, the rightmost node.",
+  "signature": "rightSideView(root: root node of a binary tree) -> list of integers",
+  "constraints": [
+    "The examples write a tree in level order, with null for a missing child",
+    "The tree has between 0 and 100 nodes",
+    "-100 <= node value <= 100"
+  ],
+  "examples": [
+    {
+      "input": {
+        "root": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "explanation": "4 is the only node on the third level, so it is seen even though it is on the left."
+    },
+    {
+      "input": {
+        "root": [
+          5,
+          null,
+          6
+        ]
+      },
+      "explanation": "Each level has one node: 5, then 6."
+    }
+  ],
+  "compare": "exact",
+  "diagram": "def diagram(root, **others):\n    return draw_tree(root)\n",
+  "diagram_examples": [
+    0,
+    1
+  ],
+  "solve": "def build(values):\n    if not values or values[0] is None:\n        return None\n    root = [values[0], None, None]\n    present, slot, k = [root], 1, 0\n    while k < len(present) and slot < len(values):\n        for side in (1, 2):\n            if slot < len(values) and values[slot] is not None:\n                child = [values[slot], None, None]\n                present[k][side] = child\n                present.append(child)\n            slot += 1\n        k += 1\n    return root\n\ndef solve(root):\n    tree = build(root)\n    seen, level = [], [tree] if tree else []\n    while level:\n        seen.append(level[-1][0])\n        level = [child for node in level for child in (node[1], node[2]) if child]\n    return seen\n",
+  "brute": "def build(values):\n    if not values or values[0] is None:\n        return None\n    root = [values[0], None, None]\n    present, slot, k = [root], 1, 0\n    while k < len(present) and slot < len(values):\n        for side in (1, 2):\n            if slot < len(values) and values[slot] is not None:\n                child = [values[slot], None, None]\n                present[k][side] = child\n                present.append(child)\n            slot += 1\n        k += 1\n    return root\n\ndef solve(root):\n    first = {}\n    def visit(node, depth):\n        if node is None:\n            return\n        if depth not in first:\n            first[depth] = node[0]\n        visit(node[2], depth + 1)\n        visit(node[1], depth + 1)\n    visit(build(root), 0)\n    return [first[d] for d in sorted(first)]\n",
+  "random_input": "def grow(rng, depth, low, high):\n    if depth == 0 or rng.random() < 0.3:\n        return None\n    return [rng.randint(low, high), grow(rng, depth - 1, low, high), grow(rng, depth - 1, low, high)]\n\ndef serialize(tree):\n    values, level = [], [tree]\n    while level:\n        next_level = []\n        for node in level:\n            if node is None:\n                values.append(None)\n            else:\n                values.append(node[0])\n                next_level += [node[1], node[2]]\n        level = next_level\n    while values and values[-1] is None:\n        values.pop()\n    return values\n\ndef random_input(rng):\n    tree = grow(rng, rng.randint(0, 5), -9, 9)\n    while tree is None and not True:\n        tree = grow(rng, rng.randint(1, 5), -9, 9)\n    values = serialize(tree)\n    arguments = {'root': values}\n\n    return arguments\n",
+  "level": "mid",
+  "category": "Trees",
+  "source_name": "Binary Tree Right Side View"
+}

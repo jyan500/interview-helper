@@ -1,0 +1,31 @@
+{
+  "slug": "cb-n-th-tribonacci-number",
+  "title": "Tribonacci Number",
+  "text": "The tribonacci sequence starts T0 = 0, T1 = 1, T2 = 1, and every later term is the sum of the three terms before it. Given n, return Tn.",
+  "signature": "tribonacci(n: integer) -> integer",
+  "constraints": [
+    "0 <= n <= 37",
+    "The answer fits in a 32-bit integer"
+  ],
+  "examples": [
+    {
+      "input": {
+        "n": 4
+      },
+      "explanation": "The sequence goes 0, 1, 1, 2, 4."
+    },
+    {
+      "input": {
+        "n": 0
+      },
+      "explanation": "T0 is 0."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(n):\n    a, b, c = 0, 1, 1\n    for _ in range(n):\n        a, b, c = b, c, a + b + c\n    return a\n",
+  "brute": "def solve(n):\n    terms = [0, 1, 1]\n    while len(terms) <= n:\n        terms.append(sum(terms[-3:]))\n    return terms[n]\n",
+  "random_input": "def random_input(rng):\n    return {'n': rng.randint(0, 37)}\n",
+  "level": "entry",
+  "category": "1-D Dynamic Programming",
+  "source_name": "N-th Tribonacci Number"
+}

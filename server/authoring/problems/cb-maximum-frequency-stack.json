@@ -1,0 +1,82 @@
+{
+  "slug": "cb-maximum-frequency-stack",
+  "title": "Most Frequent Element Stack",
+  "text": "Design a class FreqStack. FreqStack() starts empty. push(val) pushes val on top. pop() removes and returns the value that occurs most often in the stack; if several values are tied, it removes the one whose most recent copy is closest to the top.",
+  "signature": "class FreqStack { FreqStack(); push(val: integer); pop() -> integer }",
+  "constraints": [
+    "The examples list the calls in order as operations, with each call's arguments in arguments; the first operation creates the object, and the result lists every call's return value, null when it returns nothing",
+    "0 <= val <= 10^9",
+    "At most 2 * 10^4 calls",
+    "pop is only called when the stack is not empty"
+  ],
+  "examples": [
+    {
+      "input": {
+        "operations": [
+          "FreqStack",
+          "push",
+          "push",
+          "push",
+          "push",
+          "push",
+          "push",
+          "pop",
+          "pop",
+          "pop",
+          "pop"
+        ],
+        "arguments": [
+          [],
+          [
+            5
+          ],
+          [
+            7
+          ],
+          [
+            5
+          ],
+          [
+            7
+          ],
+          [
+            4
+          ],
+          [
+            5
+          ],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "explanation": "5 occurs three times and goes first; then 5 and 7 tie and 7 is nearer the top; then 5; then 4, 7 tie at one and 4 is nearer the top."
+    },
+    {
+      "input": {
+        "operations": [
+          "FreqStack",
+          "push",
+          "pop"
+        ],
+        "arguments": [
+          [],
+          [
+            9
+          ],
+          []
+        ]
+      },
+      "explanation": "The only value is popped."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(operations, arguments):\n    size = 0\n    for name in operations[1:]:\n        if name == 'push':\n            size += 1\n        else:\n            if size == 0:\n                return 'pop on an empty stack'\n            size -= 1\n    return ''\n",
+  "solve": "class FreqStack:\n    def __init__(self):\n        self.frequency = {}\n        self.groups = {}\n        self.top = 0\n\n    def push(self, val):\n        f = self.frequency.get(val, 0) + 1\n        self.frequency[val] = f\n        self.groups.setdefault(f, []).append(val)\n        self.top = max(self.top, f)\n\n    def pop(self):\n        val = self.groups[self.top].pop()\n        self.frequency[val] -= 1\n        if not self.groups[self.top]:\n            self.top -= 1\n        return val\n\ndef solve(operations, arguments):\n    stack, results = FreqStack(), [None]\n    for name, args in zip(operations[1:], arguments[1:]):\n        results.append(stack.push(*args) if name == 'push' else stack.pop())\n    return results\n",
+  "brute": "def solve(operations, arguments):\n    items, results = [], [None]\n    for name, args in zip(operations[1:], arguments[1:]):\n        if name == 'push':\n            items.append(args[0])\n            results.append(None)\n            continue\n        best = max(items.count(v) for v in items)\n        for i in range(len(items) - 1, -1, -1):\n            if items.count(items[i]) == best:\n                results.append(items.pop(i))\n                break\n    return results\n",
+  "random_input": "def random_input(rng):\n    operations, arguments, size = ['FreqStack'], [[]], 0\n    for _ in range(rng.randint(1, 12)):\n        name = rng.choice(['push', 'push'] + (['pop'] if size else []))\n        operations.append(name)\n        arguments.append([rng.randint(0, 3)] if name == 'push' else [])\n        size += 1 if name == 'push' else -1\n    return {'operations': operations, 'arguments': arguments}\n",
+  "level": "senior",
+  "category": "Stack",
+  "source_name": "Maximum Frequency Stack"
+}

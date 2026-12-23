@@ -1,0 +1,43 @@
+{
+  "slug": "cb-kth-largest-element-in-an-array",
+  "title": "K-th Largest Value",
+  "text": "Given a list nums and an integer k, return the k-th largest value in sorted order, counting repeated values separately (in 5, 5, 4 the 2nd largest is 5). Try to do better than sorting the whole list.",
+  "signature": "kthLargest(nums: list of integers, k: integer) -> integer",
+  "constraints": [
+    "1 <= k <= nums.length <= 10^5",
+    "-10^4 <= nums[i] <= 10^4"
+  ],
+  "examples": [
+    {
+      "input": {
+        "nums": [
+          7,
+          4,
+          9,
+          4,
+          1
+        ],
+        "k": 2
+      },
+      "explanation": "Sorted from largest: 9, 7, 4, 4, 1."
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          2,
+          1
+        ],
+        "k": 2
+      },
+      "explanation": "The two 2s count separately, so the 2nd largest is 2."
+    }
+  ],
+  "compare": "exact",
+  "solve": "import heapq\n\ndef solve(nums, k):\n    heap = []\n    for value in nums:\n        heapq.heappush(heap, value)\n        if len(heap) > k:\n            heapq.heappop(heap)\n    return heap[0]\n",
+  "brute": "def solve(nums, k):\n    return sorted(nums, reverse=True)[k - 1]\n",
+  "random_input": "def random_input(rng):\n    nums = [rng.randint(-5, 5) for _ in range(rng.randint(1, 9))]\n    return {'nums': nums, 'k': rng.randint(1, len(nums))}\n",
+  "level": "mid",
+  "category": "Heap / Priority Queue",
+  "source_name": "Kth Largest Element In An Array"
+}

@@ -1,0 +1,56 @@
+{
+  "slug": "cb-minimum-height-trees",
+  "title": "Roots of Minimum Height",
+  "text": "A tree has n nodes labeled 0 to n - 1 and the given undirected edges. Choosing a node as the root gives the tree a height: the number of edges on the longest path from the root down to a leaf. Return every node whose choice as root gives the smallest height, in any order.",
+  "signature": "findMinHeightTrees(n: integer, edges: list of pairs of integers [a, b]) -> list of integers",
+  "constraints": [
+    "1 <= n <= 2 * 10^4",
+    "edges.length == n - 1",
+    "The edges form a tree"
+  ],
+  "examples": [
+    {
+      "input": {
+        "n": 6,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ]
+        ]
+      },
+      "explanation": "The tree is a path, and its two middle nodes, 2 and 3, each give height 3."
+    },
+    {
+      "input": {
+        "n": 1,
+        "edges": []
+      },
+      "explanation": "A single node is the only root."
+    }
+  ],
+  "compare": "unordered",
+  "check_input": "def check_input(n, edges):\n    if len(edges) != n - 1:\n        return 'not n - 1 edges'\n    parent = list(range(n))\n    def find(x):\n        while parent[x] != x:\n            x = parent[x]\n        return x\n    for a, b in edges:\n        if find(a) == find(b):\n            return 'edges have a cycle'\n        parent[find(a)] = find(b)\n    return ''\n",
+  "solve": "def solve(n, edges):\n    if n <= 2:\n        return list(range(n))\n    neighbors = [set() for _ in range(n)]\n    for a, b in edges:\n        neighbors[a].add(b)\n        neighbors[b].add(a)\n    leaves = [i for i in range(n) if len(neighbors[i]) == 1]\n    remaining = n\n    while remaining > 2:\n        remaining -= len(leaves)\n        next_leaves = []\n        for leaf in leaves:\n            other = neighbors[leaf].pop()\n            neighbors[other].discard(leaf)\n            if len(neighbors[other]) == 1:\n                next_leaves.append(other)\n        leaves = next_leaves\n    return leaves\n",
+  "brute": "def solve(n, edges):\n    neighbors = {i: [] for i in range(n)}\n    for a, b in edges:\n        neighbors[a].append(b)\n        neighbors[b].append(a)\n    def height(root):\n        depth, frontier, seen = 0, [root], {root}\n        while True:\n            nxt = [m for node in frontier for m in neighbors[node] if m not in seen]\n            if not nxt:\n                return depth\n            seen.update(nxt)\n            frontier = nxt\n            depth += 1\n    heights = [height(i) for i in range(n)]\n    return [i for i in range(n) if heights[i] == min(heights)]\n",
+  "random_input": "def random_input(rng):\n    n = rng.randint(1, 8)\n    labels = list(range(n))\n    rng.shuffle(labels)\n    edges = [[labels[rng.randrange(i)], labels[i]] for i in range(1, n)]\n    return {'n': n, 'edges': edges}\n",
+  "level": "mid",
+  "category": "Graphs",
+  "source_name": "Minimum Height Trees"
+}

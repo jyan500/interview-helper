@@ -1,0 +1,76 @@
+{
+  "slug": "cb-implement-queue-using-stacks",
+  "title": "Queue Built From Stacks",
+  "text": "Design a class StackQueue that behaves like a queue (first in, first out), using only stacks internally, and only these stack operations: push onto the top, pop from the top, look at the top, size, and is-empty. StackQueue() creates an empty queue. push(x) adds x at the back. pop() removes and returns the front value. peek() returns the front value without removing it. empty() returns true if the queue has no values.",
+  "signature": "class StackQueue { StackQueue(); push(x: integer); pop() -> integer; peek() -> integer; empty() -> boolean }",
+  "constraints": [
+    "The examples list the calls in order as operations, with each call's arguments in arguments; the first operation creates the object, and the result lists every call's return value, null when it returns nothing",
+    "1 <= x <= 9",
+    "At most 100 calls",
+    "pop and peek are only called when the queue is not empty"
+  ],
+  "examples": [
+    {
+      "input": {
+        "operations": [
+          "StackQueue",
+          "push",
+          "push",
+          "peek",
+          "pop",
+          "empty"
+        ],
+        "arguments": [
+          [],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [],
+          [],
+          []
+        ]
+      },
+      "explanation": "1 arrived first, so it is at the front and is popped first, leaving 2."
+    },
+    {
+      "input": {
+        "operations": [
+          "StackQueue",
+          "push",
+          "push",
+          "pop",
+          "push",
+          "pop",
+          "pop"
+        ],
+        "arguments": [
+          [],
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [],
+          [
+            5
+          ],
+          [],
+          []
+        ]
+      },
+      "explanation": "Values leave in the order they arrived: 3, then 4, then 5."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(operations, arguments):\n    size = 0\n    for name in operations[1:]:\n        if name == 'push':\n            size += 1\n        elif name in ('pop', 'peek') and size == 0:\n            return name + ' on an empty queue'\n        elif name == 'pop':\n            size -= 1\n    return ''\n",
+  "solve": "class StackQueue:\n    def __init__(self):\n        self.incoming, self.outgoing = [], []\n\n    def push(self, x):\n        self.incoming.append(x)\n\n    def _refill(self):\n        if not self.outgoing:\n            while self.incoming:\n                self.outgoing.append(self.incoming.pop())\n\n    def pop(self):\n        self._refill()\n        return self.outgoing.pop()\n\n    def peek(self):\n        self._refill()\n        return self.outgoing[-1]\n\n    def empty(self):\n        return not self.incoming and not self.outgoing\n\ndef solve(operations, arguments):\n    results = [None]\n    queue = StackQueue()\n    for name, args in zip(operations[1:], arguments[1:]):\n        if name == 'push':\n            results.append(queue.push(*args))\n        elif name == 'pop':\n            results.append(queue.pop())\n        elif name == 'peek':\n            results.append(queue.peek())\n        else:\n            results.append(queue.empty())\n    return results\n",
+  "brute": "def solve(operations, arguments):\n    items, results = [], [None]\n    for name, args in zip(operations[1:], arguments[1:]):\n        if name == 'push':\n            items.append(args[0])\n            results.append(None)\n        elif name == 'pop':\n            results.append(items.pop(0))\n        elif name == 'peek':\n            results.append(items[0])\n        else:\n            results.append(not items)\n    return results\n",
+  "random_input": "def random_input(rng):\n    operations, arguments, size = ['StackQueue'], [[]], 0\n    for _ in range(rng.randint(1, 10)):\n        choices = ['push', 'empty'] + (['pop', 'peek'] if size else [])\n        name = rng.choice(choices)\n        operations.append(name)\n        arguments.append([rng.randint(1, 9)] if name == 'push' else [])\n        size += 1 if name == 'push' else -1 if name == 'pop' else 0\n    return {'operations': operations, 'arguments': arguments}\n",
+  "level": "entry",
+  "category": "Stack",
+  "source_name": "Implement Queue using Stacks"
+}

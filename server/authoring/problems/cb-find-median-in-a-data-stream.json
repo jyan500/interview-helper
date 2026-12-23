@@ -1,0 +1,66 @@
+{
+  "slug": "cb-find-median-in-a-data-stream",
+  "title": "Median of a Number Stream",
+  "text": "Design a class MedianFinder. MedianFinder() starts empty. addNum(num) adds a number. findMedian() returns the median of all numbers added so far: the middle one, or the average of the two middle ones when the count is even. addNum should take O(log n) time and findMedian O(1).",
+  "signature": "class MedianFinder { MedianFinder(); addNum(num: integer); findMedian() -> number }",
+  "constraints": [
+    "The examples list the calls in order as operations, with each call's arguments in arguments; the first operation creates the object, and the result lists every call's return value, null when it returns nothing",
+    "-10^5 <= num <= 10^5",
+    "At most 5 * 10^4 calls",
+    "findMedian is only called after at least one addNum"
+  ],
+  "examples": [
+    {
+      "input": {
+        "operations": [
+          "MedianFinder",
+          "addNum",
+          "addNum",
+          "findMedian",
+          "addNum",
+          "findMedian"
+        ],
+        "arguments": [
+          [],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [],
+          [
+            3
+          ],
+          []
+        ]
+      },
+      "explanation": "With 1 and 2 the median is 1.5; after adding 3 it is 2."
+    },
+    {
+      "input": {
+        "operations": [
+          "MedianFinder",
+          "addNum",
+          "findMedian"
+        ],
+        "arguments": [
+          [],
+          [
+            -4
+          ],
+          []
+        ]
+      },
+      "explanation": "A single number is its own median."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(operations, arguments):\n    added = 0\n    for name in operations[1:]:\n        if name == 'addNum':\n            added += 1\n        elif added == 0:\n            return 'findMedian before any addNum'\n    return ''\n",
+  "solve": "import heapq\n\nclass MedianFinder:\n    def __init__(self):\n        self.low, self.high = [], []  # max-heap (negated) of the lower half, min-heap of the upper half\n\n    def addNum(self, num):\n        heapq.heappush(self.low, -num)\n        heapq.heappush(self.high, -heapq.heappop(self.low))\n        if len(self.high) > len(self.low):\n            heapq.heappush(self.low, -heapq.heappop(self.high))\n\n    def findMedian(self):\n        if len(self.low) > len(self.high):\n            return float(-self.low[0])\n        return (-self.low[0] + self.high[0]) / 2\n\ndef solve(operations, arguments):\n    finder, results = MedianFinder(), [None]\n    for name, args in zip(operations[1:], arguments[1:]):\n        results.append(finder.addNum(*args) if name == 'addNum' else finder.findMedian())\n    return results\n",
+  "brute": "def solve(operations, arguments):\n    values, results = [], [None]\n    for name, args in zip(operations[1:], arguments[1:]):\n        if name == 'addNum':\n            values.append(args[0])\n            results.append(None)\n        else:\n            ordered, n = sorted(values), len(values)\n            results.append(float(ordered[n // 2]) if n % 2 else (ordered[n // 2 - 1] + ordered[n // 2]) / 2)\n    return results\n",
+  "random_input": "def random_input(rng):\n    operations, arguments, added = ['MedianFinder'], [[]], 0\n    for _ in range(rng.randint(1, 10)):\n        name = rng.choice(['addNum', 'addNum'] + (['findMedian'] if added else []))\n        operations.append(name)\n        arguments.append([rng.randint(-9, 9)] if name == 'addNum' else [])\n        added += name == 'addNum'\n    return {'operations': operations, 'arguments': arguments}\n",
+  "level": "senior",
+  "category": "Heap / Priority Queue",
+  "source_name": "Find Median From Data Stream"
+}

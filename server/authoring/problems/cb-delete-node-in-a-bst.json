@@ -1,0 +1,48 @@
+{
+  "slug": "cb-delete-node-in-a-bst",
+  "title": "Delete From a Search Tree",
+  "text": "Given the root of a binary search tree (every node's left subtree holds smaller values and its right subtree larger ones) and a key, delete the node holding key if there is one, and return the root of the result. Any binary search tree holding exactly the remaining values is accepted. If key isn't in the tree, return it unchanged.",
+  "signature": "deleteNode(root: root node of a binary search tree, key: integer) -> root node of the tree",
+  "constraints": [
+    "The examples write a tree in level order, with null for a missing child, and the result the same way without trailing nulls",
+    "The tree has between 0 and 10^4 nodes",
+    "All values are different"
+  ],
+  "examples": [
+    {
+      "input": {
+        "root": [
+          8,
+          3,
+          10,
+          1,
+          6
+        ],
+        "key": 3
+      },
+      "explanation": "3 is removed; here 6 takes its place, but any valid search tree of the remaining values is accepted."
+    },
+    {
+      "input": {
+        "root": [
+          2,
+          1
+        ],
+        "key": 5
+      },
+      "explanation": "5 isn't in the tree, so it is returned unchanged."
+    }
+  ],
+  "compare": "validate",
+  "validate": "def build(values):\n    if not values or values[0] is None:\n        return None\n    root = [values[0], None, None]\n    present, slot, k = [root], 1, 0\n    while k < len(present) and slot < len(values):\n        for side in (1, 2):\n            if slot < len(values) and values[slot] is not None:\n                child = [values[slot], None, None]\n                present[k][side] = child\n                present.append(child)\n            slot += 1\n        k += 1\n    return root\n\ndef validate(answer, root, key):\n    if not isinstance(answer, list):\n        return 'not a level-order list'\n    expected = sorted(v for v in root if v is not None and v != key)\n    tree = build(answer)\n    values, stack = [], [(tree, None, None)]\n    while stack:\n        node, low, high = stack.pop()\n        if node is None:\n            continue\n        if (low is not None and node[0] <= low) or (high is not None and node[0] >= high):\n            return 'not a binary search tree'\n        values.append(node[0])\n        stack += [(node[1], low, node[0]), (node[2], node[0], high)]\n    if answer and answer[-1] is None:\n        return 'trailing null'\n    return '' if sorted(values) == expected else 'the tree does not hold exactly the remaining values'\n",
+  "diagram": "def diagram(root, **others):\n    return draw_tree(root)\n",
+  "diagram_examples": [
+    0
+  ],
+  "solve": "def build(values):\n    if not values or values[0] is None:\n        return None\n    root = [values[0], None, None]\n    present, slot, k = [root], 1, 0\n    while k < len(present) and slot < len(values):\n        for side in (1, 2):\n            if slot < len(values) and values[slot] is not None:\n                child = [values[slot], None, None]\n                present[k][side] = child\n                present.append(child)\n            slot += 1\n        k += 1\n    return root\n\ndef serialize(tree):\n    values, level = [], [tree]\n    while level:\n        next_level = []\n        for node in level:\n            if node is None:\n                values.append(None)\n            else:\n                values.append(node[0])\n                next_level += [node[1], node[2]]\n        level = next_level\n    while values and values[-1] is None:\n        values.pop()\n    return values\n\ndef solve(root, key):\n    def delete(node):\n        if node is None:\n            return None\n        if key < node[0]:\n            node[1] = delete_from(node[1], key)\n        elif key > node[0]:\n            node[2] = delete_from(node[2], key)\n        else:\n            if node[1] is None:\n                return node[2]\n            if node[2] is None:\n                return node[1]\n            successor = node[2]\n            while successor[1] is not None:\n                successor = successor[1]\n            node[0] = successor[0]\n            node[2] = delete_from(node[2], successor[0])\n        return node\n    def delete_from(node, value):\n        nonlocal key\n        saved, key = key, value\n        result = delete(node)\n        key = saved\n        return result\n    return serialize(delete(build(root)))\n",
+  "brute": "def serialize(tree):\n    values, level = [], [tree]\n    while level:\n        next_level = []\n        for node in level:\n            if node is None:\n                values.append(None)\n            else:\n                values.append(node[0])\n                next_level += [node[1], node[2]]\n        level = next_level\n    while values and values[-1] is None:\n        values.pop()\n    return values\n\ndef solve(root, key):\n    # rebuild a search tree from the remaining values, inserting them in their original level order\n    tree = None\n    def insert(node, value):\n        if node is None:\n            return [value, None, None]\n        side = 1 if value < node[0] else 2\n        node[side] = insert(node[side], value)\n        return node\n    for value in root:\n        if value is not None and value != key:\n            tree = insert(tree, value)\n    return serialize(tree)\n",
+  "random_input": "def random_bst(rng, count):\n    values = rng.sample(range(1, 30), count)\n    tree = None\n    def insert(node, value):\n        if node is None:\n            return [value, None, None]\n        side = 1 if value < node[0] else 2\n        node[side] = insert(node[side], value)\n        return node\n    for value in values:\n        tree = insert(tree, value)\n    return tree, values\n\ndef serialize(tree):\n    values, level = [], [tree]\n    while level:\n        next_level = []\n        for node in level:\n            if node is None:\n                values.append(None)\n            else:\n                values.append(node[0])\n                next_level += [node[1], node[2]]\n        level = next_level\n    while values and values[-1] is None:\n        values.pop()\n    return values\n\ndef random_input(rng):\n    tree, values = random_bst(rng, rng.randint(1, 8))\n    key = rng.choice(values) if rng.random() < 0.8 else 99\n    return {'root': serialize(tree), 'key': key}\n",
+  "level": "mid",
+  "category": "Trees",
+  "source_name": "Delete Node in a BST"
+}

@@ -1,0 +1,42 @@
+{
+  "slug": "cb-rotate-array",
+  "title": "Rotate a List",
+  "text": "Given a list nums and a non-negative integer k, rotate the list to the right by k steps in place (each step moves the last value to the front), using O(1) extra memory, and return it.",
+  "signature": "rotate(nums: list of integers, k: integer) -> list of integers",
+  "constraints": [
+    "1 <= nums.length <= 10^5",
+    "-2^31 <= nums[i] <= 2^31 - 1",
+    "0 <= k <= 10^5"
+  ],
+  "examples": [
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "k": 1
+      },
+      "explanation": "One step moves 4 to the front."
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          6
+        ],
+        "k": 3
+      },
+      "explanation": "Three steps on two values act like one step."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(nums, k):\n    n = len(nums)\n    k %= n\n    def reverse(i, j):\n        while i < j:\n            nums[i], nums[j] = nums[j], nums[i]\n            i += 1\n            j -= 1\n    reverse(0, n - 1)\n    reverse(0, k - 1)\n    reverse(k, n - 1)\n    return nums\n",
+  "brute": "def solve(nums, k):\n    for _ in range(k):\n        nums = [nums[-1]] + nums[:-1]\n    return nums\n",
+  "random_input": "def random_input(rng):\n    return {'nums': [rng.randint(-9, 9) for _ in range(rng.randint(1, 7))], 'k': rng.randint(0, 10)}\n",
+  "level": "mid",
+  "category": "Two Pointers",
+  "source_name": "Rotate Array"
+}

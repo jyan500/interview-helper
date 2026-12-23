@@ -1,0 +1,66 @@
+{
+  "slug": "cb-implement-stack-using-queues",
+  "title": "Stack Built From Queues",
+  "text": "Design a class QueueStack that behaves like a stack (last in, first out), using only queues internally, and only these queue operations: add to the back, remove from the front, look at the front, size, and is-empty. QueueStack() creates an empty stack. push(x) adds x on top. pop() removes and returns the top value. top() returns the top value without removing it. empty() returns true if the stack has no values.",
+  "signature": "class QueueStack { QueueStack(); push(x: integer); pop() -> integer; top() -> integer; empty() -> boolean }",
+  "constraints": [
+    "The examples list the calls in order as operations, with each call's arguments in arguments; the first operation creates the object, and the result lists every call's return value, null when it returns nothing",
+    "1 <= x <= 9",
+    "At most 100 calls",
+    "pop and top are only called when the stack is not empty"
+  ],
+  "examples": [
+    {
+      "input": {
+        "operations": [
+          "QueueStack",
+          "push",
+          "push",
+          "top",
+          "pop",
+          "empty"
+        ],
+        "arguments": [
+          [],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [],
+          [],
+          []
+        ]
+      },
+      "explanation": "2 was pushed last, so it is the top and is popped first, leaving 1."
+    },
+    {
+      "input": {
+        "operations": [
+          "QueueStack",
+          "push",
+          "pop",
+          "empty"
+        ],
+        "arguments": [
+          [],
+          [
+            7
+          ],
+          [],
+          []
+        ]
+      },
+      "explanation": "After popping the only value the stack is empty."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(operations, arguments):\n    size = 0\n    for name in operations[1:]:\n        if name == 'push':\n            size += 1\n        elif name in ('pop', 'top') and size == 0:\n            return name + ' on an empty stack'\n        elif name == 'pop':\n            size -= 1\n    return ''\n",
+  "solve": "from collections import deque\n\nclass QueueStack:\n    def __init__(self):\n        self.queue = deque()\n\n    def push(self, x):\n        self.queue.append(x)\n        for _ in range(len(self.queue) - 1):\n            self.queue.append(self.queue.popleft())\n\n    def pop(self):\n        return self.queue.popleft()\n\n    def top(self):\n        return self.queue[0]\n\n    def empty(self):\n        return not self.queue\n\ndef solve(operations, arguments):\n    results = [None]\n    stack = QueueStack()\n    for name, args in zip(operations[1:], arguments[1:]):\n        if name == 'push':\n            results.append(stack.push(*args))\n        elif name == 'pop':\n            results.append(stack.pop())\n        elif name == 'top':\n            results.append(stack.top())\n        else:\n            results.append(stack.empty())\n    return results\n",
+  "brute": "def solve(operations, arguments):\n    items, results = [], [None]\n    for name, args in zip(operations[1:], arguments[1:]):\n        if name == 'push':\n            items.append(args[0])\n            results.append(None)\n        elif name == 'pop':\n            results.append(items.pop())\n        elif name == 'top':\n            results.append(items[-1])\n        else:\n            results.append(not items)\n    return results\n",
+  "random_input": "def random_input(rng):\n    operations, arguments, size = ['QueueStack'], [[]], 0\n    for _ in range(rng.randint(1, 10)):\n        choices = ['push', 'empty'] + (['pop', 'top'] if size else [])\n        name = rng.choice(choices)\n        operations.append(name)\n        arguments.append([rng.randint(1, 9)] if name == 'push' else [])\n        size += 1 if name == 'push' else -1 if name == 'pop' else 0\n    return {'operations': operations, 'arguments': arguments}\n",
+  "level": "entry",
+  "category": "Stack",
+  "source_name": "Implement Stack Using Queues"
+}

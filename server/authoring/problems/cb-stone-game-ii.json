@@ -1,0 +1,37 @@
+{
+  "slug": "cb-stone-game-ii",
+  "title": "Taking Piles With a Growing Limit",
+  "text": "Piles of stones stand in a row, piles[i] stones in pile i. Alice and Bob take turns, Alice first, with a number M that starts at 1. On a turn, the player takes all the stones in the first X remaining piles, for some X with 1 <= X <= 2M, and then M becomes max(M, X). The game ends when no piles remain. Assuming both play to collect as many stones as possible, return how many stones Alice gets.",
+  "signature": "aliceStones(piles: list of integers) -> integer",
+  "constraints": [
+    "1 <= piles.length <= 100",
+    "1 <= piles[i] <= 10^4"
+  ],
+  "examples": [
+    {
+      "input": {
+        "piles": [
+          1,
+          2,
+          3
+        ]
+      },
+      "explanation": "Taking the first two piles gives Alice 3, and Bob takes the last 3; taking only the first would let Bob take 2 + 3."
+    },
+    {
+      "input": {
+        "piles": [
+          5
+        ]
+      },
+      "explanation": "Alice takes the only pile."
+    }
+  ],
+  "compare": "exact",
+  "solve": "from functools import lru_cache\n\ndef solve(piles):\n    n = len(piles)\n    suffix = [0] * (n + 1)\n    for i in range(n - 1, -1, -1):\n        suffix[i] = suffix[i + 1] + piles[i]\n\n    @lru_cache(maxsize=None)\n    def best(i, m):\n        if i + 2 * m >= n:\n            return suffix[i]\n        return max(suffix[i] - best(i + x, max(m, x)) for x in range(1, 2 * m + 1))\n    return best(0, 1)\n",
+  "brute": "def solve(piles):\n    n = len(piles)\n    def play(i, m, alice_turn):\n        # returns (alice, bob) stones from position i on, each player maximizing their own total\n        if i >= n:\n            return (0, 0)\n        options = []\n        for x in range(1, 2 * m + 1):\n            if i + x > n:\n                break\n            taken = sum(piles[i:i + x])\n            alice, bob = play(i + x, max(m, x), not alice_turn)\n            options.append((alice + taken, bob) if alice_turn else (alice, bob + taken))\n        return max(options, key=lambda pair: pair[0] if alice_turn else pair[1])\n    return play(0, 1, True)[0]\n",
+  "random_input": "def random_input(rng):\n    return {'piles': [rng.randint(1, 9) for _ in range(rng.randint(1, 7))]}\n",
+  "level": "mid",
+  "category": "2-D Dynamic Programming",
+  "source_name": "Stone Game II"
+}

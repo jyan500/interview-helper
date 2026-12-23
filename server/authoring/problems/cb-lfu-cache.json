@@ -1,0 +1,102 @@
+{
+  "slug": "cb-lfu-cache",
+  "title": "Least Frequently Used Cache",
+  "text": "Design a class LFUCache with a fixed capacity. LFUCache(capacity) creates an empty cache. get(key) returns the value for key, or -1 if it isn't stored. put(key, value) stores or updates the value; if adding a new key makes the cache hold more than capacity keys, it first removes the key used least often, and among keys used equally often, the one used least recently. Each get or put of a key counts as one use. Both operations must take O(1) average time.",
+  "signature": "class LFUCache { LFUCache(capacity: integer); get(key: integer) -> integer; put(key: integer, value: integer) }",
+  "constraints": [
+    "The examples list the calls in order as operations, with each call's arguments in arguments; the first operation creates the object, and the result lists every call's return value, null when it returns nothing",
+    "1 <= capacity <= 10^4",
+    "0 <= key <= 10^5",
+    "0 <= value <= 10^9",
+    "At most 2 * 10^5 calls"
+  ],
+  "examples": [
+    {
+      "input": {
+        "operations": [
+          "LFUCache",
+          "put",
+          "put",
+          "get",
+          "put",
+          "get",
+          "get",
+          "put",
+          "get",
+          "get"
+        ],
+        "arguments": [
+          [
+            2
+          ],
+          [
+            1,
+            10
+          ],
+          [
+            2,
+            20
+          ],
+          [
+            2
+          ],
+          [
+            3,
+            30
+          ],
+          [
+            1
+          ],
+          [
+            3
+          ],
+          [
+            4,
+            40
+          ],
+          [
+            2
+          ],
+          [
+            4
+          ]
+        ]
+      },
+      "explanation": "Key 1 is used least, so adding 3 removes it; later 2 and 3 are tied at two uses, and 2 was used less recently, so adding 4 removes 2."
+    },
+    {
+      "input": {
+        "operations": [
+          "LFUCache",
+          "put",
+          "put",
+          "get"
+        ],
+        "arguments": [
+          [
+            1
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            5
+          ]
+        ]
+      },
+      "explanation": "With room for one key, adding 6 removes 5."
+    }
+  ],
+  "compare": "exact",
+  "solve": "class LFUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.values, self.counts = {}, {}\n        self.buckets = {}  # count -> dict of keys in recency order (insertion order)\n        self.lowest = 0\n\n    def _touch(self, key):\n        count = self.counts[key]\n        del self.buckets[count][key]\n        if not self.buckets[count]:\n            del self.buckets[count]\n            if self.lowest == count:\n                self.lowest += 1\n        self.counts[key] = count + 1\n        self.buckets.setdefault(count + 1, {})[key] = True\n\n    def get(self, key):\n        if key not in self.values:\n            return -1\n        self._touch(key)\n        return self.values[key]\n\n    def put(self, key, value):\n        if key in self.values:\n            self.values[key] = value\n            self._touch(key)\n            return\n        if len(self.values) >= self.capacity:\n            bucket = self.buckets[self.lowest]\n            oldest = next(iter(bucket))\n            del bucket[oldest]\n            if not bucket:\n                del self.buckets[self.lowest]\n            del self.values[oldest]\n            del self.counts[oldest]\n        self.values[key] = value\n        self.counts[key] = 1\n        self.buckets.setdefault(1, {})[key] = True\n        self.lowest = 1\n\ndef solve(operations, arguments):\n    cache, results = LFUCache(*arguments[0]), [None]\n    for name, args in zip(operations[1:], arguments[1:]):\n        results.append(cache.get(*args) if name == 'get' else cache.put(*args))\n    return results\n",
+  "brute": "def solve(operations, arguments):\n    capacity, values, uses, last, clock, results = arguments[0][0], {}, {}, {}, 0, [None]\n    for name, args in zip(operations[1:], arguments[1:]):\n        clock += 1\n        key = args[0]\n        if name == 'get':\n            if key in values:\n                uses[key] += 1\n                last[key] = clock\n                results.append(values[key])\n            else:\n                results.append(-1)\n            continue\n        if key not in values and len(values) >= capacity:\n            victim = min(values, key=lambda k: (uses[k], last[k]))\n            del values[victim], uses[victim], last[victim]\n        values[key] = args[1]\n        uses[key] = uses.get(key, 0) + 1\n        last[key] = clock\n        results.append(None)\n    return results\n",
+  "random_input": "def random_input(rng):\n    operations, arguments = ['LFUCache'], [[rng.randint(1, 3)]]\n    for _ in range(rng.randint(1, 12)):\n        if rng.random() < 0.5:\n            operations.append('put')\n            arguments.append([rng.randint(0, 4), rng.randint(0, 9)])\n        else:\n            operations.append('get')\n            arguments.append([rng.randint(0, 4)])\n    return {'operations': operations, 'arguments': arguments}\n",
+  "level": "senior",
+  "category": "Linked List",
+  "source_name": "LFU Cache"
+}

@@ -1,0 +1,53 @@
+{
+  "slug": "cb-clone-graph",
+  "title": "Clone a Graph",
+  "text": "Given a node of a connected undirected graph, return a deep copy of the whole graph: new nodes with the same values and the same connections, never reusing original nodes. Node values are 1 to n and each node's value is its label.",
+  "signature": "cloneGraph(node: a node of the graph) -> the copy of that node",
+  "constraints": [
+    "The examples write the graph as an adjacency list: position i lists the neighbors of node i + 1, and the given node is node 1 (an empty list means no graph); the result is written the same way",
+    "0 <= n <= 100",
+    "Edges are undirected, with no repeats and no self-loops",
+    "The graph is connected"
+  ],
+  "examples": [
+    {
+      "input": {
+        "adjacency": [
+          [
+            2,
+            4
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            1,
+            3
+          ]
+        ]
+      },
+      "explanation": "The copy is a square of four new nodes linked the same way: 1-2, 2-3, 3-4 and 4-1."
+    },
+    {
+      "input": {
+        "adjacency": [
+          []
+        ]
+      },
+      "explanation": "A single node with no neighbors."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(adjacency):\n    n = len(adjacency)\n    for i, neighbors in enumerate(adjacency, start=1):\n        for j in neighbors:\n            if not 1 <= j <= n or j == i or i not in adjacency[j - 1]:\n                return 'not a symmetric adjacency list'\n    return ''\n",
+  "solve": "def solve(adjacency):\n    if not adjacency:\n        return []\n    # real nodes as [value, neighbor list], copied with a map from original to copy (BFS)\n    originals = {i + 1: [i + 1, []] for i in range(len(adjacency))}\n    for i, neighbors in enumerate(adjacency):\n        originals[i + 1][1] = [originals[j] for j in neighbors]\n    copies = {id(originals[1]): [1, []]}\n    queue = [originals[1]]\n    for node in queue:\n        for neighbor in node[1]:\n            if id(neighbor) not in copies:\n                copies[id(neighbor)] = [neighbor[0], []]\n                queue.append(neighbor)\n            copies[id(node)][1].append(copies[id(neighbor)])\n    by_value = {copy[0]: copy for copy in copies.values()}\n    return [[n[0] for n in by_value[v][1]] for v in range(1, len(adjacency) + 1)]\n",
+  "brute": "def solve(adjacency):\n    return [list(neighbors) for neighbors in adjacency]\n",
+  "random_input": "def random_input(rng):\n    n = rng.randint(0, 6)\n    edges = set()\n    for i in range(2, n + 1):\n        edges.add((rng.randint(1, i - 1), i))\n    for _ in range(rng.randint(0, 4)):\n        a, b = rng.randint(1, max(n, 1)), rng.randint(1, max(n, 1))\n        if a != b:\n            edges.add((min(a, b), max(a, b)))\n    adjacency = [[] for _ in range(n)]\n    for a, b in sorted(edges):\n        adjacency[a - 1].append(b)\n        adjacency[b - 1].append(a)\n    return {'adjacency': adjacency}\n",
+  "level": "mid",
+  "category": "Graphs",
+  "source_name": "Clone Graph"
+}

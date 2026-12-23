@@ -1,0 +1,60 @@
+{
+  "slug": "cb-islands-and-treasure",
+  "title": "Distance to the Nearest Gate",
+  "text": "In grid, -1 is a wall, 0 is a gate, and 2147483647 is an empty room. Fill every empty room with the number of steps to its nearest gate, moving up, down, left or right through rooms and gates but never through walls. A room that can't reach any gate keeps 2147483647. Return the grid. In the pictures, # is a wall, G a gate and . an empty room.",
+  "signature": "fillDistances(grid: list of lists of integers) -> list of lists of integers",
+  "constraints": [
+    "1 <= rows, columns <= 100",
+    "grid[r][c] is -1, 0 or 2147483647"
+  ],
+  "examples": [
+    {
+      "input": {
+        "grid": [
+          [
+            2147483647,
+            -1,
+            0
+          ],
+          [
+            2147483647,
+            2147483647,
+            2147483647
+          ],
+          [
+            0,
+            -1,
+            2147483647
+          ]
+        ]
+      },
+      "explanation": "Each room counts steps to whichever gate is closer, going around the walls."
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            2147483647,
+            -1,
+            2147483647
+          ]
+        ]
+      },
+      "explanation": "The second cell is 1 step from the gate, and the wall cuts the last room off."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(grid):\n    return '' if all(cell in (-1, 0, 2147483647) for row in grid for cell in row) else 'bad cell value'\n",
+  "diagram": "def diagram(grid):\n    symbols = {-1: '#', 0: 'G', 2147483647: '.'}\n    return '\\n'.join(' '.join(symbols[cell] for cell in row) for row in grid)\n",
+  "diagram_examples": [
+    0,
+    1
+  ],
+  "solve": "from collections import deque\n\ndef solve(grid):\n    rows, columns = len(grid), len(grid[0])\n    result = [list(row) for row in grid]\n    queue = deque((r, c) for r in range(rows) for c in range(columns) if grid[r][c] == 0)\n    while queue:\n        r, c = queue.popleft()\n        for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):\n            if 0 <= nr < rows and 0 <= nc < columns and result[nr][nc] == 2147483647:\n                result[nr][nc] = result[r][c] + 1\n                queue.append((nr, nc))\n    return result\n",
+  "brute": "def solve(grid):\n    rows, columns = len(grid), len(grid[0])\n    result = [list(row) for row in grid]\n    for r in range(rows):\n        for c in range(columns):\n            if grid[r][c] != 2147483647:\n                continue\n            distance = {(r, c): 0}\n            frontier = [(r, c)]\n            best = None\n            while frontier and best is None:\n                next_frontier = []\n                for cr, cc in frontier:\n                    if grid[cr][cc] == 0:\n                        best = distance[(cr, cc)]\n                        break\n                    for nr, nc in ((cr + 1, cc), (cr - 1, cc), (cr, cc + 1), (cr, cc - 1)):\n                        if 0 <= nr < rows and 0 <= nc < columns and grid[nr][nc] != -1 \\\n                                and (nr, nc) not in distance:\n                            distance[(nr, nc)] = distance[(cr, cc)] + 1\n                            next_frontier.append((nr, nc))\n                frontier = next_frontier\n            if best is not None:\n                result[r][c] = best\n    return result\n",
+  "random_input": "def random_input(rng):\n    rows, columns = rng.randint(1, 4), rng.randint(1, 4)\n    return {'grid': [[rng.choice((-1, 0, 2147483647, 2147483647)) for _ in range(columns)]\n                     for _ in range(rows)]}\n",
+  "level": "mid",
+  "category": "Graphs",
+  "source_name": "Walls And Gates"
+}

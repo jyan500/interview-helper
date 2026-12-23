@@ -1,0 +1,38 @@
+{
+  "slug": "cb-permutations-ii",
+  "title": "All Distinct Orderings",
+  "text": "Given a list nums that may contain repeated values, return every distinct ordering of it (orderings that look the same count once), in any order.",
+  "signature": "permuteUnique(nums: list of integers) -> list of lists of integers",
+  "constraints": [
+    "1 <= nums.length <= 8",
+    "-10 <= nums[i] <= 10"
+  ],
+  "examples": [
+    {
+      "input": {
+        "nums": [
+          2,
+          2,
+          3
+        ]
+      },
+      "explanation": "The 3 can go last, in the middle or first: three orderings."
+    },
+    {
+      "input": {
+        "nums": [
+          4,
+          4
+        ]
+      },
+      "explanation": "Swapping two equal values changes nothing, so there is one."
+    }
+  ],
+  "compare": "unordered",
+  "solve": "def solve(nums):\n    counts = {}\n    for value in nums:\n        counts[value] = counts.get(value, 0) + 1\n    result, path = [], []\n    def search():\n        if len(path) == len(nums):\n            result.append(list(path))\n            return\n        for value in counts:\n            if counts[value]:\n                counts[value] -= 1\n                path.append(value)\n                search()\n                path.pop()\n                counts[value] += 1\n    search()\n    return result\n",
+  "brute": "from itertools import permutations\n\ndef solve(nums):\n    return [list(p) for p in set(permutations(nums))]\n",
+  "random_input": "def random_input(rng):\n    return {'nums': [rng.randint(0, 2) for _ in range(rng.randint(1, 5))]}\n",
+  "level": "mid",
+  "category": "Backtracking",
+  "source_name": "Permutations II"
+}

@@ -1,0 +1,59 @@
+{
+  "slug": "cb-reconstruct-flight-path",
+  "title": "Reconstruct an Itinerary",
+  "text": "tickets lists flights as [from, to] airport codes (three capital letters). Starting at \"JFK\", build an itinerary that uses every ticket exactly once. At least one such itinerary exists. If several do, return the one that comes first alphabetically when compared airport by airport. Return the list of airports visited in order.",
+  "signature": "findItinerary(tickets: list of pairs of strings) -> list of strings",
+  "constraints": [
+    "1 <= tickets.length <= 300",
+    "Every code is three capital letters",
+    "At least one itinerary from JFK uses every ticket"
+  ],
+  "examples": [
+    {
+      "input": {
+        "tickets": [
+          [
+            "JFK",
+            "KUL"
+          ],
+          [
+            "JFK",
+            "NRT"
+          ],
+          [
+            "NRT",
+            "JFK"
+          ]
+        ]
+      },
+      "explanation": "KUL comes first alphabetically, but flying there first would strand the other tickets."
+    },
+    {
+      "input": {
+        "tickets": [
+          [
+            "JFK",
+            "ATL"
+          ],
+          [
+            "ATL",
+            "JFK"
+          ],
+          [
+            "JFK",
+            "SFO"
+          ]
+        ]
+      },
+      "explanation": "JFK, ATL, JFK, SFO uses all three tickets."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(tickets):\n    # some ordering of all tickets must form a path from JFK\n    remaining = {}\n    for a, b in tickets:\n        remaining.setdefault(a, []).append(b)\n    def walk(node, left):\n        if left == 0:\n            return True\n        for i, nxt in enumerate(remaining.get(node, [])):\n            if nxt is not None:\n                remaining[node][i] = None\n                if walk(nxt, left - 1):\n                    return True\n                remaining[node][i] = nxt\n        return False\n    return '' if walk('JFK', len(tickets)) else 'no itinerary uses every ticket'\n",
+  "solve": "def solve(tickets):\n    routes = {}\n    for a, b in sorted(tickets, reverse=True):\n        routes.setdefault(a, []).append(b)\n    path, stack = [], ['JFK']\n    while stack:\n        while routes.get(stack[-1]):\n            stack.append(routes[stack[-1]].pop())\n        path.append(stack.pop())\n    return path[::-1]\n",
+  "brute": "def solve(tickets):\n    ordered = sorted(tickets)\n    used = [False] * len(ordered)\n    path = ['JFK']\n    def search():\n        if len(path) == len(ordered) + 1:\n            return True\n        for i, (a, b) in enumerate(ordered):\n            if not used[i] and a == path[-1]:\n                used[i] = True\n                path.append(b)\n                if search():\n                    return True\n                path.pop()\n                used[i] = False\n        return False\n    search()\n    return path\n",
+  "random_input": "def random_input(rng):\n    airports = ['JFK', 'ATL', 'SFO', 'LAX']\n    path = ['JFK']\n    for _ in range(rng.randint(1, 6)):\n        path.append(rng.choice([a for a in airports if a != path[-1]]))\n    tickets = [[a, b] for a, b in zip(path, path[1:])]\n    rng.shuffle(tickets)\n    return {'tickets': tickets}\n",
+  "level": "senior",
+  "category": "Advanced Graphs",
+  "source_name": "Reconstruct Itinerary"
+}

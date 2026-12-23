@@ -1,0 +1,33 @@
+{
+  "slug": "cb-count-paths",
+  "title": "Paths Through a Grid",
+  "text": "A robot starts at the top-left corner of an m by n grid and moves only right or down, one cell at a time. Return the number of different paths to the bottom-right corner.",
+  "signature": "uniquePaths(m: integer, n: integer) -> integer",
+  "constraints": [
+    "1 <= m, n <= 100",
+    "The answer fits in a 32-bit integer"
+  ],
+  "examples": [
+    {
+      "input": {
+        "m": 3,
+        "n": 3
+      },
+      "explanation": "Any order of 2 rights and 2 downs works, and there are 6."
+    },
+    {
+      "input": {
+        "m": 1,
+        "n": 5
+      },
+      "explanation": "One row leaves only the path straight right."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(m, n):\n    row = [1] * n\n    for _ in range(1, m):\n        for c in range(1, n):\n            row[c] += row[c - 1]\n    return row[-1]\n",
+  "brute": "from math import comb\n\ndef solve(m, n):\n    return comb(m + n - 2, m - 1)\n",
+  "random_input": "def random_input(rng):\n    return {'m': rng.randint(1, 12), 'n': rng.randint(1, 12)}\n",
+  "level": "mid",
+  "category": "2-D Dynamic Programming",
+  "source_name": "Unique Paths"
+}

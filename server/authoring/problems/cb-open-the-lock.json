@@ -1,0 +1,41 @@
+{
+  "slug": "cb-open-the-lock",
+  "title": "Open a Combination Lock",
+  "text": "A lock has four wheels, each showing a digit from 0 to 9, and starts at \"0000\". One move turns one wheel one step up or down, wrapping between 9 and 0. If the lock ever shows a combination in deadends, it jams. Return the fewest moves to reach target without jamming, or -1 if it's impossible (including when \"0000\" itself is a dead end).",
+  "signature": "openLock(deadends: list of strings, target: string) -> integer",
+  "constraints": [
+    "1 <= deadends.length <= 500",
+    "Every combination has exactly 4 digits",
+    "target is not in deadends"
+  ],
+  "examples": [
+    {
+      "input": {
+        "deadends": [
+          "0100",
+          "1000",
+          "0010"
+        ],
+        "target": "1100"
+      },
+      "explanation": "Both direct first steps toward 1100 are dead ends, so the shortest route detours through the last wheel."
+    },
+    {
+      "input": {
+        "deadends": [
+          "0000"
+        ],
+        "target": "1111"
+      },
+      "explanation": "The lock starts on a dead end."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(deadends, target):\n    return '' if target not in deadends else 'target is a dead end'\n",
+  "solve": "from collections import deque\n\ndef solve(deadends, target):\n    blocked = set(deadends)\n    if '0000' in blocked:\n        return -1\n    queue, seen = deque([('0000', 0)]), {'0000'}\n    while queue:\n        combo, moves = queue.popleft()\n        if combo == target:\n            return moves\n        for i in range(4):\n            digit = int(combo[i])\n            for step in (1, -1):\n                nxt = combo[:i] + str((digit + step) % 10) + combo[i + 1:]\n                if nxt not in blocked and nxt not in seen:\n                    seen.add(nxt)\n                    queue.append((nxt, moves + 1))\n    return -1\n",
+  "brute": "def solve(deadends, target):\n    blocked = set(deadends)\n    if '0000' in blocked:\n        return -1\n    distance = {'0000': 0}\n    frontier = ['0000']\n    while frontier:\n        if target in distance:\n            return distance[target]\n        next_frontier = []\n        for combo in frontier:\n            for i in range(4):\n                for step in (1, 9):\n                    nxt = combo[:i] + str((int(combo[i]) + step) % 10) + combo[i + 1:]\n                    if nxt not in blocked and nxt not in distance:\n                        distance[nxt] = distance[combo] + 1\n                        next_frontier.append(nxt)\n        frontier = next_frontier\n    return distance.get(target, -1)\n",
+  "random_input": "def random_input(rng):\n    def combo():\n        return ''.join(rng.choice('0019') for _ in range(4))\n    target = combo()\n    deadends = list({combo() for _ in range(rng.randint(1, 8))} - {target})\n    return {'deadends': deadends or ['5555'], 'target': target}\n",
+  "level": "mid",
+  "category": "Graphs",
+  "source_name": "Open The Lock"
+}

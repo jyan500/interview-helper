@@ -1,0 +1,54 @@
+{
+  "slug": "cb-course-schedule-ii",
+  "title": "Order to Take Every Course",
+  "text": "There are n courses labeled 0 to n - 1. Each pair [a, b] in prerequisites means course b must be taken before course a. Return an order in which all courses can be taken, or an empty list if that's impossible. Any order that respects every prerequisite is accepted.",
+  "signature": "findOrder(n: integer, prerequisites: list of pairs of integers [a, b]) -> list of integers",
+  "constraints": [
+    "1 <= n <= 2000",
+    "0 <= prerequisites.length <= n(n - 1)",
+    "0 <= a, b < n and a != b",
+    "No pair appears twice"
+  ],
+  "examples": [
+    {
+      "input": {
+        "n": 3,
+        "prerequisites": [
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      "explanation": "0 and 1 can come in either order before 2; any order that respects the prerequisites is accepted."
+    },
+    {
+      "input": {
+        "n": 2,
+        "prerequisites": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "explanation": "Each course needs the other first, so no order works."
+    }
+  ],
+  "compare": "validate",
+  "validate": "def validate(answer, n, prerequisites):\n    needs = {i: [] for i in range(n)}\n    for a, b in prerequisites:\n        needs[a].append(b)\n    # is there any valid order at all?\n    done, progress = set(), True\n    while progress:\n        progress = False\n        for course in range(n):\n            if course not in done and all(b in done for b in needs[course]):\n                done.add(course)\n                progress = True\n    possible = len(done) == n\n    if answer == []:\n        return '' if not possible else 'an order exists but an empty list was returned'\n    if sorted(answer) != list(range(n)):\n        return 'not every course exactly once'\n    position = {course: i for i, course in enumerate(answer)}\n    for a, b in prerequisites:\n        if position[b] > position[a]:\n            return 'course %d comes before its prerequisite %d' % (a, b)\n    return ''\n",
+  "solve": "from collections import deque\n\ndef solve(n, prerequisites):\n    indegree = [0] * n\n    after = [[] for _ in range(n)]\n    for a, b in prerequisites:\n        after[b].append(a)\n        indegree[a] += 1\n    queue = deque(i for i in range(n) if indegree[i] == 0)\n    order = []\n    while queue:\n        course = queue.popleft()\n        order.append(course)\n        for nxt in after[course]:\n            indegree[nxt] -= 1\n            if indegree[nxt] == 0:\n                queue.append(nxt)\n    return order if len(order) == n else []\n",
+  "brute": "def solve(n, prerequisites):\n    order, taken = [], set()\n    while len(order) < n:\n        ready = [c for c in range(n) if c not in taken and all(b in taken for a, b in prerequisites if a == c)]\n        if not ready:\n            return []\n        choice = max(ready)\n        order.append(choice)\n        taken.add(choice)\n    return order\n",
+  "random_input": "def random_input(rng):\n    n = rng.randint(1, 6)\n    pairs = [[a, b] for a in range(n) for b in range(n) if a != b]\n    return {'n': n, 'prerequisites': rng.sample(pairs, rng.randint(0, min(len(pairs), 6)))}\n",
+  "level": "mid",
+  "category": "Graphs",
+  "source_name": "Course Schedule II"
+}

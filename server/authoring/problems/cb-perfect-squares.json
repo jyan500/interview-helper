@@ -1,0 +1,30 @@
+{
+  "slug": "cb-perfect-squares",
+  "title": "Fewest Square Numbers",
+  "text": "Given a positive integer n, return the smallest number of perfect squares (1, 4, 9, 16, ...) that add up to n. A square may be used more than once.",
+  "signature": "numSquares(n: integer) -> integer",
+  "constraints": [
+    "1 <= n <= 10^4"
+  ],
+  "examples": [
+    {
+      "input": {
+        "n": 13
+      },
+      "explanation": "4 + 9 = 13 uses two squares."
+    },
+    {
+      "input": {
+        "n": 7
+      },
+      "explanation": "7 needs four: 4 + 1 + 1 + 1."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(n):\n    best = [0] + [n] * n\n    for total in range(1, n + 1):\n        root = 1\n        while root * root <= total:\n            best[total] = min(best[total], best[total - root * root] + 1)\n            root += 1\n    return best[n]\n",
+  "brute": "def solve(n):\n    squares = [k * k for k in range(1, n + 1) if k * k <= n]\n    level, frontier, seen = 0, {n}, {n}\n    while True:\n        level += 1\n        next_frontier = set()\n        for remaining in frontier:\n            for square in squares:\n                if square == remaining:\n                    return level\n                if square < remaining and remaining - square not in seen:\n                    seen.add(remaining - square)\n                    next_frontier.add(remaining - square)\n        frontier = next_frontier\n",
+  "random_input": "def random_input(rng):\n    return {'n': rng.randint(1, 300)}\n",
+  "level": "mid",
+  "category": "1-D Dynamic Programming",
+  "source_name": "Perfect Squares"
+}

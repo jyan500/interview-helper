@@ -1,0 +1,31 @@
+{
+  "slug": "cb-dota2-senate",
+  "title": "Senate Voting Rounds",
+  "text": "senate is a string of 'R' (Radiant) and 'D' (Dire) senators, who act in order, round after round. On their turn, a senator who still has voting rights takes away the rights of the next opposing senator who would act after them (wrapping around to the start); a senator without rights is skipped. Voting ends when only one party has senators with rights, and that party wins. Return \"Radiant\" or \"Dire\".",
+  "signature": "predictPartyVictory(senate: string) -> string",
+  "constraints": [
+    "1 <= senate.length <= 10^4",
+    "senate contains only 'R' and 'D'"
+  ],
+  "examples": [
+    {
+      "input": {
+        "senate": "RRDDD"
+      },
+      "explanation": "The two R senators remove the first two D senators, the last D removes one R, and the remaining R removes that D."
+    },
+    {
+      "input": {
+        "senate": "DR"
+      },
+      "explanation": "D acts first and removes R."
+    }
+  ],
+  "compare": "exact",
+  "solve": "from collections import deque\n\ndef solve(senate):\n    n = len(senate)\n    radiant = deque(i for i, s in enumerate(senate) if s == 'R')\n    dire = deque(i for i, s in enumerate(senate) if s == 'D')\n    while radiant and dire:\n        r, d = radiant.popleft(), dire.popleft()\n        if r < d:\n            radiant.append(r + n)\n        else:\n            dire.append(d + n)\n    return 'Radiant' if radiant else 'Dire'\n",
+  "brute": "def solve(senate):\n    active = list(senate)\n    alive = [True] * len(active)\n    while True:\n        for i in range(len(active)):\n            if not alive[i]:\n                continue\n            parties = {active[k] for k in range(len(active)) if alive[k]}\n            if len(parties) == 1:\n                return 'Radiant' if active[i] == 'R' else 'Dire'\n            k = (i + 1) % len(active)\n            while not (alive[k] and active[k] != active[i]):\n                k = (k + 1) % len(active)\n            alive[k] = False\n",
+  "random_input": "def random_input(rng):\n    return {'senate': ''.join(rng.choice('RD') for _ in range(rng.randint(1, 9)))}\n",
+  "level": "mid",
+  "category": "Greedy",
+  "source_name": "Dota2 Senate"
+}

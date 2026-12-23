@@ -1,0 +1,88 @@
+{
+  "slug": "cb-time-based-key-value-store",
+  "title": "Time-Versioned Key-Value Store",
+  "text": "Design a class TimeMap. TimeMap() creates an empty store. set(key, value, timestamp) stores value for key at that timestamp. get(key, timestamp) returns the value stored for key at the largest timestamp that is at most the given timestamp, or an empty string if there is none. Timestamps passed to set are strictly increasing across all calls.",
+  "signature": "class TimeMap { TimeMap(); set(key: string, value: string, timestamp: integer); get(key: string, timestamp: integer) -> string }",
+  "constraints": [
+    "The examples list the calls in order as operations, with each call's arguments in arguments; the first operation creates the object, and the result lists every call's return value, null when it returns nothing",
+    "1 <= key.length, value.length <= 100",
+    "1 <= timestamp <= 10^7",
+    "set timestamps are strictly increasing",
+    "At most 2 * 10^5 calls"
+  ],
+  "examples": [
+    {
+      "input": {
+        "operations": [
+          "TimeMap",
+          "set",
+          "get",
+          "get",
+          "set",
+          "get",
+          "get"
+        ],
+        "arguments": [
+          [],
+          [
+            "foo",
+            "bar",
+            1
+          ],
+          [
+            "foo",
+            1
+          ],
+          [
+            "foo",
+            3
+          ],
+          [
+            "foo",
+            "bar2",
+            4
+          ],
+          [
+            "foo",
+            4
+          ],
+          [
+            "foo",
+            5
+          ]
+        ]
+      },
+      "explanation": "At times 1 and 3 the latest value is bar; from time 4 on it is bar2."
+    },
+    {
+      "input": {
+        "operations": [
+          "TimeMap",
+          "set",
+          "get"
+        ],
+        "arguments": [
+          [],
+          [
+            "k",
+            "v",
+            10
+          ],
+          [
+            "k",
+            5
+          ]
+        ]
+      },
+      "explanation": "Nothing was stored for k at or before time 5, so the answer is empty."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(operations, arguments):\n    last = 0\n    for name, args in zip(operations[1:], arguments[1:]):\n        if name == 'set':\n            if args[2] <= last:\n                return 'set timestamps are not strictly increasing'\n            last = args[2]\n    return ''\n",
+  "solve": "from bisect import bisect_right\n\nclass TimeMap:\n    def __init__(self):\n        self.times, self.values = {}, {}\n\n    def set(self, key, value, timestamp):\n        self.times.setdefault(key, []).append(timestamp)\n        self.values.setdefault(key, []).append(value)\n\n    def get(self, key, timestamp):\n        i = bisect_right(self.times.get(key, []), timestamp)\n        return self.values[key][i - 1] if i else ''\n\ndef solve(operations, arguments):\n    store, results = TimeMap(), [None]\n    for name, args in zip(operations[1:], arguments[1:]):\n        if name == 'set':\n            results.append(store.set(*args))\n        else:\n            results.append(store.get(*args))\n    return results\n",
+  "brute": "def solve(operations, arguments):\n    history, results = [], [None]\n    for name, args in zip(operations[1:], arguments[1:]):\n        if name == 'set':\n            history.append(tuple(args))\n            results.append(None)\n        else:\n            key, time = args\n            matches = [(t, v) for k, v, t in history if k == key and t <= time]\n            results.append(max(matches)[1] if matches else '')\n    return results\n",
+  "random_input": "def random_input(rng):\n    operations, arguments, time = ['TimeMap'], [[]], 0\n    for _ in range(rng.randint(1, 8)):\n        if rng.random() < 0.5:\n            time += rng.randint(1, 3)\n            operations.append('set')\n            arguments.append([rng.choice('ab'), rng.choice(['x', 'y', 'z']), time])\n        else:\n            operations.append('get')\n            arguments.append([rng.choice('ab'), rng.randint(1, time + 3)])\n    return {'operations': operations, 'arguments': arguments}\n",
+  "level": "mid",
+  "category": "Binary Search",
+  "source_name": "Time Based Key Value Store"
+}

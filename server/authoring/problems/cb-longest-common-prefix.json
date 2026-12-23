@@ -1,0 +1,39 @@
+{
+  "slug": "cb-longest-common-prefix",
+  "title": "Longest Shared Prefix",
+  "text": "Given a list of strings, return the longest string that every one of them starts with, or an empty string if they share no first letter.",
+  "signature": "sharedPrefix(words: list of strings) -> string",
+  "constraints": [
+    "1 <= words.length <= 200",
+    "0 <= words[i].length <= 200",
+    "words[i] contains only lowercase English letters"
+  ],
+  "examples": [
+    {
+      "input": {
+        "words": [
+          "interview",
+          "internet",
+          "interval"
+        ]
+      },
+      "explanation": "All three begin with inter, and the next letters are v, n and v."
+    },
+    {
+      "input": {
+        "words": [
+          "apple",
+          "banana"
+        ]
+      },
+      "explanation": "The first letters already differ."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(words):\n    prefix = words[0]\n    for word in words[1:]:\n        length = 0\n        while length < len(prefix) and length < len(word) and prefix[length] == word[length]:\n            length += 1\n        prefix = prefix[:length]\n    return prefix\n",
+  "brute": "def solve(words):\n    shortest = min(words, key=len)\n    for length in range(len(shortest), -1, -1):\n        if all(word.startswith(shortest[:length]) for word in words):\n            return shortest[:length]\n",
+  "random_input": "def random_input(rng):\n    base = ''.join(rng.choice('ab') for _ in range(rng.randint(0, 4)))\n    words = [base[:rng.randint(0, len(base))] + ''.join(rng.choice('ab') for _ in range(rng.randint(0, 3)))\n             for _ in range(rng.randint(1, 4))]\n    return {'words': words}\n",
+  "level": "entry",
+  "category": "Arrays & Hashing",
+  "source_name": "Longest Common Prefix"
+}

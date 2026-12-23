@@ -1,0 +1,39 @@
+{
+  "slug": "cb-maximum-product-subarray",
+  "title": "Largest Subarray Product",
+  "text": "Given a list of integers nums, return the largest product of any contiguous, non-empty subarray.",
+  "signature": "maxProduct(nums: list of integers) -> integer",
+  "constraints": [
+    "1 <= nums.length <= 2 * 10^4",
+    "-10 <= nums[i] <= 10",
+    "The product of any subarray fits in a 32-bit integer"
+  ],
+  "examples": [
+    {
+      "input": {
+        "nums": [
+          -2,
+          3,
+          -4
+        ]
+      },
+      "explanation": "All three multiply to 24, since the two negatives cancel."
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          -3
+        ]
+      },
+      "explanation": "0 beats -3, and the pair also multiplies to 0."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(nums):\n    best = high = low = nums[0]\n    for value in nums[1:]:\n        candidates = (value, high * value, low * value)\n        high, low = max(candidates), min(candidates)\n        best = max(best, high)\n    return best\n",
+  "brute": "def solve(nums):\n    best = None\n    for i in range(len(nums)):\n        product = 1\n        for j in range(i, len(nums)):\n            product *= nums[j]\n            best = product if best is None else max(best, product)\n    return best\n",
+  "random_input": "def random_input(rng):\n    return {'nums': [rng.randint(-4, 4) for _ in range(rng.randint(1, 8))]}\n",
+  "level": "mid",
+  "category": "1-D Dynamic Programming",
+  "source_name": "Maximum Product Subarray"
+}

@@ -1,0 +1,30 @@
+{
+  "slug": "cb-non-cyclical-number",
+  "title": "Digit-Square Chain",
+  "text": "Starting from a positive integer n, repeatedly replace the number with the sum of the squares of its digits. Return true if this eventually reaches 1, and false if it loops forever without reaching 1.",
+  "signature": "reachesOne(n: integer) -> boolean",
+  "constraints": [
+    "1 <= n <= 2^31 - 1"
+  ],
+  "examples": [
+    {
+      "input": {
+        "n": 19
+      },
+      "explanation": "1 + 81 = 82, then 64 + 4 = 68, then 36 + 64 = 100, then 1."
+    },
+    {
+      "input": {
+        "n": 2
+      },
+      "explanation": "The values go 4, 16, 37, 58, 89, 145, 42, 20 and back to 4, never reaching 1."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(n):\n    def step(value):\n        return sum(int(digit) ** 2 for digit in str(value))\n    slow, fast = n, step(n)\n    while fast != 1 and slow != fast:\n        slow = step(slow)\n        fast = step(step(fast))\n    return fast == 1\n",
+  "brute": "def solve(n):\n    seen = set()\n    while n != 1 and n not in seen:\n        seen.add(n)\n        n = sum(int(digit) ** 2 for digit in str(n))\n    return n == 1\n",
+  "random_input": "def random_input(rng):\n    return {'n': rng.randint(1, 10 ** 6)}\n",
+  "level": "entry",
+  "category": "Math & Geometry",
+  "source_name": "Happy Number"
+}

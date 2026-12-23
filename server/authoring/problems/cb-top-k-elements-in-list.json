@@ -1,0 +1,45 @@
+{
+  "slug": "cb-top-k-elements-in-list",
+  "title": "K Most Frequent Values",
+  "text": "Given a list nums and an integer k, return the k values that appear most often, in any order. The input guarantees the answer is unique (no tie decides which values make the cut).",
+  "signature": "topKFrequent(nums: list of integers, k: integer) -> list of integers",
+  "constraints": [
+    "1 <= nums.length <= 10^5",
+    "-10^4 <= nums[i] <= 10^4",
+    "1 <= k <= number of distinct values",
+    "The set of k most frequent values is unique"
+  ],
+  "examples": [
+    {
+      "input": {
+        "nums": [
+          4,
+          4,
+          6,
+          6,
+          6,
+          7
+        ],
+        "k": 2
+      },
+      "explanation": "6 appears 3 times and 4 twice; 7 only once."
+    },
+    {
+      "input": {
+        "nums": [
+          9
+        ],
+        "k": 1
+      },
+      "explanation": "9 is the only value."
+    }
+  ],
+  "compare": "unordered",
+  "check_input": "def check_input(nums, k):\n    counts = {}\n    for v in nums:\n        counts[v] = counts.get(v, 0) + 1\n    ordered = sorted(counts.values(), reverse=True)\n    if not 1 <= k <= len(ordered):\n        return 'k out of range'\n    if k < len(ordered) and ordered[k - 1] == ordered[k]:\n        return 'a tie decides the answer'\n    return ''\n",
+  "solve": "def solve(nums, k):\n    counts = {}\n    for value in nums:\n        counts[value] = counts.get(value, 0) + 1\n    buckets = [[] for _ in range(len(nums) + 1)]\n    for value, count in counts.items():\n        buckets[count].append(value)\n    result = []\n    for count in range(len(nums), 0, -1):\n        for value in buckets[count]:\n            result.append(value)\n            if len(result) == k:\n                return result\n",
+  "brute": "def solve(nums, k):\n    distinct = sorted(set(nums), key=lambda v: -nums.count(v))\n    return distinct[:k]\n",
+  "random_input": "def random_input(rng):\n    while True:\n        nums = [rng.randint(0, 4) for _ in range(rng.randint(1, 10))]\n        counts = {}\n        for v in nums:\n            counts[v] = counts.get(v, 0) + 1\n        ordered = sorted(counts.values(), reverse=True)\n        k = rng.randint(1, len(ordered))\n        if k == len(ordered) or ordered[k - 1] != ordered[k]:\n            return {'nums': nums, 'k': k}\n",
+  "level": "mid",
+  "category": "Arrays & Hashing",
+  "source_name": "Top K Frequent Elements"
+}

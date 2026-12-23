@@ -1,0 +1,52 @@
+{
+  "slug": "cb-merge-sorted-array",
+  "title": "Merge Into the First List",
+  "text": "nums1 has length m + n: its first m values are sorted in non-decreasing order, followed by n zeros as empty slots. nums2 holds n values, also sorted. Merge nums2 into nums1 in place so that nums1 holds all m + n values in sorted order, and return nums1.",
+  "signature": "mergeInto(nums1: list of integers, m: integer, nums2: list of integers, n: integer) -> list of integers",
+  "constraints": [
+    "nums1.length == m + n and nums2.length == n",
+    "0 <= m, n <= 200",
+    "-10^9 <= values <= 10^9",
+    "The first m values of nums1 and all of nums2 are sorted"
+  ],
+  "examples": [
+    {
+      "input": {
+        "nums1": [
+          4,
+          5,
+          0,
+          0
+        ],
+        "m": 2,
+        "nums2": [
+          1,
+          6
+        ],
+        "n": 2
+      },
+      "explanation": "1 goes before 4 and 5, and 6 after them."
+    },
+    {
+      "input": {
+        "nums1": [
+          0
+        ],
+        "m": 0,
+        "nums2": [
+          7
+        ],
+        "n": 1
+      },
+      "explanation": "nums1 holds no values yet, so the result is just 7."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(nums1, m, nums2, n):\n    if len(nums1) != m + n or len(nums2) != n:\n        return 'lengths do not match m and n'\n    if any(value != 0 for value in nums1[m:]):\n        return 'the empty slots are not zeros'\n    if nums1[:m] != sorted(nums1[:m]) or nums2 != sorted(nums2):\n        return 'input not sorted'\n    return ''\n",
+  "solve": "def solve(nums1, m, nums2, n):\n    i, j, write = m - 1, n - 1, m + n - 1\n    while j >= 0:\n        if i >= 0 and nums1[i] > nums2[j]:\n            nums1[write] = nums1[i]\n            i -= 1\n        else:\n            nums1[write] = nums2[j]\n            j -= 1\n        write -= 1\n    return nums1\n",
+  "brute": "def solve(nums1, m, nums2, n):\n    return sorted(nums1[:m] + nums2)\n",
+  "random_input": "def random_input(rng):\n    m, n = rng.randint(0, 4), rng.randint(0, 4)\n    first = sorted(rng.randint(-5, 5) for _ in range(m))\n    return {'nums1': first + [0] * n, 'm': m, 'nums2': sorted(rng.randint(-5, 5) for _ in range(n)),\n            'n': n}\n",
+  "level": "entry",
+  "category": "Two Pointers",
+  "source_name": "Merge Sorted Array"
+}

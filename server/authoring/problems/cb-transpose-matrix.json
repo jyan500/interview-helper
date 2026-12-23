@@ -1,0 +1,57 @@
+{
+  "slug": "cb-transpose-matrix",
+  "title": "Transpose a Matrix",
+  "text": "Given a matrix, return its transpose: the value at row r, column c moves to row c, column r, so rows become columns.",
+  "signature": "transpose(matrix: list of lists of integers) -> list of lists of integers",
+  "constraints": [
+    "1 <= rows, columns <= 1000",
+    "1 <= rows x columns <= 10^5",
+    "-10^9 <= matrix[r][c] <= 10^9"
+  ],
+  "examples": [
+    {
+      "input": {
+        "matrix": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            4,
+            5,
+            6
+          ]
+        ]
+      },
+      "explanation": "The first row 1, 2, 3 becomes the first column."
+    },
+    {
+      "input": {
+        "matrix": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "explanation": "2 and 3 swap places across the diagonal."
+    }
+  ],
+  "compare": "exact",
+  "diagram": "def diagram(matrix):\n    return draw_grid(matrix)\n",
+  "diagram_examples": [
+    0,
+    1
+  ],
+  "solve": "def solve(matrix):\n    rows, columns = len(matrix), len(matrix[0])\n    result = [[0] * rows for _ in range(columns)]\n    for r in range(rows):\n        for c in range(columns):\n            result[c][r] = matrix[r][c]\n    return result\n",
+  "brute": "def solve(matrix):\n    return [list(column) for column in zip(*matrix)]\n",
+  "random_input": "def random_input(rng):\n    rows, columns = rng.randint(1, 4), rng.randint(1, 4)\n    return {'matrix': [[rng.randint(-9, 9) for _ in range(columns)] for _ in range(rows)]}\n",
+  "level": "entry",
+  "category": "Math & Geometry",
+  "source_name": "Transpose Matrix"
+}

@@ -1,0 +1,36 @@
+{
+  "slug": "cb-regular-expression-matching",
+  "title": "Pattern Matching With . and *",
+  "text": "Given a string s and a pattern p, return true if p matches all of s. In p, '.' matches any single character, and '*' matches zero or more copies of the element right before it. Every '*' in p follows a letter or '.'.",
+  "signature": "isMatch(s: string, p: string) -> boolean",
+  "constraints": [
+    "1 <= s.length <= 20",
+    "1 <= p.length <= 20",
+    "s contains only lowercase letters",
+    "p contains lowercase letters, '.' and '*', and every '*' follows a letter or '.'"
+  ],
+  "examples": [
+    {
+      "input": {
+        "s": "abbc",
+        "p": "ab*c"
+      },
+      "explanation": "b* covers the two b's."
+    },
+    {
+      "input": {
+        "s": "ac",
+        "p": "a.*d"
+      },
+      "explanation": "The pattern must end with d, but s ends with c."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(s, p):\n    if p[0] == '*' or '**' in p:\n        return 'a * does not follow a letter or a dot'\n    return ''\n",
+  "solve": "def solve(s, p):\n    m, n = len(s), len(p)\n    match = [[False] * (n + 1) for _ in range(m + 1)]\n    match[m][n] = True\n    for i in range(m, -1, -1):\n        for j in range(n - 1, -1, -1):\n            first = i < m and p[j] in (s[i], '.')\n            if j + 1 < n and p[j + 1] == '*':\n                match[i][j] = match[i][j + 2] or (first and match[i + 1][j])\n            else:\n                match[i][j] = first and match[i + 1][j + 1]\n    return match[0][0]\n",
+  "brute": "import re\n\ndef solve(s, p):\n    return re.fullmatch(p, s) is not None\n",
+  "random_input": "def random_input(rng):\n    s = ''.join(rng.choice('ab') for _ in range(rng.randint(1, 6)))\n    p = ''\n    for _ in range(rng.randint(1, 5)):\n        p += rng.choice('ab.')\n        if rng.random() < 0.4:\n            p += '*'\n    return {'s': s, 'p': p}\n",
+  "level": "senior",
+  "category": "2-D Dynamic Programming",
+  "source_name": "Regular Expression Matching"
+}

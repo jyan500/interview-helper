@@ -1,0 +1,74 @@
+{
+  "slug": "cb-minimum-stack",
+  "title": "Stack That Knows Its Minimum",
+  "text": "Design a class MinStack. MinStack() creates an empty stack. push(val) adds val on top. pop() removes the top value. top() returns the top value. getMin() returns the smallest value in the stack. Every operation must take O(1) time.",
+  "signature": "class MinStack { MinStack(); push(val: integer); pop(); top() -> integer; getMin() -> integer }",
+  "constraints": [
+    "The examples list the calls in order as operations, with each call's arguments in arguments; the first operation creates the object, and the result lists every call's return value, null when it returns nothing",
+    "-2^31 <= val <= 2^31 - 1",
+    "At most 3 * 10^4 calls",
+    "pop, top and getMin are only called when the stack is not empty"
+  ],
+  "examples": [
+    {
+      "input": {
+        "operations": [
+          "MinStack",
+          "push",
+          "push",
+          "push",
+          "getMin",
+          "pop",
+          "top",
+          "getMin"
+        ],
+        "arguments": [
+          [],
+          [
+            -2
+          ],
+          [
+            0
+          ],
+          [
+            -3
+          ],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "explanation": "The minimum is -3 until it is popped; then the top is 0 and the minimum is -2."
+    },
+    {
+      "input": {
+        "operations": [
+          "MinStack",
+          "push",
+          "push",
+          "getMin"
+        ],
+        "arguments": [
+          [],
+          [
+            5
+          ],
+          [
+            5
+          ],
+          []
+        ]
+      },
+      "explanation": "Two equal values: the minimum is 5."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(operations, arguments):\n    size = 0\n    for name in operations[1:]:\n        if name == 'push':\n            size += 1\n        elif size == 0:\n            return name + ' on an empty stack'\n        elif name == 'pop':\n            size -= 1\n    return ''\n",
+  "solve": "class MinStack:\n    def __init__(self):\n        self.items = []\n\n    def push(self, val):\n        smallest = val if not self.items else min(val, self.items[-1][1])\n        self.items.append((val, smallest))\n\n    def pop(self):\n        self.items.pop()\n\n    def top(self):\n        return self.items[-1][0]\n\n    def getMin(self):\n        return self.items[-1][1]\n\ndef solve(operations, arguments):\n    stack, results = MinStack(), [None]\n    for name, args in zip(operations[1:], arguments[1:]):\n        if name == 'push':\n            results.append(stack.push(*args))\n        elif name == 'pop':\n            results.append(stack.pop())\n        elif name == 'top':\n            results.append(stack.top())\n        else:\n            results.append(stack.getMin())\n    return results\n",
+  "brute": "def solve(operations, arguments):\n    items, results = [], [None]\n    for name, args in zip(operations[1:], arguments[1:]):\n        if name == 'push':\n            items.append(args[0])\n            results.append(None)\n        elif name == 'pop':\n            items.pop()\n            results.append(None)\n        elif name == 'top':\n            results.append(items[-1])\n        else:\n            results.append(min(items))\n    return results\n",
+  "random_input": "def random_input(rng):\n    operations, arguments, size = ['MinStack'], [[]], 0\n    for _ in range(rng.randint(1, 10)):\n        name = rng.choice(['push'] + (['pop', 'top', 'getMin'] if size else []))\n        operations.append(name)\n        arguments.append([rng.randint(-5, 5)] if name == 'push' else [])\n        size += 1 if name == 'push' else -1 if name == 'pop' else 0\n    return {'operations': operations, 'arguments': arguments}\n",
+  "level": "mid",
+  "category": "Stack",
+  "source_name": "Min Stack"
+}

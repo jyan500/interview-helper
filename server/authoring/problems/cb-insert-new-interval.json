@@ -1,0 +1,54 @@
+{
+  "slug": "cb-insert-new-interval",
+  "title": "Insert an Interval",
+  "text": "intervals is a list of non-overlapping intervals [start, end] sorted by start. Insert newInterval, merge it with every interval it overlaps, and return the resulting sorted list of non-overlapping intervals. Intervals that touch overlap: [1, 3] and [3, 5] merge into [1, 5].",
+  "signature": "insertInterval(intervals: list of pairs of integers, newInterval: pair of integers) -> list of pairs of integers",
+  "constraints": [
+    "0 <= intervals.length <= 10^4",
+    "0 <= start <= end <= 10^5",
+    "intervals is sorted by start and has no overlapping (or touching) intervals"
+  ],
+  "examples": [
+    {
+      "input": {
+        "intervals": [
+          [
+            1,
+            2
+          ],
+          [
+            5,
+            7
+          ],
+          [
+            9,
+            10
+          ]
+        ],
+        "newInterval": [
+          3,
+          5
+        ]
+      },
+      "explanation": "[3, 5] touches [5, 7] at 5, so they merge into [3, 7]."
+    },
+    {
+      "input": {
+        "intervals": [],
+        "newInterval": [
+          4,
+          6
+        ]
+      },
+      "explanation": "The list was empty."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(intervals, newInterval):\n    for a, b in zip(intervals, intervals[1:]):\n        if a[1] >= b[0]:\n            return 'intervals overlap, touch or are unsorted'\n    return ''\n",
+  "solve": "def solve(intervals, newInterval):\n    result, i = [], 0\n    start, end = newInterval\n    while i < len(intervals) and intervals[i][1] < start:\n        result.append(intervals[i])\n        i += 1\n    while i < len(intervals) and intervals[i][0] <= end:\n        start, end = min(start, intervals[i][0]), max(end, intervals[i][1])\n        i += 1\n    result.append([start, end])\n    return result + intervals[i:]\n",
+  "brute": "def solve(intervals, newInterval):\n    merged = []\n    for start, end in sorted(intervals + [newInterval]):\n        if merged and start <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n            merged.append([start, end])\n    return merged\n",
+  "random_input": "def random_input(rng):\n    intervals, position = [], 0\n    for _ in range(rng.randint(0, 4)):\n        start = position + rng.randint(1, 3)\n        end = start + rng.randint(0, 2)\n        intervals.append([start, end])\n        position = end\n    start = rng.randint(0, position + 2)\n    return {'intervals': intervals, 'newInterval': [start, start + rng.randint(0, 4)]}\n",
+  "level": "mid",
+  "category": "Intervals",
+  "source_name": "Insert Interval"
+}

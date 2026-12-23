@@ -1,0 +1,237 @@
+{
+  "slug": "cb-valid-sudoku",
+  "title": "Check a Partial Sudoku",
+  "text": "board is a 9 by 9 Sudoku grid where each cell holds a digit from \"1\" to \"9\" or \".\" for empty. Return true if the filled cells break no rule: no digit appears twice in any row, in any column, or in any of the nine 3 by 3 boxes. The board does not have to be solvable.",
+  "signature": "isValidSudoku(board: list of 9 lists of 9 characters) -> boolean",
+  "constraints": [
+    "board is 9 by 9",
+    "Each cell is a digit from \"1\" to \"9\" or \".\""
+  ],
+  "examples": [
+    {
+      "input": {
+        "board": [
+          [
+            "1",
+            ".",
+            ".",
+            ".",
+            ".",
+            ".",
+            ".",
+            ".",
+            "9"
+          ],
+          [
+            ".",
+            "2",
+            ".",
+            ".",
+            ".",
+            ".",
+            ".",
+            "8",
+            "."
+          ],
+          [
+            ".",
+            ".",
+            "3",
+            ".",
+            ".",
+            ".",
+            "7",
+            ".",
+            "."
+          ],
+          [
+            ".",
+            ".",
+            ".",
+            "4",
+            ".",
+            ".",
+            ".",
+            ".",
+            "."
+          ],
+          [
+            ".",
+            ".",
+            ".",
+            ".",
+            "5",
+            ".",
+            ".",
+            ".",
+            "."
+          ],
+          [
+            ".",
+            ".",
+            ".",
+            ".",
+            ".",
+            "6",
+            ".",
+            ".",
+            "."
+          ],
+          [
+            ".",
+            ".",
+            ".",
+            ".",
+            ".",
+            ".",
+            ".",
+            ".",
+            "."
+          ],
+          [
+            ".",
+            ".",
+            ".",
+            ".",
+            ".",
+            ".",
+            ".",
+            ".",
+            "."
+          ],
+          [
+            "9",
+            ".",
+            ".",
+            ".",
+            ".",
+            ".",
+            ".",
+            ".",
+            "1"
+          ]
+        ]
+      },
+      "explanation": "No row, column or box repeats a digit among its filled cells."
+    },
+    {
+      "input": {
+        "board": [
+          [
+            "1",
+            ".",
+            ".",
+            ".",
+            ".",
+            ".",
+            ".",
+            ".",
+            "9"
+          ],
+          [
+            ".",
+            "2",
+            ".",
+            ".",
+            "2",
+            ".",
+            ".",
+            "8",
+            "."
+          ],
+          [
+            ".",
+            ".",
+            "3",
+            ".",
+            ".",
+            ".",
+            "7",
+            ".",
+            "."
+          ],
+          [
+            ".",
+            ".",
+            ".",
+            "4",
+            ".",
+            ".",
+            ".",
+            ".",
+            "."
+          ],
+          [
+            ".",
+            ".",
+            ".",
+            ".",
+            "5",
+            ".",
+            ".",
+            ".",
+            "."
+          ],
+          [
+            ".",
+            ".",
+            ".",
+            ".",
+            ".",
+            "6",
+            ".",
+            ".",
+            "."
+          ],
+          [
+            ".",
+            ".",
+            ".",
+            ".",
+            ".",
+            ".",
+            ".",
+            ".",
+            "."
+          ],
+          [
+            ".",
+            ".",
+            ".",
+            ".",
+            ".",
+            ".",
+            ".",
+            ".",
+            "."
+          ],
+          [
+            "9",
+            ".",
+            ".",
+            ".",
+            ".",
+            ".",
+            ".",
+            ".",
+            "1"
+          ]
+        ]
+      },
+      "explanation": "The second row has two 2s."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(board):\n    if len(board) != 9 or any(len(row) != 9 for row in board):\n        return 'board is not 9 by 9'\n    return '' if all(cell in '.123456789' and len(cell) == 1 for row in board for cell in row) else 'bad cell'\n",
+  "diagram": "def diagram(board):\n    return draw_grid(board)\n",
+  "diagram_examples": [
+    0,
+    1
+  ],
+  "solve": "def solve(board):\n    seen = set()\n    for r in range(9):\n        for c in range(9):\n            digit = board[r][c]\n            if digit == '.':\n                continue\n            keys = (('row', r, digit), ('column', c, digit), ('box', r // 3, c // 3, digit))\n            if any(key in seen for key in keys):\n                return False\n            seen.update(keys)\n    return True\n",
+  "brute": "def solve(board):\n    groups = [[board[r][c] for c in range(9)] for r in range(9)]\n    groups += [[board[r][c] for r in range(9)] for c in range(9)]\n    groups += [[board[r][c] for r in range(br, br + 3) for c in range(bc, bc + 3)]\n               for br in (0, 3, 6) for bc in (0, 3, 6)]\n    for group in groups:\n        digits = [cell for cell in group if cell != '.']\n        if len(digits) != len(set(digits)):\n            return False\n    return True\n",
+  "random_input": "def random_input(rng):\n    board = [['.'] * 9 for _ in range(9)]\n    for _ in range(rng.randint(0, 14)):\n        board[rng.randrange(9)][rng.randrange(9)] = str(rng.randint(1, 9))\n    return {'board': board}\n",
+  "level": "mid",
+  "category": "Arrays & Hashing",
+  "source_name": "Valid Sudoku"
+}

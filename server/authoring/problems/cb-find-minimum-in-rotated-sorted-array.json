@@ -1,0 +1,44 @@
+{
+  "slug": "cb-find-minimum-in-rotated-sorted-array",
+  "title": "Smallest Value in a Rotated List",
+  "text": "nums was sorted in increasing order with no duplicates, then rotated: some number of elements from its start (possibly none) were moved, in order, to its end. Return the smallest value. Your solution must run in O(log n) time.",
+  "signature": "findMin(nums: list of integers) -> integer",
+  "constraints": [
+    "1 <= nums.length <= 5000",
+    "-5000 <= nums[i] <= 5000",
+    "All values are different"
+  ],
+  "examples": [
+    {
+      "input": {
+        "nums": [
+          3,
+          4,
+          5,
+          1,
+          2
+        ]
+      },
+      "explanation": "The list was 1, 2, 3, 4, 5 rotated by three."
+    },
+    {
+      "input": {
+        "nums": [
+          11,
+          13,
+          15,
+          17
+        ]
+      },
+      "explanation": "It wasn't rotated, so the first value is smallest."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(nums):\n    drops = sum(1 for a, b in zip(nums, nums[1:]) if a > b)\n    if len(set(nums)) != len(nums) or drops > 1 or (drops == 1 and nums[-1] > nums[0]):\n        return 'not a rotated sorted list of distinct values'\n    return ''\n",
+  "solve": "def solve(nums):\n    low, high = 0, len(nums) - 1\n    while low < high:\n        middle = (low + high) // 2\n        if nums[middle] > nums[high]:\n            low = middle + 1\n        else:\n            high = middle\n    return nums[low]\n",
+  "brute": "def solve(nums):\n    return min(nums)\n",
+  "random_input": "def random_input(rng):\n    values = sorted(rng.sample(range(-20, 20), rng.randint(1, 8)))\n    shift = rng.randrange(len(values))\n    return {'nums': values[shift:] + values[:shift]}\n",
+  "level": "mid",
+  "category": "Binary Search",
+  "source_name": "Find Minimum In Rotated Sorted Array"
+}

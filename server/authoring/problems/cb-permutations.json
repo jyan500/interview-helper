@@ -1,0 +1,36 @@
+{
+  "slug": "cb-permutations",
+  "title": "All Orderings",
+  "text": "Given a list of different integers nums, return every ordering (permutation) of it, in any order.",
+  "signature": "permute(nums: list of integers) -> list of lists of integers",
+  "constraints": [
+    "1 <= nums.length <= 6",
+    "-10 <= nums[i] <= 10, all different"
+  ],
+  "examples": [
+    {
+      "input": {
+        "nums": [
+          0,
+          1
+        ]
+      },
+      "explanation": "0 then 1, and 1 then 0."
+    },
+    {
+      "input": {
+        "nums": [
+          5
+        ]
+      },
+      "explanation": "A single value has one ordering."
+    }
+  ],
+  "compare": "unordered",
+  "solve": "def solve(nums):\n    result, path, used = [], [], [False] * len(nums)\n    def search():\n        if len(path) == len(nums):\n            result.append(list(path))\n            return\n        for i, value in enumerate(nums):\n            if not used[i]:\n                used[i] = True\n                path.append(value)\n                search()\n                path.pop()\n                used[i] = False\n    search()\n    return result\n",
+  "brute": "from itertools import permutations\n\ndef solve(nums):\n    return [list(p) for p in permutations(nums)]\n",
+  "random_input": "def random_input(rng):\n    return {'nums': rng.sample(range(-5, 6), rng.randint(1, 4))}\n",
+  "level": "mid",
+  "category": "Backtracking",
+  "source_name": "Permutations"
+}

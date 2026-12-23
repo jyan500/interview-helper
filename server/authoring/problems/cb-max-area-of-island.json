@@ -1,0 +1,69 @@
+{
+  "slug": "cb-max-area-of-island",
+  "title": "Largest Island",
+  "text": "grid is a rectangle of cells where 1 is land and 0 is water. An island is a group of land cells connected through neighbors directly up, down, left or right. Return the number of cells in the largest island, or 0 if there is no land. In the pictures, # is land and . is water.",
+  "signature": "maxIslandArea(grid: list of lists of integers) -> integer",
+  "constraints": [
+    "1 <= rows, columns <= 50",
+    "grid[r][c] is 0 or 1"
+  ],
+  "examples": [
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            1,
+            0
+          ]
+        ]
+      },
+      "explanation": "The island on the lower right has 5 cells; the one at the top left has 3."
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "explanation": "There is no land at all."
+    }
+  ],
+  "compare": "exact",
+  "diagram": "def diagram(grid):\n    return '\\n'.join(' '.join('#' if cell else '.' for cell in row) for row in grid)\n",
+  "diagram_examples": [
+    0
+  ],
+  "solve": "def solve(grid):\n    rows, columns = len(grid), len(grid[0])\n    seen, best = set(), 0\n    for r in range(rows):\n        for c in range(columns):\n            if grid[r][c] and (r, c) not in seen:\n                seen.add((r, c))\n                stack, size = [(r, c)], 0\n                while stack:\n                    cr, cc = stack.pop()\n                    size += 1\n                    for nr, nc in ((cr + 1, cc), (cr - 1, cc), (cr, cc + 1), (cr, cc - 1)):\n                        if 0 <= nr < rows and 0 <= nc < columns and grid[nr][nc] and (nr, nc) not in seen:\n                            seen.add((nr, nc))\n                            stack.append((nr, nc))\n                best = max(best, size)\n    return best\n",
+  "brute": "def solve(grid):\n    rows, columns = len(grid), len(grid[0])\n    parent = {(r, c): (r, c) for r in range(rows) for c in range(columns) if grid[r][c]}\n    def find(cell):\n        while parent[cell] != cell:\n            cell = parent[cell]\n        return cell\n    for r, c in list(parent):\n        for nr, nc in ((r + 1, c), (r, c + 1)):\n            if (nr, nc) in parent:\n                parent[find((r, c))] = find((nr, nc))\n    sizes = {}\n    for cell in parent:\n        root = find(cell)\n        sizes[root] = sizes.get(root, 0) + 1\n    return max(sizes.values(), default=0)\n",
+  "random_input": "def random_input(rng):\n    rows, columns = rng.randint(1, 5), rng.randint(1, 5)\n    return {'grid': [[1 if rng.random() < 0.5 else 0 for _ in range(columns)] for _ in range(rows)]}\n",
+  "level": "mid",
+  "category": "Graphs",
+  "source_name": "Max Area of Island"
+}

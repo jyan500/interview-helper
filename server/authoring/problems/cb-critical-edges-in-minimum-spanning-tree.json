@@ -1,0 +1,73 @@
+{
+  "slug": "cb-critical-edges-in-minimum-spanning-tree",
+  "title": "Critical Edges of a Minimum Spanning Tree",
+  "text": "A connected weighted undirected graph has n nodes labeled 0 to n - 1, and edges[i] = [a, b, weight]. A minimum spanning tree connects every node with the smallest total weight. An edge is critical if removing it from the graph makes the minimum total weight larger (or disconnects the graph). An edge is pseudo-critical if it is in at least one minimum spanning tree but is not critical. Return [critical edge indices, pseudo-critical edge indices], each list sorted in increasing order.",
+  "signature": "findCriticalAndPseudoCriticalEdges(n: integer, edges: list of triples [a, b, weight]) -> pair of lists of integers",
+  "constraints": [
+    "2 <= n <= 100",
+    "1 <= edges.length <= 200",
+    "1 <= weight <= 1000",
+    "The graph is connected, with no repeated edges and no self-loops"
+  ],
+  "examples": [
+    {
+      "input": {
+        "n": 3,
+        "edges": [
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            2,
+            2
+          ],
+          [
+            0,
+            2,
+            3
+          ]
+        ]
+      },
+      "explanation": "Every minimum tree uses the edges weighing 1 and 2, and never the one weighing 3."
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            2,
+            1
+          ],
+          [
+            2,
+            3,
+            1
+          ],
+          [
+            0,
+            3,
+            1
+          ]
+        ]
+      },
+      "explanation": "Any three of the four equal edges form a minimum tree, so all are pseudo-critical."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(n, edges):\n    parent = list(range(n))\n    def find(x):\n        while parent[x] != x:\n            x = parent[x]\n        return x\n    for a, b, w in edges:\n        parent[find(a)] = find(b)\n    return '' if len({find(i) for i in range(n)}) == 1 else 'graph is not connected'\n",
+  "solve": "def solve(n, edges):\n    order = sorted(range(len(edges)), key=lambda i: edges[i][2])\n    def mst(skip=None, force=None):\n        parent = list(range(n))\n        def find(x):\n            while parent[x] != x:\n                parent[x] = parent[parent[x]]\n                x = parent[x]\n            return x\n        total, joined = 0, 0\n        if force is not None:\n            a, b, w = edges[force]\n            parent[find(a)] = find(b)\n            total, joined = w, 1\n        for i in order:\n            if i == skip:\n                continue\n            a, b, w = edges[i]\n            if find(a) != find(b):\n                parent[find(a)] = find(b)\n                total += w\n                joined += 1\n        return total if joined == n - 1 else float('inf')\n    best = mst()\n    critical, pseudo = [], []\n    for i in range(len(edges)):\n        if mst(skip=i) > best:\n            critical.append(i)\n        elif mst(force=i) == best:\n            pseudo.append(i)\n    return [critical, pseudo]\n",
+  "brute": "from itertools import combinations\n\ndef solve(n, edges):\n    def spans(chosen):\n        parent = list(range(n))\n        def find(x):\n            while parent[x] != x:\n                x = parent[x]\n            return x\n        for i in chosen:\n            a, b, _ = edges[i]\n            if find(a) == find(b):\n                return False\n            parent[find(a)] = find(b)\n        return True\n    trees = [c for c in combinations(range(len(edges)), n - 1) if spans(c)]\n    weight = lambda t: sum(edges[i][2] for i in t)\n    best = min(weight(t) for t in trees)\n    minimum = [set(t) for t in trees if weight(t) == best]\n    critical = [i for i in range(len(edges)) if all(i in t for t in minimum)]\n    pseudo = [i for i in range(len(edges)) if i not in critical and any(i in t for t in minimum)]\n    return [critical, pseudo]\n",
+  "random_input": "def random_input(rng):\n    n = rng.randint(2, 5)\n    edges = {(rng.randrange(i), i): rng.randint(1, 3) for i in range(1, n)}\n    for _ in range(rng.randint(0, 3)):\n        a, b = sorted(rng.sample(range(n), 2))\n        edges.setdefault((a, b), rng.randint(1, 3))\n    return {'n': n, 'edges': [[a, b, w] for (a, b), w in edges.items()]}\n",
+  "level": "senior",
+  "category": "Advanced Graphs",
+  "source_name": "Find Critical and Pseudo Critical Edges in Minimum Spanning Tree"
+}

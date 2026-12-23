@@ -1,0 +1,31 @@
+{
+  "slug": "cb-valid-parenthesis-string",
+  "title": "Brackets With Wildcards",
+  "text": "s contains '(', ')' and '*'. Each '*' can stand for '(', for ')', or for nothing. Return true if some choice for the stars makes s a valid bracket string (every '(' closed by a later ')', and every ')' closing an earlier '('), and false otherwise.",
+  "signature": "checkValidString(s: string) -> boolean",
+  "constraints": [
+    "1 <= s.length <= 100",
+    "s contains only '(', ')' and '*'"
+  ],
+  "examples": [
+    {
+      "input": {
+        "s": "((*)"
+      },
+      "explanation": "Reading the star as ')' closes both brackets."
+    },
+    {
+      "input": {
+        "s": "(*)("
+      },
+      "explanation": "Nothing after the last '(' can close it."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(s):\n    low = high = 0\n    for character in s:\n        if character == '(':\n            low, high = low + 1, high + 1\n        elif character == ')':\n            low, high = low - 1, high - 1\n        else:\n            low, high = low - 1, high + 1\n        if high < 0:\n            return False\n        low = max(low, 0)\n    return low == 0\n",
+  "brute": "from itertools import product\n\ndef solve(s):\n    stars = [i for i, c in enumerate(s) if c == '*']\n    for choice in product(('(', ')', ''), repeat=len(stars)):\n        chars = list(s)\n        for i, c in zip(stars, choice):\n            chars[i] = c\n        depth = 0\n        for c in chars:\n            depth += 1 if c == '(' else -1 if c == ')' else 0\n            if depth < 0:\n                break\n        else:\n            if depth == 0:\n                return True\n    return False\n",
+  "random_input": "def random_input(rng):\n    return {'s': ''.join(rng.choice('()*') for _ in range(rng.randint(1, 8)))}\n",
+  "level": "mid",
+  "category": "Greedy",
+  "source_name": "Valid Parenthesis String"
+}

@@ -1,0 +1,31 @@
+{
+  "slug": "cb-combinations-of-a-phone-number",
+  "title": "Phone Keypad Letter Combinations",
+  "text": "On a phone keypad, 2 is abc, 3 is def, 4 is ghi, 5 is jkl, 6 is mno, 7 is pqrs, 8 is tuv and 9 is wxyz. Given a string of digits from 2 to 9, return every string formed by choosing one letter for each digit, in order. Return them in any order, and return an empty list for an empty input.",
+  "signature": "letterCombinations(digits: string) -> list of strings",
+  "constraints": [
+    "0 <= digits.length <= 4",
+    "Each digit is from 2 to 9"
+  ],
+  "examples": [
+    {
+      "input": {
+        "digits": "34"
+      },
+      "explanation": "Each of d, e and f pairs with each of g, h and i: 9 strings."
+    },
+    {
+      "input": {
+        "digits": ""
+      },
+      "explanation": "No digits gives no strings."
+    }
+  ],
+  "compare": "unordered",
+  "solve": "def solve(digits):\n    letters = {'2': 'abc', '3': 'def', '4': 'ghi', '5': 'jkl', '6': 'mno', '7': 'pqrs', '8': 'tuv', '9': 'wxyz'}\n    if not digits:\n        return []\n    result = ['']\n    for digit in digits:\n        result = [prefix + letter for prefix in result for letter in letters[digit]]\n    return result\n",
+  "brute": "from itertools import product\n\ndef solve(digits):\n    letters = {'2': 'abc', '3': 'def', '4': 'ghi', '5': 'jkl', '6': 'mno', '7': 'pqrs', '8': 'tuv', '9': 'wxyz'}\n    if not digits:\n        return []\n    return [''.join(p) for p in product(*(letters[d] for d in digits))]\n",
+  "random_input": "def random_input(rng):\n    return {'digits': ''.join(rng.choice('23456789') for _ in range(rng.randint(0, 3)))}\n",
+  "level": "mid",
+  "category": "Backtracking",
+  "source_name": "Letter Combinations of a Phone Number"
+}

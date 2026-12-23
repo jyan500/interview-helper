@@ -1,0 +1,46 @@
+{
+  "slug": "cb-4sum",
+  "title": "Quadruplets Reaching a Target",
+  "text": "Given a list nums and a target, return every distinct set of four values, taken from four different positions, that adds up to target. Quadruplets with the same values count as the same, so list each only once. Return them in any order, with the values inside each in any order.",
+  "signature": "fourSum(nums: list of integers, target: integer) -> list of lists of four integers",
+  "constraints": [
+    "1 <= nums.length <= 200",
+    "-10^9 <= nums[i], target <= 10^9"
+  ],
+  "examples": [
+    {
+      "input": {
+        "nums": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "target": 8
+      },
+      "explanation": "Four of the 2s add up to 8, and that set of values counts once."
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          -1,
+          0
+        ],
+        "target": 6
+      },
+      "explanation": "Leaving out a pair that adds up to 3 (-1 and 4, 0 and 3, or 1 and 2) leaves four values adding up to 6."
+    }
+  ],
+  "compare": "unordered_nested",
+  "solve": "def solve(nums, target):\n    ordered = sorted(nums)\n    n = len(ordered)\n    found = []\n    for a in range(n - 3):\n        if a and ordered[a] == ordered[a - 1]:\n            continue\n        for b in range(a + 1, n - 2):\n            if b > a + 1 and ordered[b] == ordered[b - 1]:\n                continue\n            left, right = b + 1, n - 1\n            while left < right:\n                total = ordered[a] + ordered[b] + ordered[left] + ordered[right]\n                if total < target:\n                    left += 1\n                elif total > target:\n                    right -= 1\n                else:\n                    found.append([ordered[a], ordered[b], ordered[left], ordered[right]])\n                    left += 1\n                    while left < right and ordered[left] == ordered[left - 1]:\n                        left += 1\n                    right -= 1\n    return found\n",
+  "brute": "from itertools import combinations\n\ndef solve(nums, target):\n    return [list(q) for q in {tuple(sorted(c)) for c in combinations(nums, 4) if sum(c) == target}]\n",
+  "random_input": "def random_input(rng):\n    return {'nums': [rng.randint(-3, 3) for _ in range(rng.randint(1, 8))], 'target': rng.randint(-4, 4)}\n",
+  "level": "mid",
+  "category": "Two Pointers",
+  "source_name": "4Sum"
+}

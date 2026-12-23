@@ -1,0 +1,44 @@
+{
+  "slug": "cb-partition-to-k-equal-sum-subsets",
+  "title": "Split Into K Equal-Sum Groups",
+  "text": "Given a list nums and an integer k, return true if nums can be divided into k non-empty groups with equal sums, using every value in exactly one group, and false otherwise.",
+  "signature": "canSplitEqually(nums: list of integers, k: integer) -> boolean",
+  "constraints": [
+    "1 <= k <= nums.length <= 16",
+    "1 <= nums[i] <= 10^4"
+  ],
+  "examples": [
+    {
+      "input": {
+        "nums": [
+          2,
+          1,
+          4,
+          5,
+          6
+        ],
+        "k": 3
+      },
+      "explanation": "The total is 18, and 6, 1 + 5 and 2 + 4 each make 6."
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "k": 3
+      },
+      "explanation": "The total, 10, can't be split into 3 equal parts."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(nums, k):\n    total = sum(nums)\n    if total % k:\n        return False\n    target = total // k\n    ordered = sorted(nums, reverse=True)\n    if ordered[0] > target:\n        return False\n    groups = [0] * k\n    def place(i):\n        if i == len(ordered):\n            return True\n        tried = set()\n        for g in range(k):\n            if groups[g] + ordered[i] <= target and groups[g] not in tried:\n                tried.add(groups[g])\n                groups[g] += ordered[i]\n                if place(i + 1):\n                    return True\n                groups[g] -= ordered[i]\n        return False\n    return place(0)\n",
+  "brute": "from itertools import product\n\ndef solve(nums, k):\n    for assignment in product(range(k), repeat=len(nums)):\n        if len(set(assignment)) != k:\n            continue\n        sums = [0] * k\n        for value, g in zip(nums, assignment):\n            sums[g] += value\n        if len(set(sums)) == 1:\n            return True\n    return False\n",
+  "random_input": "def random_input(rng):\n    nums = [rng.randint(1, 5) for _ in range(rng.randint(1, 7))]\n    return {'nums': nums, 'k': rng.randint(1, min(3, len(nums)))}\n",
+  "level": "mid",
+  "category": "Backtracking",
+  "source_name": "Partition to K Equal Sum Subsets"
+}

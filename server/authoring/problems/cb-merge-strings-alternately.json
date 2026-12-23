@@ -1,0 +1,33 @@
+{
+  "slug": "cb-merge-strings-alternately",
+  "title": "Interleave Two Words",
+  "text": "Given two strings word1 and word2, build a new string by taking letters alternately from each, starting with word1. When one string runs out of letters, append the rest of the other. Return the result.",
+  "signature": "interleave(word1: string, word2: string) -> string",
+  "constraints": [
+    "1 <= word1.length, word2.length <= 100",
+    "Both contain only lowercase English letters"
+  ],
+  "examples": [
+    {
+      "input": {
+        "word1": "abc",
+        "word2": "pqr"
+      },
+      "explanation": "a, p, b, q, c, r alternate evenly."
+    },
+    {
+      "input": {
+        "word1": "ab",
+        "word2": "pqrs"
+      },
+      "explanation": "After a, p, b, q the first word is used up, so rs is added at the end."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(word1, word2):\n    letters = []\n    i = j = 0\n    while i < len(word1) or j < len(word2):\n        if i < len(word1):\n            letters.append(word1[i])\n            i += 1\n        if j < len(word2):\n            letters.append(word2[j])\n            j += 1\n    return ''.join(letters)\n",
+  "brute": "def solve(word1, word2):\n    common = min(len(word1), len(word2))\n    return ''.join(a + b for a, b in zip(word1, word2)) + word1[common:] + word2[common:]\n",
+  "random_input": "def random_input(rng):\n    return {'word1': ''.join(rng.choice('abc') for _ in range(rng.randint(1, 5))),\n            'word2': ''.join(rng.choice('xyz') for _ in range(rng.randint(1, 5)))}\n",
+  "level": "entry",
+  "category": "Two Pointers",
+  "source_name": "Merge Strings Alternately"
+}

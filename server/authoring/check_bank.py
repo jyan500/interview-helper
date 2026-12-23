@@ -4,6 +4,12 @@ Each problem file holds the statement, two example INPUTS and their explanations
     solve         the optimal solution; it computes every example's result (no result is ever typed in)
     brute         an obviously correct, slow solution
     random_input  def random_input(rng): returns one small valid input as a dict of arguments
+    validate      only with "compare": "validate", for a problem with several correct answers:
+                  def validate(answer, **arguments) -> str, "" when answer is correct for the input, else why not.
+                  Every solution's answer (solve, brute, the blind reader's) must pass it, instead of matching solve.
+    check_input   optional: def check_input(**arguments) -> str, "" when the input keeps the problem's constraints,
+                  else why not. Run on the examples and the random inputs, so a hand-written example can't break the
+                  rules its own statement sets (a 3 by 3 grid "holding 0 to 8 once" once had a 9 in it).
     diagram       optional: def diagram(**arguments) -> str, an ASCII picture of an example, drawn from its input by
                   code (drawing.py's helpers are available) so it can't disagree with it. Drawn for the examples
                   listed in "diagram_examples" (0-based) and shown under each one's explanation.
@@ -46,9 +52,10 @@ TIMEOUT_SECONDS = 120
 EXAMPLE_COUNT = 2
 # draw_tree / draw_grid, available to every problem's diagram function
 DRAWING_HELPERS = (HERE / "drawing.py").read_text(encoding="utf-8")
-# How two results are compared: "exact", "unordered" (a list in any order), or "unordered_nested" (a list of lists,
-# both levels in any order, e.g. groups of anagrams).
-COMPARE_MODES = {"exact", "unordered", "unordered_nested"}
+# How two results are compared: "exact", "unordered" (a list in any order), "unordered_nested" (a list of lists,
+# both levels in any order, e.g. groups of anagrams), or "validate" (several correct answers: each solution's answer
+# must pass the problem's own validate function).
+COMPARE_MODES = {"exact", "unordered", "unordered_nested", "validate"}
 REQUIRED_KEYS = {"slug", "title", "level", "category", "source_name", "text", "signature", "constraints",
                  "examples", "solve", "brute", "random_input", "compare"}
 
@@ -78,7 +85,9 @@ solve = load(job["solve"], "solve")
 draw = load(job["helpers"] + "\\n" + job["diagram"], "diagram") if job["diagram"] else None
 others = {name: load(code, "solve") for name, code in job["others"].items()}
 mode = job["compare"]
-report = {"results": [], "mismatch": None, "cases": 0, "diagrams": []}
+validate = load(job["validate"], "validate") if mode == "validate" else None
+check_input = load(job["check_input"], "check_input") if job["check_input"] else None
+report = {"results": [], "mismatch": None, "bad_input": None, "cases": 0, "diagrams": []}
 
 # 1. the examples: solve's result is THE result
 cases = [("example %d" % (i + 1), arguments) for i, arguments in enumerate(job["examples"])]
@@ -92,12 +101,27 @@ rng = random.Random(job["seed"])
 cases += [("random input", make_input(rng)) for _ in range(job["random_cases"])]
 
 for label, arguments in cases:
-    expected = normalize(call(solve, arguments), mode)
-    for name, other in others.items():
-        got = normalize(call(other, arguments), mode)
-        if got != expected:
-            report["mismatch"] = {"case": label, "input": arguments, "solve": expected, "other": name, "got": got}
+    if check_input:
+        why = check_input(**copy.deepcopy(arguments))
+        if why:
+            report["bad_input"] = {"case": label, "input": arguments, "why": why}
             break
+    if validate:
+        # several correct answers: each solution's own answer must be one of them
+        for name, function in [("solve", solve), *others.items()]:
+            answer = call(function, arguments)
+            why = validate(copy.deepcopy(answer), **copy.deepcopy(arguments))
+            if why:
+                report["mismatch"] = {"case": label, "input": arguments, "solve": "(any correct answer)",
+                                      "other": name, "got": answer, "why": why}
+                break
+    else:
+        expected = normalize(call(solve, arguments), mode)
+        for name, other in others.items():
+            got = normalize(call(other, arguments), mode)
+            if got != expected:
+                report["mismatch"] = {"case": label, "input": arguments, "solve": expected, "other": name, "got": got}
+                break
     report["cases"] += 1
     if report["mismatch"]:
         break
@@ -111,6 +135,9 @@ def run_problem(problem: dict, others: dict[str, str]) -> dict:
     pieces = [("solve", problem["solve"]), ("random_input", problem["random_input"]), *others.items()]
     if problem.get("diagram"):
         pieces += [("diagram", problem["diagram"]), ("drawing helpers", DRAWING_HELPERS)]
+    for key in ("validate", "check_input"):
+        if problem.get(key):
+            pieces.append((key, problem[key]))
     for name, code in pieces:
         unsafe = find_unsafe(code)
         if unsafe:
@@ -121,7 +148,8 @@ def run_problem(problem: dict, others: dict[str, str]) -> dict:
     job = json.dumps({"solve": problem["solve"], "others": others, "random_input": problem["random_input"],
                       "examples": [example["input"] for example in problem["examples"]],
                       "compare": problem["compare"], "seed": problem["slug"], "random_cases": RANDOM_CASES,
-                      "diagram": problem.get("diagram", ""), "helpers": DRAWING_HELPERS, "diagram_examples": problem.get("diagram_examples", [])})
+                      "diagram": problem.get("diagram", ""), "helpers": DRAWING_HELPERS,
+                      "validate": problem.get("validate", ""), "check_input": problem.get("check_input", ""), "diagram_examples": problem.get("diagram_examples", [])})
     # the base interpreter, as in evals/run_code.py, so a timeout stops the process that runs the code
     interpreter = getattr(sys, "_base_executable", sys.executable)
     with tempfile.TemporaryDirectory() as empty_dir:
@@ -159,6 +187,8 @@ def check_problem(problem: dict) -> dict:
         return {"failures": [f"missing keys: {sorted(missing)}"], "warnings": [], "results": [], "cases": 0}
     if problem["compare"] not in COMPARE_MODES:
         failures.append(f"unknown compare mode {problem['compare']!r}")
+    if (problem["compare"] == "validate") != bool(problem.get("validate")):
+        failures.append('a validate function goes with "compare": "validate", and only with it')
     if len(problem["examples"]) != EXAMPLE_COUNT:
         failures.append(f"{len(problem['examples'])} examples, not {EXAMPLE_COUNT}")
 
@@ -177,10 +207,17 @@ def check_problem(problem: dict) -> dict:
     if "error" in report:
         failures.append(f"code didn't run: {report['error']}")
         return {"failures": failures, "warnings": warnings, "results": [], "cases": 0}
+    if report["bad_input"]:
+        b = report["bad_input"]
+        failures.append(f"{b['case']} breaks the problem's constraints ({b['why']}): {json.dumps(b['input'])}")
     if report["mismatch"]:
         m = report["mismatch"]
-        failures.append(f"{m['other']} disagrees with solve on {m['case']} {json.dumps(m['input'])}: "
-                        f"solve {json.dumps(m['solve'])}, {m['other']} {json.dumps(m['got'])}")
+        if "why" in m:
+            failures.append(f"{m['other']} gave an incorrect answer on {m['case']} {json.dumps(m['input'])}: "
+                            f"{json.dumps(m['got'])} ({m['why']})")
+        else:
+            failures.append(f"{m['other']} disagrees with solve on {m['case']} {json.dumps(m['input'])}: "
+                            f"solve {json.dumps(m['solve'])}, {m['other']} {json.dumps(m['got'])}")
 
     # 3. the explanations, against the computed results
     for i, (example, result) in enumerate(zip(problem["examples"], report["results"]), start=1):
@@ -287,6 +324,22 @@ def self_test() -> None:
     rambling = dict(good, examples=[{"input": {"nums": [2, 7, 11], "target": 9},
                                      "explanation": "2 + 11? Wait, no: 2 + 7 = 9."}, good["examples"][1]])
     assert any("rambles" in f for f in check_problem(rambling)["failures"])
+    # several correct answers: any pair of positions adding up to target
+    any_pair = dict(good, compare="validate", constraints=["At least one pair adds up to target."],
+                    validate="def validate(answer, nums, target):\n    i, j = answer\n"
+                             "    if not (0 <= i < j < len(nums)):\n        return 'not two increasing positions'\n"
+                             "    return '' if nums[i] + nums[j] == target else 'they do not add up to target'",
+                    brute=good["brute"].replace("for i in range(len(nums)):", "for i in reversed(range(len(nums))):"))
+    assert not check_problem(any_pair)["failures"], check_problem(any_pair)["failures"]
+    wrong_pair = dict(any_pair, brute="def solve(nums, target):\n    return [0, 1]")
+    assert any("incorrect answer" in f for f in check_problem(wrong_pair)["failures"]), "invalid answer not caught"
+    # an example that breaks the statement's own rules
+    checked_input = dict(good, check_input="def check_input(nums, target):\n"
+                                           "    return '' if all(-50 <= n <= 50 for n in nums) else 'value out of range'")
+    assert not check_problem(checked_input)["failures"], check_problem(checked_input)["failures"]
+    bad_example = dict(checked_input, examples=[good["examples"][0], {"input": {"nums": [3, 99], "target": 102},
+                                                                      "explanation": "3 + 99 = 102."}])
+    assert any("breaks the problem's constraints" in f for f in check_problem(bad_example)["failures"])
     unsupported = unsupported_numbers("Values 2 and 8 add up to 9.", {"nums": [2, 7], "target": 9}, [0, 1])
     assert unsupported == ["8"], unsupported
     assert "refused" in run_problem(dict(good, solve="import os\ndef solve(nums, target): return 0"), {})["error"]

@@ -1,0 +1,90 @@
+{
+  "slug": "cb-range-sum-query-2d-immutable",
+  "title": "Rectangle Sums in a Matrix",
+  "text": "Design a class NumMatrix. NumMatrix(matrix) stores a matrix that never changes. sumRegion(row1, col1, row2, col2) returns the sum of the values in the rectangle from (row1, col1) to (row2, col2), including both corners. Each sumRegion call should take O(1) time.",
+  "signature": "class NumMatrix { NumMatrix(matrix: list of lists of integers); sumRegion(row1, col1, row2, col2: integers) -> integer }",
+  "constraints": [
+    "The examples list the calls in order as operations, with each call's arguments in arguments; the first operation creates the object, and the result lists every call's return value, null when it returns nothing",
+    "1 <= rows, columns <= 200",
+    "-10^4 <= matrix[r][c] <= 10^4",
+    "0 <= row1 <= row2 < rows and 0 <= col1 <= col2 < columns",
+    "At most 10^4 sumRegion calls"
+  ],
+  "examples": [
+    {
+      "input": {
+        "operations": [
+          "NumMatrix",
+          "sumRegion",
+          "sumRegion"
+        ],
+        "arguments": [
+          [
+            [
+              [
+                1,
+                2,
+                3
+              ],
+              [
+                4,
+                5,
+                6
+              ],
+              [
+                7,
+                8,
+                9
+              ]
+            ]
+          ],
+          [
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            2,
+            2
+          ]
+        ]
+      },
+      "explanation": "The top-left 2 by 2 block adds to 1 + 2 + 4 + 5 = 12, and the bottom-right one to 5 + 6 + 8 + 9 = 28."
+    },
+    {
+      "input": {
+        "operations": [
+          "NumMatrix",
+          "sumRegion"
+        ],
+        "arguments": [
+          [
+            [
+              [
+                -3
+              ]
+            ]
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "explanation": "A single cell's rectangle is just that value."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(operations, arguments):\n    matrix = arguments[0][0]\n    rows, columns = len(matrix), len(matrix[0])\n    for r1, c1, r2, c2 in arguments[1:]:\n        if not (0 <= r1 <= r2 < rows and 0 <= c1 <= c2 < columns):\n            return 'rectangle out of range'\n    return ''\n",
+  "solve": "class NumMatrix:\n    def __init__(self, matrix):\n        rows, columns = len(matrix), len(matrix[0])\n        self.prefix = [[0] * (columns + 1) for _ in range(rows + 1)]\n        for r in range(rows):\n            for c in range(columns):\n                self.prefix[r + 1][c + 1] = (matrix[r][c] + self.prefix[r][c + 1] + self.prefix[r + 1][c]\n                                             - self.prefix[r][c])\n\n    def sumRegion(self, row1, col1, row2, col2):\n        p = self.prefix\n        return p[row2 + 1][col2 + 1] - p[row1][col2 + 1] - p[row2 + 1][col1] + p[row1][col1]\n\ndef solve(operations, arguments):\n    grid = NumMatrix(*arguments[0])\n    return [None] + [grid.sumRegion(*args) for args in arguments[1:]]\n",
+  "brute": "def solve(operations, arguments):\n    matrix = arguments[0][0]\n    return [None] + [sum(matrix[r][c] for r in range(r1, r2 + 1) for c in range(c1, c2 + 1))\n                     for r1, c1, r2, c2 in arguments[1:]]\n",
+  "random_input": "def random_input(rng):\n    rows, columns = rng.randint(1, 4), rng.randint(1, 4)\n    matrix = [[rng.randint(-5, 5) for _ in range(columns)] for _ in range(rows)]\n    operations, arguments = ['NumMatrix'], [[matrix]]\n    for _ in range(rng.randint(1, 4)):\n        r1, r2 = sorted(rng.randrange(rows) for _ in range(2))\n        c1, c2 = sorted(rng.randrange(columns) for _ in range(2))\n        operations.append('sumRegion')\n        arguments.append([r1, c1, r2, c2])\n    return {'operations': operations, 'arguments': arguments}\n",
+  "level": "mid",
+  "category": "Arrays & Hashing",
+  "source_name": "Range Sum Query 2D Immutable"
+}

@@ -1,0 +1,41 @@
+{
+  "slug": "cb-jump-game-ii",
+  "title": "Fewest Jumps to the End",
+  "text": "You start at index 0 of a list nums. From index i you may jump forward any number of positions from 1 up to nums[i]. The last index can always be reached. Return the fewest jumps needed to reach it.",
+  "signature": "minJumps(nums: list of integers) -> integer",
+  "constraints": [
+    "1 <= nums.length <= 10^4",
+    "0 <= nums[i] <= 1000",
+    "The last index is reachable"
+  ],
+  "examples": [
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          1,
+          1,
+          1
+        ]
+      },
+      "explanation": "Jump to index 1, then 2 ahead to index 3, then to the last index: 3 jumps."
+    },
+    {
+      "input": {
+        "nums": [
+          0
+        ]
+      },
+      "explanation": "You already stand on the last index."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(nums):\n    farthest = 0\n    for i, jump in enumerate(nums):\n        if i > farthest:\n            return 'the last index is not reachable'\n        farthest = max(farthest, i + jump)\n    return ''\n",
+  "solve": "def solve(nums):\n    jumps = current_end = farthest = 0\n    for i in range(len(nums) - 1):\n        farthest = max(farthest, i + nums[i])\n        if i == current_end:\n            jumps += 1\n            current_end = farthest\n    return jumps\n",
+  "brute": "def solve(nums):\n    n = len(nums)\n    fewest = [0] + [None] * (n - 1)\n    for i in range(n):\n        if fewest[i] is None:\n            continue\n        for step in range(1, nums[i] + 1):\n            if i + step < n and (fewest[i + step] is None or fewest[i] + 1 < fewest[i + step]):\n                fewest[i + step] = fewest[i] + 1\n    return fewest[-1]\n",
+  "random_input": "def random_input(rng):\n    while True:\n        nums = [rng.randint(0, 3) for _ in range(rng.randint(1, 9))]\n        farthest, ok = 0, True\n        for i, jump in enumerate(nums):\n            if i > farthest:\n                ok = False\n                break\n            farthest = max(farthest, i + jump)\n        if ok:\n            return {'nums': nums}\n",
+  "level": "mid",
+  "category": "Greedy",
+  "source_name": "Jump Game II"
+}

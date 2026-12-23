@@ -1,0 +1,80 @@
+{
+  "slug": "cb-evaluate-division",
+  "title": "Evaluate Division Queries",
+  "text": "Each equations[i] = [a, b] with values[i] = v means a / b = v, where a and b are variable names. For each query [c, d], return the value of c / d if the equations determine it, or -1.0 if they don't (including when c or d never appears in the equations). Return the answers in order, each rounded to 5 decimal places.",
+  "signature": "calcEquation(equations: list of pairs of strings, values: list of numbers, queries: list of pairs of strings) -> list of numbers",
+  "constraints": [
+    "1 <= equations.length <= 20",
+    "values.length == equations.length",
+    "0.0 < values[i] <= 20.0",
+    "1 <= queries.length <= 20",
+    "Variable names are short strings of lowercase letters and digits",
+    "The equations never contradict each other"
+  ],
+  "examples": [
+    {
+      "input": {
+        "equations": [
+          [
+            "x",
+            "y"
+          ],
+          [
+            "y",
+            "z"
+          ]
+        ],
+        "values": [
+          4.0,
+          0.5
+        ],
+        "queries": [
+          [
+            "x",
+            "z"
+          ],
+          [
+            "z",
+            "x"
+          ],
+          [
+            "x",
+            "w"
+          ]
+        ]
+      },
+      "explanation": "x / z = (x / y) * (y / z) = 4 * 0.5 = 2, z / x is its inverse, and w never appears."
+    },
+    {
+      "input": {
+        "equations": [
+          [
+            "p",
+            "q"
+          ]
+        ],
+        "values": [
+          3.0
+        ],
+        "queries": [
+          [
+            "q",
+            "p"
+          ],
+          [
+            "p",
+            "p"
+          ]
+        ]
+      },
+      "explanation": "q / p is 1 / 3, rounded to 0.33333, and p / p is 1."
+    }
+  ],
+  "compare": "exact",
+  "solve": "from collections import deque\n\ndef solve(equations, values, queries):\n    edges = {}\n    for (a, b), value in zip(equations, values):\n        edges.setdefault(a, []).append((b, value))\n        edges.setdefault(b, []).append((a, 1 / value))\n    answers = []\n    for c, d in queries:\n        if c not in edges or d not in edges:\n            answers.append(-1.0)\n            continue\n        found = -1.0\n        queue, seen = deque([(c, 1.0)]), {c}\n        while queue:\n            node, product = queue.popleft()\n            if node == d:\n                found = product\n                break\n            for nxt, value in edges[node]:\n                if nxt not in seen:\n                    seen.add(nxt)\n                    queue.append((nxt, product * value))\n        answers.append(round(found, 5))\n    return answers\n",
+  "brute": "def solve(equations, values, queries):\n    names = sorted({name for pair in equations for name in pair})\n    ratio = {(a, a): 1.0 for a in names}\n    for (a, b), value in zip(equations, values):\n        ratio[(a, b)] = value\n        ratio[(b, a)] = 1 / value\n    for middle in names:\n        for a in names:\n            for b in names:\n                if (a, middle) in ratio and (middle, b) in ratio and (a, b) not in ratio:\n                    ratio[(a, b)] = ratio[(a, middle)] * ratio[(middle, b)]\n    return [round(ratio.get((c, d), -1.0), 5) for c, d in queries]\n",
+  "random_input": "def random_input(rng):\n    names = ['a', 'b', 'c', 'd', 'e']\n    weight = {name: rng.choice([1, 2, 3, 4, 6]) for name in names}\n    equations, values = [], []\n    for _ in range(rng.randint(1, 4)):\n        a, b = rng.sample(names, 2)\n        equations.append([a, b])\n        values.append(weight[a] / weight[b])\n    queries = [[rng.choice(names + ['z']), rng.choice(names + ['z'])] for _ in range(rng.randint(1, 4))]\n    return {'equations': equations, 'values': values, 'queries': queries}\n",
+  "level": "mid",
+  "category": "Graphs",
+  "source_name": "Evaluate Division"
+}

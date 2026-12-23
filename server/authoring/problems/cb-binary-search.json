@@ -1,0 +1,45 @@
+{
+  "slug": "cb-binary-search",
+  "title": "Find in a Sorted List",
+  "text": "Given a list nums of distinct integers sorted in increasing order and an integer target, return the index of target in nums, or -1 if it is not there. Your solution must run in O(log n) time.",
+  "signature": "findIndex(nums: list of integers, target: integer) -> integer",
+  "constraints": [
+    "1 <= nums.length <= 10^4",
+    "-10^4 <= nums[i], target <= 10^4",
+    "nums is sorted in increasing order with no duplicates"
+  ],
+  "examples": [
+    {
+      "input": {
+        "nums": [
+          -4,
+          1,
+          3,
+          7,
+          10
+        ],
+        "target": 7
+      },
+      "explanation": "7 is at index 3."
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          5,
+          8
+        ],
+        "target": 4
+      },
+      "explanation": "4 is not in the list."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(nums, target):\n    return '' if all(a < b for a, b in zip(nums, nums[1:])) else 'nums is not strictly increasing'\n",
+  "solve": "def solve(nums, target):\n    low, high = 0, len(nums) - 1\n    while low <= high:\n        middle = (low + high) // 2\n        if nums[middle] == target:\n            return middle\n        if nums[middle] < target:\n            low = middle + 1\n        else:\n            high = middle - 1\n    return -1\n",
+  "brute": "def solve(nums, target):\n    return nums.index(target) if target in nums else -1\n",
+  "random_input": "def random_input(rng):\n    return {'nums': sorted(rng.sample(range(-15, 15), rng.randint(1, 8))), 'target': rng.randint(-16, 16)}\n",
+  "level": "entry",
+  "category": "Binary Search",
+  "source_name": "Binary Search"
+}

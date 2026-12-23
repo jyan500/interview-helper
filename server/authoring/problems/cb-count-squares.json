@@ -1,0 +1,98 @@
+{
+  "slug": "cb-count-squares",
+  "title": "Count Squares From Points",
+  "text": "Design a class DetectSquares. DetectSquares() starts empty. add(point) stores a point [x, y]; duplicate points are allowed and count separately. count(point) returns the number of ways to choose three stored points that, together with the query point, form an axis-aligned square with positive area.",
+  "signature": "class DetectSquares { DetectSquares(); add(point: pair of integers); count(point: pair of integers) -> integer }",
+  "constraints": [
+    "The examples list the calls in order as operations, with each call's arguments in arguments; the first operation creates the object, and the result lists every call's return value, null when it returns nothing",
+    "0 <= x, y <= 1000",
+    "At most 3000 calls"
+  ],
+  "examples": [
+    {
+      "input": {
+        "operations": [
+          "DetectSquares",
+          "add",
+          "add",
+          "add",
+          "count",
+          "add",
+          "count"
+        ],
+        "arguments": [
+          [],
+          [
+            [
+              3,
+              10
+            ]
+          ],
+          [
+            [
+              11,
+              2
+            ]
+          ],
+          [
+            [
+              3,
+              2
+            ]
+          ],
+          [
+            [
+              11,
+              10
+            ]
+          ],
+          [
+            [
+              11,
+              2
+            ]
+          ],
+          [
+            [
+              11,
+              10
+            ]
+          ]
+        ]
+      },
+      "explanation": "The points (3, 10), (11, 2) and (3, 2) complete one square with (11, 10); a second copy of (11, 2) makes two ways."
+    },
+    {
+      "input": {
+        "operations": [
+          "DetectSquares",
+          "add",
+          "count"
+        ],
+        "arguments": [
+          [],
+          [
+            [
+              1,
+              1
+            ]
+          ],
+          [
+            [
+              1,
+              1
+            ]
+          ]
+        ]
+      },
+      "explanation": "A square needs positive area, so a point can't pair with itself."
+    }
+  ],
+  "compare": "exact",
+  "solve": "class DetectSquares:\n    def __init__(self):\n        self.counts = {}\n\n    def add(self, point):\n        key = tuple(point)\n        self.counts[key] = self.counts.get(key, 0) + 1\n\n    def count(self, point):\n        x, y = point\n        total = 0\n        for (px, py), times in self.counts.items():\n            if abs(px - x) == abs(py - y) and px != x:\n                total += times * self.counts.get((px, y), 0) * self.counts.get((x, py), 0)\n        return total\n\ndef solve(operations, arguments):\n    squares, results = DetectSquares(), [None]\n    for name, args in zip(operations[1:], arguments[1:]):\n        results.append(squares.add(*args) if name == 'add' else squares.count(*args))\n    return results\n",
+  "brute": "def solve(operations, arguments):\n    points, results = [], [None]\n    for name, args in zip(operations[1:], arguments[1:]):\n        if name == 'add':\n            points.append(tuple(args[0]))\n            results.append(None)\n            continue\n        qx, qy = args[0]\n        total = 0\n        for i, (ax, ay) in enumerate(points):\n            for j, (bx, by) in enumerate(points):\n                for k, (cx, cy) in enumerate(points):\n                    if len({i, j, k}) < 3:\n                        continue\n                    # a is diagonal from the query, b shares the query's y, c shares the query's x\n                    side = ax - qx\n                    if side != 0 and abs(side) == abs(ay - qy) and (bx, by) == (ax, qy) and (cx, cy) == (qx, ay):\n                        total += 1\n        results.append(total)\n    return results\n",
+  "random_input": "def random_input(rng):\n    operations, arguments = ['DetectSquares'], [[]]\n    for _ in range(rng.randint(1, 8)):\n        operations.append(rng.choice(['add', 'add', 'count']))\n        arguments.append([[rng.randint(0, 2), rng.randint(0, 2)]])\n    return {'operations': operations, 'arguments': arguments}\n",
+  "level": "mid",
+  "category": "Math & Geometry",
+  "source_name": "Detect Squares"
+}

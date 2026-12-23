@@ -1,0 +1,37 @@
+{
+  "slug": "cb-burst-balloons",
+  "title": "Burst Balloons for the Most Coins",
+  "text": "Balloons stand in a row, balloon i painted with nums[i]. Bursting balloon i earns its value times the values of its current left and right neighbors (a missing neighbor counts as 1), and then those neighbors become adjacent. Return the most coins you can earn by bursting all the balloons in the best order.",
+  "signature": "maxCoins(nums: list of integers) -> integer",
+  "constraints": [
+    "1 <= nums.length <= 300",
+    "0 <= nums[i] <= 100"
+  ],
+  "examples": [
+    {
+      "input": {
+        "nums": [
+          2,
+          3,
+          4
+        ]
+      },
+      "explanation": "Bursting 3 first earns 2 * 3 * 4 = 24, then 2 earns 1 * 2 * 4 = 8, then 4 earns 4, for 36."
+    },
+    {
+      "input": {
+        "nums": [
+          5
+        ]
+      },
+      "explanation": "The only balloon earns 1 * 5 * 1 = 5."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(nums):\n    values = [1] + nums + [1]\n    n = len(values)\n    best = [[0] * n for _ in range(n)]\n    for length in range(2, n):\n        for left in range(n - length):\n            right = left + length\n            best[left][right] = max(values[left] * values[k] * values[right] + best[left][k] + best[k][right]\n                                    for k in range(left + 1, right))\n    return best[0][n - 1]\n",
+  "brute": "from functools import lru_cache\n\ndef solve(nums):\n    @lru_cache(maxsize=None)\n    def best(remaining):\n        if not remaining:\n            return 0\n        result = 0\n        for i in range(len(remaining)):\n            left = remaining[i - 1] if i > 0 else 1\n            right = remaining[i + 1] if i + 1 < len(remaining) else 1\n            result = max(result, left * remaining[i] * right + best(remaining[:i] + remaining[i + 1:]))\n        return result\n    return best(tuple(nums))\n",
+  "random_input": "def random_input(rng):\n    return {'nums': [rng.randint(0, 6) for _ in range(rng.randint(1, 6))]}\n",
+  "level": "senior",
+  "category": "2-D Dynamic Programming",
+  "source_name": "Burst Balloons"
+}

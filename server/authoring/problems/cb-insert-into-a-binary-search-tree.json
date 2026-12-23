@@ -1,0 +1,43 @@
+{
+  "slug": "cb-insert-into-a-binary-search-tree",
+  "title": "Insert Into a Search Tree",
+  "text": "Given the root of a binary search tree (every node's left subtree holds smaller values and its right subtree larger ones) and a value val not already in it, insert val as a new leaf where a search for val would end: start at the root and go left when val is smaller, right when larger, until the child you need is missing. Return the root.",
+  "signature": "insertIntoBST(root: root node of a binary search tree, val: integer) -> root node of the tree",
+  "constraints": [
+    "The examples write a tree in level order, with null for a missing child, and the result the same way without trailing nulls",
+    "The tree has between 0 and 10^4 nodes",
+    "All values are different, and val is not in the tree"
+  ],
+  "examples": [
+    {
+      "input": {
+        "root": [
+          8,
+          3,
+          10
+        ],
+        "val": 4
+      },
+      "explanation": "4 is smaller than 8 and larger than 3, so it becomes 3's right child."
+    },
+    {
+      "input": {
+        "root": [],
+        "val": 5
+      },
+      "explanation": "The tree was empty, so 5 becomes the root."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(root, val):\n    return '' if val not in root else 'val is already in the tree'\n",
+  "diagram": "def diagram(root, **others):\n    return draw_tree(root)\n",
+  "diagram_examples": [
+    0
+  ],
+  "solve": "def build(values):\n    if not values or values[0] is None:\n        return None\n    root = [values[0], None, None]\n    present, slot, k = [root], 1, 0\n    while k < len(present) and slot < len(values):\n        for side in (1, 2):\n            if slot < len(values) and values[slot] is not None:\n                child = [values[slot], None, None]\n                present[k][side] = child\n                present.append(child)\n            slot += 1\n        k += 1\n    return root\n\ndef serialize(tree):\n    values, level = [], [tree]\n    while level:\n        next_level = []\n        for node in level:\n            if node is None:\n                values.append(None)\n            else:\n                values.append(node[0])\n                next_level += [node[1], node[2]]\n        level = next_level\n    while values and values[-1] is None:\n        values.pop()\n    return values\n\ndef solve(root, val):\n    tree = build(root)\n    if tree is None:\n        return [val]\n    node = tree\n    while True:\n        side = 1 if val < node[0] else 2\n        if node[side] is None:\n            node[side] = [val, None, None]\n            return serialize(tree)\n        node = node[side]\n",
+  "brute": "def build(values):\n    if not values or values[0] is None:\n        return None\n    root = [values[0], None, None]\n    present, slot, k = [root], 1, 0\n    while k < len(present) and slot < len(values):\n        for side in (1, 2):\n            if slot < len(values) and values[slot] is not None:\n                child = [values[slot], None, None]\n                present[k][side] = child\n                present.append(child)\n            slot += 1\n        k += 1\n    return root\n\ndef serialize(tree):\n    values, level = [], [tree]\n    while level:\n        next_level = []\n        for node in level:\n            if node is None:\n                values.append(None)\n            else:\n                values.append(node[0])\n                next_level += [node[1], node[2]]\n        level = next_level\n    while values and values[-1] is None:\n        values.pop()\n    return values\n\ndef solve(root, val):\n    def insert(node):\n        if node is None:\n            return [val, None, None]\n        if val < node[0]:\n            return [node[0], insert(node[1]), node[2]]\n        return [node[0], node[1], insert(node[2])]\n    return serialize(insert(build(root)))\n",
+  "random_input": "def random_bst(rng, count):\n    values = rng.sample(range(1, 30), count)\n    tree = None\n    def insert(node, value):\n        if node is None:\n            return [value, None, None]\n        side = 1 if value < node[0] else 2\n        node[side] = insert(node[side], value)\n        return node\n    for value in values:\n        tree = insert(tree, value)\n    return tree, values\n\ndef serialize(tree):\n    values, level = [], [tree]\n    while level:\n        next_level = []\n        for node in level:\n            if node is None:\n                values.append(None)\n            else:\n                values.append(node[0])\n                next_level += [node[1], node[2]]\n        level = next_level\n    while values and values[-1] is None:\n        values.pop()\n    return values\n\ndef random_input(rng):\n    tree, values = random_bst(rng, rng.randint(0, 7)) if rng.random() < 0.9 else (None, [])\n    val = rng.choice([v for v in range(1, 31) if v not in values])\n    return {'root': serialize(tree), 'val': val}\n",
+  "level": "mid",
+  "category": "Trees",
+  "source_name": "Insert into a Binary Search Tree"
+}
