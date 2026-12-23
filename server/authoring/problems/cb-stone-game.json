@@ -1,0 +1,41 @@
+{
+  "slug": "cb-stone-game",
+  "title": "Taking Piles From Either End",
+  "text": "An even number of piles of stones stand in a row, piles[i] stones in pile i, and the total is odd. Alice and Bob take turns, Alice first; on each turn a player takes a whole pile from either end of the row. When no piles remain, the player with more stones wins. Assuming both play as well as possible, return true if Alice wins.",
+  "signature": "aliceWins(piles: list of integers) -> boolean",
+  "constraints": [
+    "2 <= piles.length <= 500, and piles.length is even",
+    "1 <= piles[i] <= 500",
+    "The total number of stones is odd"
+  ],
+  "examples": [
+    {
+      "input": {
+        "piles": [
+          3,
+          7,
+          2,
+          3
+        ]
+      },
+      "explanation": "With best play Alice ends with more of the 15 stones."
+    },
+    {
+      "input": {
+        "piles": [
+          2,
+          1
+        ]
+      },
+      "explanation": "Alice takes the 2, leaving Bob the 1."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(piles):\n    return '' if len(piles) % 2 == 0 and sum(piles) % 2 == 1 else 'needs an even pile count and an odd total'\n",
+  "solve": "def solve(piles):\n    n = len(piles)\n    lead = list(piles)  # lead[i]: best score difference for the player to move on piles[i..j]\n    for length in range(2, n + 1):\n        for i in range(n - length + 1):\n            j = i + length - 1\n            lead[i] = max(piles[i] - lead[i + 1], piles[j] - lead[i])\n    return lead[0] > 0\n",
+  "brute": "from functools import lru_cache\n\ndef solve(piles):\n    @lru_cache(maxsize=None)\n    def best(i, j):\n        if i > j:\n            return 0\n        return max(piles[i] - best(i + 1, j), piles[j] - best(i, j - 1))\n    return best(0, len(piles) - 1) > 0\n",
+  "random_input": "def random_input(rng):\n    n = rng.choice((2, 4, 6))\n    piles = [rng.randint(1, 9) for _ in range(n)]\n    if sum(piles) % 2 == 0:\n        piles[0] += 1\n    return {'piles': piles}\n",
+  "level": "mid",
+  "category": "2-D Dynamic Programming",
+  "source_name": "Stone Game"
+}

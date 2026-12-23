@@ -1,0 +1,46 @@
+{
+  "slug": "cb-invert-a-binary-tree",
+  "title": "Mirror a Binary Tree",
+  "text": "Given the root of a binary tree, swap the left and right children of every node, and return the root of the mirrored tree.",
+  "signature": "mirrorTree(root: root node of a binary tree) -> root node of the mirrored tree",
+  "constraints": [
+    "The examples write a tree in level order, with null for a missing child, and the result the same way without trailing nulls",
+    "The tree has between 0 and 100 nodes",
+    "-100 <= node value <= 100"
+  ],
+  "examples": [
+    {
+      "input": {
+        "root": [
+          5,
+          3,
+          8,
+          1,
+          4
+        ]
+      },
+      "explanation": "8 and 3 trade places under 5, and 3's children 1 and 4 trade places too."
+    },
+    {
+      "input": {
+        "root": [
+          2,
+          1
+        ]
+      },
+      "explanation": "The left child 1 becomes a right child."
+    }
+  ],
+  "compare": "exact",
+  "diagram": "def diagram(root):\n    return draw_tree(root)\n",
+  "diagram_examples": [
+    0,
+    1
+  ],
+  "solve": "def build(values):\n    if not values or values[0] is None:\n        return None\n    root = [values[0], None, None]\n    present, slot, k = [root], 1, 0\n    while k < len(present) and slot < len(values):\n        for side in (1, 2):\n            if slot < len(values) and values[slot] is not None:\n                child = [values[slot], None, None]\n                present[k][side] = child\n                present.append(child)\n            slot += 1\n        k += 1\n    return root\n\ndef serialize(tree):\n    values, level = [], [tree]\n    while level:\n        next_level = []\n        for node in level:\n            if node is None:\n                values.append(None)\n            else:\n                values.append(node[0])\n                next_level += [node[1], node[2]]\n        level = next_level\n    while values and values[-1] is None:\n        values.pop()\n    return values\n\ndef solve(root):\n    tree = build(root)\n    stack = [tree]\n    while stack:\n        node = stack.pop()\n        if node is None:\n            continue\n        node[1], node[2] = node[2], node[1]\n        stack.append(node[1])\n        stack.append(node[2])\n    return serialize(tree)\n",
+  "brute": "def build(values):\n    if not values or values[0] is None:\n        return None\n    root = [values[0], None, None]\n    present, slot, k = [root], 1, 0\n    while k < len(present) and slot < len(values):\n        for side in (1, 2):\n            if slot < len(values) and values[slot] is not None:\n                child = [values[slot], None, None]\n                present[k][side] = child\n                present.append(child)\n            slot += 1\n        k += 1\n    return root\n\ndef serialize(tree):\n    values, level = [], [tree]\n    while level:\n        next_level = []\n        for node in level:\n            if node is None:\n                values.append(None)\n            else:\n                values.append(node[0])\n                next_level += [node[1], node[2]]\n        level = next_level\n    while values and values[-1] is None:\n        values.pop()\n    return values\n\ndef solve(root):\n    def mirror(node):\n        if node is None:\n            return None\n        return [node[0], mirror(node[2]), mirror(node[1])]\n    return serialize(mirror(build(root)))\n",
+  "random_input": "def random_input(rng):\n    def grow(depth):\n        if depth == 0 or rng.random() < 0.3:\n            return None\n        return [rng.randint(-9, 9), grow(depth - 1), grow(depth - 1)]\n    tree = None\n    while True:\n        tree = grow(rng.randint(0, 5))\n        if tree is not None or 0 == 0:\n            break\n    values, level = [], [tree]\n    while level:\n        next_level = []\n        for node in level:\n            if node is None:\n                values.append(None)\n            else:\n                values.append(node[0])\n                next_level += [node[1], node[2]]\n        level = next_level\n    while values and values[-1] is None:\n        values.pop()\n    return {'root': values}\n",
+  "level": "entry",
+  "category": "Trees",
+  "source_name": "Invert Binary Tree"
+}

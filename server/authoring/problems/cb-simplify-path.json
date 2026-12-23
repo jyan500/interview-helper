@@ -1,0 +1,32 @@
+{
+  "slug": "cb-simplify-path",
+  "title": "Simplify a File Path",
+  "text": "Given an absolute Unix-style path, return its simplest form. In the path, \"/\" separates names and several slashes in a row count as one. \".\" means the current directory and is dropped. \"..\" means the parent directory and removes the name before it (at the root it does nothing). Any other name, including \"...\", is an ordinary directory name. The result starts with a single \"/\", separates names with single slashes, and has no trailing slash (the root is just \"/\").",
+  "signature": "simplifyPath(path: string) -> string",
+  "constraints": [
+    "1 <= path.length <= 3000",
+    "path starts with \"/\"",
+    "path contains English letters, digits, \".\", \"/\" and \"_\""
+  ],
+  "examples": [
+    {
+      "input": {
+        "path": "/home//user/./docs/../"
+      },
+      "explanation": "The double slash counts as one, the single dot is dropped, and the two dots remove docs."
+    },
+    {
+      "input": {
+        "path": "/../a/.../b"
+      },
+      "explanation": "Two dots at the root do nothing, and three dots are an ordinary name."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(path):\n    names = []\n    for part in path.split('/'):\n        if part == '..':\n            if names:\n                names.pop()\n        elif part and part != '.':\n            names.append(part)\n    return '/' + '/'.join(names)\n",
+  "brute": "def solve(path):\n    # read names character by character\n    names, current = [], ''\n    for character in path + '/':\n        if character != '/':\n            current += character\n            continue\n        if current == '..':\n            names = names[:-1]\n        elif current not in ('', '.'):\n            names = names + [current]\n        current = ''\n    return '/' + '/'.join(names)\n",
+  "random_input": "def random_input(rng):\n    parts = [rng.choice(['a', 'b', '.', '..', '...', '', 'c_1']) for _ in range(rng.randint(0, 6))]\n    return {'path': '/' + '/'.join(parts) + rng.choice(['', '/'])}\n",
+  "level": "mid",
+  "category": "Stack",
+  "source_name": "Simplify Path"
+}

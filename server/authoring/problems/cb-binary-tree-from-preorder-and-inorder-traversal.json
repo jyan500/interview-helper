@@ -1,0 +1,50 @@
+{
+  "slug": "cb-binary-tree-from-preorder-and-inorder-traversal",
+  "title": "Rebuild a Tree From Two Walks",
+  "text": "Given the pre-order walk (node, then left subtree, then right subtree) and the in-order walk (left subtree, then node, then right subtree) of a binary tree with all-different values, rebuild the tree and return its root.",
+  "signature": "buildTree(preorder: list of integers, inorder: list of integers) -> root node of the tree",
+  "constraints": [
+    "The result is written in level order, with null for a missing child and no trailing nulls",
+    "1 <= preorder.length <= 3000",
+    "inorder.length == preorder.length",
+    "All values are different, and both lists come from the same tree"
+  ],
+  "examples": [
+    {
+      "input": {
+        "preorder": [
+          1,
+          2,
+          4,
+          3
+        ],
+        "inorder": [
+          4,
+          2,
+          1,
+          3
+        ]
+      },
+      "explanation": "1 is the root; 4 and 2 lie to its left in the in-order walk, with 4 under 2, and 3 lies to its right."
+    },
+    {
+      "input": {
+        "preorder": [
+          7
+        ],
+        "inorder": [
+          7
+        ]
+      },
+      "explanation": "A single node."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(preorder, inorder):\n    if sorted(preorder) != sorted(inorder) or len(set(preorder)) != len(preorder):\n        return 'the walks do not hold the same distinct values'\n    return ''\n",
+  "solve": "def serialize(tree):\n    values, level = [], [tree]\n    while level:\n        next_level = []\n        for node in level:\n            if node is None:\n                values.append(None)\n            else:\n                values.append(node[0])\n                next_level += [node[1], node[2]]\n        level = next_level\n    while values and values[-1] is None:\n        values.pop()\n    return values\n\ndef solve(preorder, inorder):\n    position = {value: i for i, value in enumerate(inorder)}\n    next_root = [0]\n    def build(low, high):\n        if low > high:\n            return None\n        value = preorder[next_root[0]]\n        next_root[0] += 1\n        node = [value, None, None]\n        node[1] = build(low, position[value] - 1)\n        node[2] = build(position[value] + 1, high)\n        return node\n    return serialize(build(0, len(inorder) - 1))\n",
+  "brute": "def serialize(tree):\n    values, level = [], [tree]\n    while level:\n        next_level = []\n        for node in level:\n            if node is None:\n                values.append(None)\n            else:\n                values.append(node[0])\n                next_level += [node[1], node[2]]\n        level = next_level\n    while values and values[-1] is None:\n        values.pop()\n    return values\n\ndef solve(preorder, inorder):\n    def build(pre, ino):\n        if not pre:\n            return None\n        root = pre[0]\n        split = ino.index(root)\n        return [root, build(pre[1:split + 1], ino[:split]), build(pre[split + 1:], ino[split + 1:])]\n    return serialize(build(preorder, inorder))\n",
+  "random_input": "def random_input(rng):\n    def grow(depth, pool):\n        if depth == 0 or not pool or rng.random() < 0.25:\n            return None\n        return [pool.pop(), grow(depth - 1, pool), grow(depth - 1, pool)]\n    tree = None\n    while tree is None:\n        pool = rng.sample(range(1, 50), 12)\n        tree = grow(rng.randint(1, 4), pool)\n    pre, ino = [], []\n    def walk(node):\n        if node is None:\n            return\n        pre.append(node[0])\n        walk(node[1])\n        ino.append(node[0])\n        walk(node[2])\n    walk(tree)\n    return {'preorder': pre, 'inorder': ino}\n",
+  "level": "mid",
+  "category": "Trees",
+  "source_name": "Construct Binary Tree From Preorder And Inorder Traversal"
+}

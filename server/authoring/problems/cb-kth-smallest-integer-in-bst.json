@@ -1,0 +1,48 @@
+{
+  "slug": "cb-kth-smallest-integer-in-bst",
+  "title": "K-th Smallest in a Search Tree",
+  "text": "Given the root of a binary search tree (every node's left subtree holds smaller values and its right subtree larger ones) and an integer k, return the k-th smallest value in the tree, counting from 1.",
+  "signature": "kthSmallest(root: root node of a binary search tree, k: integer) -> integer",
+  "constraints": [
+    "The examples write a tree in level order, with null for a missing child",
+    "The tree has between 1 and 10^4 nodes",
+    "All values are different",
+    "1 <= k <= the number of nodes"
+  ],
+  "examples": [
+    {
+      "input": {
+        "root": [
+          5,
+          3,
+          8,
+          2,
+          4
+        ],
+        "k": 3
+      },
+      "explanation": "In sorted order the values are 2, 3, 4, 5, 8, and the third is 4."
+    },
+    {
+      "input": {
+        "root": [
+          2,
+          1
+        ],
+        "k": 2
+      },
+      "explanation": "The values are 1 and 2."
+    }
+  ],
+  "compare": "exact",
+  "diagram": "def diagram(root, **others):\n    return draw_tree(root)\n",
+  "diagram_examples": [
+    0
+  ],
+  "solve": "def build(values):\n    if not values or values[0] is None:\n        return None\n    root = [values[0], None, None]\n    present, slot, k = [root], 1, 0\n    while k < len(present) and slot < len(values):\n        for side in (1, 2):\n            if slot < len(values) and values[slot] is not None:\n                child = [values[slot], None, None]\n                present[k][side] = child\n                present.append(child)\n            slot += 1\n        k += 1\n    return root\n\ndef solve(root, k):\n    stack, node = [], build(root)\n    while True:\n        while node is not None:\n            stack.append(node)\n            node = node[1]\n        node = stack.pop()\n        k -= 1\n        if k == 0:\n            return node[0]\n        node = node[2]\n",
+  "brute": "def solve(root, k):\n    return sorted(v for v in root if v is not None)[k - 1]\n",
+  "random_input": "def serialize(tree):\n    values, level = [], [tree]\n    while level:\n        next_level = []\n        for node in level:\n            if node is None:\n                values.append(None)\n            else:\n                values.append(node[0])\n                next_level += [node[1], node[2]]\n        level = next_level\n    while values and values[-1] is None:\n        values.pop()\n    return values\n\ndef random_input(rng):\n    values = rng.sample(range(1, 40), rng.randint(1, 9))\n    tree = None\n    def insert(node, value):\n        if node is None:\n            return [value, None, None]\n        side = 1 if value < node[0] else 2\n        node[side] = insert(node[side], value)\n        return node\n    for value in values:\n        tree = insert(tree, value)\n    return {'root': serialize(tree), 'k': rng.randint(1, len(values))}\n",
+  "level": "mid",
+  "category": "Trees",
+  "source_name": "Kth Smallest Element In a Bst"
+}

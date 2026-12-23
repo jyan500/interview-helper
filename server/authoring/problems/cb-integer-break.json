@@ -1,0 +1,30 @@
+{
+  "slug": "cb-integer-break",
+  "title": "Best Product of a Split Number",
+  "text": "Split the integer n into a sum of at least two positive integers, and return the largest possible product of those integers.",
+  "signature": "integerBreak(n: integer) -> integer",
+  "constraints": [
+    "2 <= n <= 58"
+  ],
+  "examples": [
+    {
+      "input": {
+        "n": 8
+      },
+      "explanation": "3 + 3 + 2 gives 3 * 3 * 2 = 18."
+    },
+    {
+      "input": {
+        "n": 2
+      },
+      "explanation": "The only split is 1 + 1, with product 1."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(n):\n    best = [0, 1] + [0] * (n - 1)\n    for total in range(2, n + 1):\n        for part in range(1, total):\n            best[total] = max(best[total], part * max(total - part, best[total - part]))\n    return best[n]\n",
+  "brute": "def solve(n):\n    def best(remaining, must_split):\n        result = 0 if must_split else remaining\n        for part in range(1, remaining):\n            result = max(result, part * best(remaining - part, False))\n        return result\n    return best(n, True)\n",
+  "random_input": "def random_input(rng):\n    return {'n': rng.randint(2, 20)}\n",
+  "level": "mid",
+  "category": "1-D Dynamic Programming",
+  "source_name": "Integer Break"
+}

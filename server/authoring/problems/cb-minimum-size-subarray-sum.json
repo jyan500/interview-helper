@@ -1,0 +1,44 @@
+{
+  "slug": "cb-minimum-size-subarray-sum",
+  "title": "Shortest Subarray Reaching a Sum",
+  "text": "Given a list of positive integers nums and a target, return the length of the shortest contiguous subarray whose sum is at least target, or 0 if there is none.",
+  "signature": "shortestReaching(target: integer, nums: list of integers) -> integer",
+  "constraints": [
+    "1 <= target <= 10^9",
+    "1 <= nums.length <= 10^5",
+    "1 <= nums[i] <= 10^4"
+  ],
+  "examples": [
+    {
+      "input": {
+        "target": 8,
+        "nums": [
+          1,
+          4,
+          4,
+          2,
+          5
+        ]
+      },
+      "explanation": "4 + 4 = 8 takes two values, and no single value reaches 8."
+    },
+    {
+      "input": {
+        "target": 20,
+        "nums": [
+          1,
+          2,
+          3
+        ]
+      },
+      "explanation": "Even all three add up to only 6."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(target, nums):\n    left = total = 0\n    best = None\n    for right, value in enumerate(nums):\n        total += value\n        while total >= target:\n            length = right - left + 1\n            best = length if best is None else min(best, length)\n            total -= nums[left]\n            left += 1\n    return best or 0\n",
+  "brute": "def solve(target, nums):\n    for length in range(1, len(nums) + 1):\n        if any(sum(nums[i:i + length]) >= target for i in range(len(nums) - length + 1)):\n            return length\n    return 0\n",
+  "random_input": "def random_input(rng):\n    return {'target': rng.randint(1, 25), 'nums': [rng.randint(1, 8) for _ in range(rng.randint(1, 8))]}\n",
+  "level": "mid",
+  "category": "Sliding Window",
+  "source_name": "Minimum Size Subarray Sum"
+}

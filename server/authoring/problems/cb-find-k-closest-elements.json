@@ -1,0 +1,48 @@
+{
+  "slug": "cb-find-k-closest-elements",
+  "title": "K Closest Values",
+  "text": "Given a sorted list arr, an integer k and a value x, return the k values of arr closest to x, sorted in increasing order. A value a is closer than b if |a - x| < |b - x|, or if they are equally far and a < b.",
+  "signature": "kClosest(arr: list of integers, k: integer, x: integer) -> list of integers",
+  "constraints": [
+    "1 <= k <= arr.length <= 10^4",
+    "arr is sorted in non-decreasing order",
+    "-10^4 <= arr[i], x <= 10^4"
+  ],
+  "examples": [
+    {
+      "input": {
+        "arr": [
+          1,
+          3,
+          5,
+          8
+        ],
+        "k": 2,
+        "x": 4
+      },
+      "explanation": "3 and 5 are each 1 away from 4."
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          1,
+          2,
+          6,
+          7
+        ],
+        "k": 3,
+        "x": 6
+      },
+      "explanation": "6 and 7 are nearest, then 2 at a distance of 4."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(arr, k, x):\n    return '' if arr == sorted(arr) and 1 <= k <= len(arr) else 'arr not sorted or k out of range'\n",
+  "solve": "def solve(arr, k, x):\n    low, high = 0, len(arr) - k\n    while low < high:\n        middle = (low + high) // 2\n        if x - arr[middle] > arr[middle + k] - x:\n            low = middle + 1\n        else:\n            high = middle\n    return arr[low:low + k]\n",
+  "brute": "def solve(arr, k, x):\n    return sorted(sorted(arr, key=lambda a: (abs(a - x), a))[:k])\n",
+  "random_input": "def random_input(rng):\n    arr = sorted(rng.randint(-6, 6) for _ in range(rng.randint(1, 8)))\n    return {'arr': arr, 'k': rng.randint(1, len(arr)), 'x': rng.randint(-8, 8)}\n",
+  "level": "mid",
+  "category": "Sliding Window",
+  "source_name": "Find K Closest Elements"
+}

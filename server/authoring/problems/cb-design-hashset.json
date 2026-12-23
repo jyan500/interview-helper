@@ -1,0 +1,82 @@
+{
+  "slug": "cb-design-hashset",
+  "title": "Design a Set of Integers",
+  "text": "Design a class IntegerSet that stores a set of integers without using a built-in hash set or hash map. IntegerSet() creates an empty set. add(key) inserts key (no effect if it is already there). remove(key) deletes key (no effect if it is missing). contains(key) returns true if key is in the set, and false otherwise.",
+  "signature": "class IntegerSet { IntegerSet(); add(key: integer); remove(key: integer); contains(key: integer) -> boolean }",
+  "constraints": [
+    "The examples list the calls in order as operations, with each call's arguments in arguments; the first operation creates the object, and the result lists every call's return value, null when it returns nothing",
+    "0 <= key <= 10^6",
+    "At most 10^4 calls"
+  ],
+  "examples": [
+    {
+      "input": {
+        "operations": [
+          "IntegerSet",
+          "add",
+          "add",
+          "contains",
+          "contains",
+          "remove",
+          "contains"
+        ],
+        "arguments": [
+          [],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            1
+          ],
+          [
+            3
+          ],
+          [
+            2
+          ],
+          [
+            2
+          ]
+        ]
+      },
+      "explanation": "1 is in the set and 3 never was; 2 is no longer there after it is removed."
+    },
+    {
+      "input": {
+        "operations": [
+          "IntegerSet",
+          "remove",
+          "add",
+          "add",
+          "contains"
+        ],
+        "arguments": [
+          [],
+          [
+            5
+          ],
+          [
+            5
+          ],
+          [
+            5
+          ],
+          [
+            5
+          ]
+        ]
+      },
+      "explanation": "Removing a missing key does nothing, and adding 5 twice still stores it once."
+    }
+  ],
+  "compare": "exact",
+  "solve": "class IntegerSet:\n    def __init__(self):\n        self.buckets = [[] for _ in range(1009)]\n\n    def add(self, key):\n        bucket = self.buckets[key % 1009]\n        if key not in bucket:\n            bucket.append(key)\n\n    def remove(self, key):\n        bucket = self.buckets[key % 1009]\n        if key in bucket:\n            bucket.remove(key)\n\n    def contains(self, key):\n        return key in self.buckets[key % 1009]\n\ndef solve(operations, arguments):\n    results = [None]\n    target = IntegerSet()\n    for name, args in zip(operations[1:], arguments[1:]):\n        if name == 'add':\n            results.append(target.add(*args))\n        elif name == 'remove':\n            results.append(target.remove(*args))\n        else:\n            results.append(target.contains(*args))\n    return results\n",
+  "brute": "def solve(operations, arguments):\n    stored, results = set(), [None]\n    for name, args in zip(operations[1:], arguments[1:]):\n        if name == 'add':\n            stored.add(args[0])\n            results.append(None)\n        elif name == 'remove':\n            stored.discard(args[0])\n            results.append(None)\n        else:\n            results.append(args[0] in stored)\n    return results\n",
+  "random_input": "def random_input(rng):\n    operations, arguments = ['IntegerSet'], [[]]\n    for _ in range(rng.randint(1, 10)):\n        operations.append(rng.choice(['add', 'remove', 'contains']))\n        arguments.append([rng.choice([0, 1, 1009, 2018, rng.randint(0, 3000)])])\n    return {'operations': operations, 'arguments': arguments}\n",
+  "level": "entry",
+  "category": "Arrays & Hashing",
+  "source_name": "Design HashSet"
+}

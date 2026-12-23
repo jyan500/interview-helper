@@ -1,0 +1,43 @@
+{
+  "slug": "cb-word-break-ii",
+  "title": "All Sentences From Dictionary Words",
+  "text": "Given a string s and a list of dictionary words, return every sentence formed by splitting s into dictionary words (a word may be used more than once), with the words separated by single spaces. Return the sentences in any order.",
+  "signature": "wordBreak(s: string, words: list of strings) -> list of strings",
+  "constraints": [
+    "1 <= s.length <= 20",
+    "1 <= words.length <= 1000",
+    "1 <= words[i].length <= 10",
+    "s and every word contain only lowercase English letters, and the words are all different"
+  ],
+  "examples": [
+    {
+      "input": {
+        "s": "penpineapple",
+        "words": [
+          "pen",
+          "pine",
+          "apple",
+          "pineapple"
+        ]
+      },
+      "explanation": "After pen, the rest splits either as pine apple or as pineapple."
+    },
+    {
+      "input": {
+        "s": "abc",
+        "words": [
+          "ab",
+          "x"
+        ]
+      },
+      "explanation": "After ab, the c isn't a word."
+    }
+  ],
+  "compare": "unordered",
+  "solve": "from functools import lru_cache\n\ndef solve(s, words):\n    vocabulary = set(words)\n    @lru_cache(maxsize=None)\n    def sentences(start):\n        if start == len(s):\n            return [[]]\n        result = []\n        for end in range(start + 1, len(s) + 1):\n            if s[start:end] in vocabulary:\n                for rest in sentences(end):\n                    result.append([s[start:end]] + rest)\n        return result\n    return [' '.join(parts) for parts in sentences(0)]\n",
+  "brute": "def solve(s, words):\n    n = len(s)\n    found = []\n    for mask in range(1 << (n - 1)):\n        pieces, start = [], 0\n        for i in range(1, n):\n            if mask >> (i - 1) & 1:\n                pieces.append(s[start:i])\n                start = i\n        pieces.append(s[start:])\n        if all(p in words for p in pieces):\n            found.append(' '.join(pieces))\n    return found\n",
+  "random_input": "def random_input(rng):\n    words = list({''.join(rng.choice('ab') for _ in range(rng.randint(1, 3))) for _ in range(rng.randint(1, 4))})\n    if rng.random() < 0.7:\n        s = ''.join(rng.choice(words) for _ in range(rng.randint(1, 4)))\n    else:\n        s = ''.join(rng.choice('ab') for _ in range(rng.randint(1, 8)))\n    return {'s': s, 'words': words}\n",
+  "level": "senior",
+  "category": "Backtracking",
+  "source_name": "Word Break II"
+}

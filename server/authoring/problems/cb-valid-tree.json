@@ -1,0 +1,61 @@
+{
+  "slug": "cb-valid-tree",
+  "title": "Do the Edges Form a Tree",
+  "text": "There are n nodes labeled 0 to n - 1 and a list of undirected edges. Return true if the edges make a tree (all nodes connected, with no cycle), and false otherwise.",
+  "signature": "isValidTree(n: integer, edges: list of pairs of integers [a, b]) -> boolean",
+  "constraints": [
+    "1 <= n <= 2000",
+    "0 <= edges.length <= 5000",
+    "0 <= a, b < n and a != b",
+    "No edge appears twice"
+  ],
+  "examples": [
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "explanation": "A connected chain with no cycle."
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      "explanation": "0, 1 and 2 form a cycle, and node 3 isn't connected."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(n, edges):\n    if len(edges) != n - 1:\n        return False\n    parent = list(range(n))\n    def find(x):\n        while parent[x] != x:\n            parent[x] = parent[parent[x]]\n            x = parent[x]\n        return x\n    for a, b in edges:\n        ra, rb = find(a), find(b)\n        if ra == rb:\n            return False\n        parent[ra] = rb\n    return True\n",
+  "brute": "def solve(n, edges):\n    neighbors = {i: [] for i in range(n)}\n    for a, b in edges:\n        neighbors[a].append(b)\n        neighbors[b].append(a)\n    seen, stack = {0}, [0]\n    while stack:\n        node = stack.pop()\n        for other in neighbors[node]:\n            if other not in seen:\n                seen.add(other)\n                stack.append(other)\n    return len(seen) == n and len(edges) == n - 1\n",
+  "random_input": "def random_input(rng):\n    n = rng.randint(1, 6)\n    pairs = [[a, b] for a in range(n) for b in range(a + 1, n)]\n    if rng.random() < 0.5 and n > 1:\n        edges = [[rng.randrange(i), i] for i in range(1, n)]\n        if rng.random() < 0.4 and len(edges) < len(pairs):\n            extra = [p for p in pairs if p not in edges]\n            edges.append(rng.choice(extra))\n    else:\n        edges = rng.sample(pairs, rng.randint(0, len(pairs)))\n    rng.shuffle(edges)\n    return {'n': n, 'edges': edges}\n",
+  "level": "mid",
+  "category": "Graphs",
+  "source_name": "Graph Valid Tree"
+}

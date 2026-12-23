@@ -1,0 +1,57 @@
+{
+  "slug": "cb-car-pooling",
+  "title": "Car Pooling Capacity",
+  "text": "A vehicle with capacity seats drives east only. trips[i] = [passengers, from, to] means that many passengers board at kilometer from and leave at kilometer to. Passengers leaving at a point get off before anyone boards there. Return true if every trip fits without ever exceeding capacity, and false otherwise.",
+  "signature": "canCarpool(trips: list of triples of integers [passengers, from, to], capacity: integer) -> boolean",
+  "constraints": [
+    "1 <= trips.length <= 1000",
+    "1 <= passengers <= 100",
+    "0 <= from < to <= 1000",
+    "1 <= capacity <= 10^5"
+  ],
+  "examples": [
+    {
+      "input": {
+        "trips": [
+          [
+            2,
+            1,
+            4
+          ],
+          [
+            3,
+            4,
+            6
+          ]
+        ],
+        "capacity": 4
+      },
+      "explanation": "The first group gets off at kilometer 4 just as the second boards."
+    },
+    {
+      "input": {
+        "trips": [
+          [
+            3,
+            0,
+            3
+          ],
+          [
+            2,
+            2,
+            5
+          ]
+        ],
+        "capacity": 4
+      },
+      "explanation": "Between kilometers 2 and 3 there are 5 passengers on board."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(trips, capacity):\n    change = {}\n    for passengers, start, end in trips:\n        change[start] = change.get(start, 0) + passengers\n        change[end] = change.get(end, 0) - passengers\n    load = 0\n    for point in sorted(change):\n        load += change[point]\n        if load > capacity:\n            return False\n    return True\n",
+  "brute": "def solve(trips, capacity):\n    last = max(end for _, _, end in trips)\n    for point in range(last):\n        if sum(p for p, start, end in trips if start <= point < end) > capacity:\n            return False\n    return True\n",
+  "random_input": "def random_input(rng):\n    trips = []\n    for _ in range(rng.randint(1, 5)):\n        start = rng.randint(0, 8)\n        trips.append([rng.randint(1, 4), start, start + rng.randint(1, 4)])\n    return {'trips': trips, 'capacity': rng.randint(1, 8)}\n",
+  "level": "mid",
+  "category": "Heap / Priority Queue",
+  "source_name": "Car Pooling"
+}

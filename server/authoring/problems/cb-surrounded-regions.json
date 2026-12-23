@@ -1,0 +1,64 @@
+{
+  "slug": "cb-surrounded-regions",
+  "title": "Capture Surrounded Regions",
+  "text": "board is a grid of \"X\" and \"O\". A region is a group of \"O\" cells connected up, down, left or right. Flip every region that does not touch the board's edge to \"X\"; regions with a cell on the edge stay. Return the board.",
+  "signature": "captureRegions(board: list of lists of characters) -> list of lists of characters",
+  "constraints": [
+    "1 <= rows, columns <= 200",
+    "Each cell is \"X\" or \"O\""
+  ],
+  "examples": [
+    {
+      "input": {
+        "board": [
+          [
+            "X",
+            "X",
+            "X",
+            "X"
+          ],
+          [
+            "X",
+            "O",
+            "X",
+            "X"
+          ],
+          [
+            "X",
+            "X",
+            "O",
+            "O"
+          ],
+          [
+            "X",
+            "O",
+            "X",
+            "X"
+          ]
+        ]
+      },
+      "explanation": "The O in the second row is enclosed and flips; the others reach the edge and stay."
+    },
+    {
+      "input": {
+        "board": [
+          [
+            "O"
+          ]
+        ]
+      },
+      "explanation": "The single O is on the edge, so it stays."
+    }
+  ],
+  "compare": "exact",
+  "diagram": "def diagram(board):\n    return draw_grid(board)\n",
+  "diagram_examples": [
+    0
+  ],
+  "solve": "def solve(board):\n    rows, columns = len(board), len(board[0])\n    result = [list(row) for row in board]\n    safe = set()\n    stack = [(r, c) for r in range(rows) for c in range(columns)\n             if (r in (0, rows - 1) or c in (0, columns - 1)) and board[r][c] == 'O']\n    safe.update(stack)\n    while stack:\n        r, c = stack.pop()\n        for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):\n            if 0 <= nr < rows and 0 <= nc < columns and board[nr][nc] == 'O' and (nr, nc) not in safe:\n                safe.add((nr, nc))\n                stack.append((nr, nc))\n    for r in range(rows):\n        for c in range(columns):\n            if result[r][c] == 'O' and (r, c) not in safe:\n                result[r][c] = 'X'\n    return result\n",
+  "brute": "def solve(board):\n    rows, columns = len(board), len(board[0])\n    result = [list(row) for row in board]\n    seen = set()\n    for r in range(rows):\n        for c in range(columns):\n            if board[r][c] != 'O' or (r, c) in seen:\n                continue\n            region, stack = [(r, c)], [(r, c)]\n            seen.add((r, c))\n            while stack:\n                cr, cc = stack.pop()\n                for nr, nc in ((cr + 1, cc), (cr - 1, cc), (cr, cc + 1), (cr, cc - 1)):\n                    if 0 <= nr < rows and 0 <= nc < columns and board[nr][nc] == 'O' and (nr, nc) not in seen:\n                        seen.add((nr, nc))\n                        region.append((nr, nc))\n                        stack.append((nr, nc))\n            if not any(cr in (0, rows - 1) or cc in (0, columns - 1) for cr, cc in region):\n                for cr, cc in region:\n                    result[cr][cc] = 'X'\n    return result\n",
+  "random_input": "def random_input(rng):\n    rows, columns = rng.randint(1, 5), rng.randint(1, 5)\n    return {'board': [[rng.choice('XXO') for _ in range(columns)] for _ in range(rows)]}\n",
+  "level": "mid",
+  "category": "Graphs",
+  "source_name": "Surrounded Regions"
+}

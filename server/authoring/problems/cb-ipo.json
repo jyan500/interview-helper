@@ -1,0 +1,52 @@
+{
+  "slug": "cb-ipo",
+  "title": "Maximize Capital Over Projects",
+  "text": "You start with capital w and can finish at most k projects, each at most once. Project i needs at least capital[i] to start, and finishing it adds profits[i] to your capital (nothing is spent). Choose the projects in any order, and return the largest capital you can end with.",
+  "signature": "findMaximizedCapital(k: integer, w: integer, profits: list of integers, capital: list of integers) -> integer",
+  "constraints": [
+    "1 <= k <= 10^5",
+    "0 <= w <= 10^9",
+    "1 <= profits.length == capital.length <= 10^5",
+    "0 <= profits[i] <= 10^4",
+    "0 <= capital[i] <= 10^9"
+  ],
+  "examples": [
+    {
+      "input": {
+        "k": 2,
+        "w": 1,
+        "profits": [
+          2,
+          5,
+          3
+        ],
+        "capital": [
+          0,
+          4,
+          1
+        ]
+      },
+      "explanation": "With 1, take project 2 for +3 to reach 4; that unlocks project 1, worth +5, for 9."
+    },
+    {
+      "input": {
+        "k": 1,
+        "w": 0,
+        "profits": [
+          5
+        ],
+        "capital": [
+          1
+        ]
+      },
+      "explanation": "The only project needs 1, and you have 0."
+    }
+  ],
+  "compare": "exact",
+  "solve": "import heapq\n\ndef solve(k, w, profits, capital):\n    projects = sorted(zip(capital, profits))\n    available, i = [], 0\n    for _ in range(k):\n        while i < len(projects) and projects[i][0] <= w:\n            heapq.heappush(available, -projects[i][1])\n            i += 1\n        if not available:\n            break\n        w -= heapq.heappop(available)\n    return w\n",
+  "brute": "def solve(k, w, profits, capital):\n    best = w\n    def search(current, used, left):\n        nonlocal best\n        best = max(best, current)\n        if left == 0:\n            return\n        for i in range(len(profits)):\n            if i not in used and capital[i] <= current:\n                search(current + profits[i], used | {i}, left - 1)\n    search(w, frozenset(), k)\n    return best\n",
+  "random_input": "def random_input(rng):\n    n = rng.randint(1, 5)\n    return {'k': rng.randint(1, 4), 'w': rng.randint(0, 3), 'profits': [rng.randint(0, 5) for _ in range(n)],\n            'capital': [rng.randint(0, 6) for _ in range(n)]}\n",
+  "level": "senior",
+  "category": "Heap / Priority Queue",
+  "source_name": "IPO"
+}

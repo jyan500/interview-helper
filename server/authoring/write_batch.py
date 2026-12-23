@@ -16,7 +16,7 @@ import textwrap
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-CODE_KEYS = ("solve", "brute", "random_input", "diagram")
+CODE_KEYS = ("solve", "brute", "random_input", "diagram", "validate", "check_input")
 
 
 def main(batch: str) -> None:

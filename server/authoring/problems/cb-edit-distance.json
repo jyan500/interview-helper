@@ -1,0 +1,33 @@
+{
+  "slug": "cb-edit-distance",
+  "title": "Edit Distance",
+  "text": "Given strings word1 and word2, return the smallest number of operations that turn word1 into word2. Each operation inserts one character, deletes one character, or replaces one character with another.",
+  "signature": "minDistance(word1: string, word2: string) -> integer",
+  "constraints": [
+    "0 <= word1.length, word2.length <= 500",
+    "Both contain only lowercase English letters"
+  ],
+  "examples": [
+    {
+      "input": {
+        "word1": "kitten",
+        "word2": "sitting"
+      },
+      "explanation": "Replace k with s, replace e with i, and insert g at the end."
+    },
+    {
+      "input": {
+        "word1": "abc",
+        "word2": ""
+      },
+      "explanation": "All three letters must be deleted."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(word1, word2):\n    previous = list(range(len(word2) + 1))\n    for i in range(1, len(word1) + 1):\n        current = [i] + [0] * len(word2)\n        for j in range(1, len(word2) + 1):\n            if word1[i - 1] == word2[j - 1]:\n                current[j] = previous[j - 1]\n            else:\n                current[j] = 1 + min(previous[j], current[j - 1], previous[j - 1])\n        previous = current\n    return previous[-1]\n",
+  "brute": "def solve(word1, word2):\n    # breadth-first over edited strings, keeping only prefixes that can still matter\n    letters = set(word2) | {'a'}\n    frontier, seen, steps = {word1}, {word1}, 0\n    while word2 not in frontier:\n        steps += 1\n        nxt = set()\n        for w in frontier:\n            candidates = {w[:i] + w[i + 1:] for i in range(len(w))}\n            candidates |= {w[:i] + c + w[i:] for i in range(len(w) + 1) for c in letters}\n            candidates |= {w[:i] + c + w[i + 1:] for i in range(len(w)) for c in letters}\n            for candidate in candidates:\n                if candidate not in seen and len(candidate) <= len(word2) + len(word1):\n                    seen.add(candidate)\n                    nxt.add(candidate)\n        frontier = nxt\n    return steps\n",
+  "random_input": "def random_input(rng):\n    return {'word1': ''.join(rng.choice('ab') for _ in range(rng.randint(0, 3))),\n            'word2': ''.join(rng.choice('ab') for _ in range(rng.randint(0, 3)))}\n",
+  "level": "mid",
+  "category": "2-D Dynamic Programming",
+  "source_name": "Edit Distance"
+}

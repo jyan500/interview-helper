@@ -1,0 +1,40 @@
+{
+  "slug": "cb-plus-one",
+  "title": "Add One to a Digit List",
+  "text": "A non-negative integer is given as a list of its digits, most significant first, with no leading zeros (except for the number 0 itself). Return the digits of the number plus one, in the same form.",
+  "signature": "plusOne(digits: list of integers) -> list of integers",
+  "constraints": [
+    "1 <= digits.length <= 100",
+    "0 <= digits[i] <= 9",
+    "No leading zeros unless the number is 0"
+  ],
+  "examples": [
+    {
+      "input": {
+        "digits": [
+          1,
+          2,
+          9
+        ]
+      },
+      "explanation": "129 + 1 = 130: the 9 becomes 0 and carries into the 2."
+    },
+    {
+      "input": {
+        "digits": [
+          9,
+          9
+        ]
+      },
+      "explanation": "99 + 1 = 100, which needs one more digit."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(digits):\n    return '' if digits[0] != 0 or len(digits) == 1 else 'leading zero'\n",
+  "solve": "def solve(digits):\n    result = list(digits)\n    for i in range(len(result) - 1, -1, -1):\n        if result[i] < 9:\n            result[i] += 1\n            return result\n        result[i] = 0\n    return [1] + result\n",
+  "brute": "def solve(digits):\n    return [int(d) for d in str(int(''.join(map(str, digits))) + 1)]\n",
+  "random_input": "def random_input(rng):\n    n = rng.randint(1, 5)\n    digits = [rng.choice((9, 9, rng.randint(0, 9))) for _ in range(n)]\n    if n > 1 and digits[0] == 0:\n        digits[0] = rng.randint(1, 9)\n    return {'digits': digits}\n",
+  "level": "entry",
+  "category": "Math & Geometry",
+  "source_name": "Plus One"
+}

@@ -1,0 +1,77 @@
+{
+  "slug": "cb-kth-largest-integer-in-a-stream",
+  "title": "K-th Largest in a Stream",
+  "text": "Design a class KthLargest that tracks the k-th largest value of a growing stream of integers. KthLargest(k, nums) starts with the values in nums. add(val) adds val to the stream and returns the k-th largest value so far (counting repeated values separately, so in 5, 5, 4 the 2nd largest is 5).",
+  "signature": "class KthLargest { KthLargest(k: integer, nums: list of integers); add(val: integer) -> integer }",
+  "constraints": [
+    "The examples list the calls in order as operations, with each call's arguments in arguments; the first operation creates the object, and the result lists every call's return value, null when it returns nothing",
+    "1 <= k <= 10^4",
+    "0 <= nums.length <= 10^4",
+    "-10^4 <= values <= 10^4",
+    "At most 10^4 calls to add",
+    "There are at least k values whenever add returns"
+  ],
+  "examples": [
+    {
+      "input": {
+        "operations": [
+          "KthLargest",
+          "add",
+          "add",
+          "add"
+        ],
+        "arguments": [
+          [
+            3,
+            [
+              4,
+              5,
+              8,
+              2
+            ]
+          ],
+          [
+            3
+          ],
+          [
+            5
+          ],
+          [
+            10
+          ]
+        ]
+      },
+      "explanation": "The 3rd largest goes 4, then 5 once a second 5 arrives, then 5 again after 10."
+    },
+    {
+      "input": {
+        "operations": [
+          "KthLargest",
+          "add",
+          "add"
+        ],
+        "arguments": [
+          [
+            1,
+            []
+          ],
+          [
+            -3
+          ],
+          [
+            -2
+          ]
+        ]
+      },
+      "explanation": "With k = 1 it is simply the largest value so far."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(operations, arguments):\n    k, nums = arguments[0]\n    count = len(nums)\n    for name in operations[1:]:\n        count += 1\n        if count < k:\n            return 'add returns before there are k values'\n    return ''\n",
+  "solve": "import heapq\n\nclass KthLargest:\n    def __init__(self, k, nums):\n        self.k = k\n        self.heap = []\n        for value in nums:\n            self.add(value)\n\n    def add(self, val):\n        heapq.heappush(self.heap, val)\n        if len(self.heap) > self.k:\n            heapq.heappop(self.heap)\n        return self.heap[0]\n\ndef solve(operations, arguments):\n    tracker = KthLargest(*arguments[0])\n    return [None] + [tracker.add(*args) for args in arguments[1:]]\n",
+  "brute": "def solve(operations, arguments):\n    k, nums = arguments[0]\n    values, results = list(nums), [None]\n    for args in arguments[1:]:\n        values.append(args[0])\n        results.append(sorted(values, reverse=True)[k - 1])\n    return results\n",
+  "random_input": "def random_input(rng):\n    k = rng.randint(1, 4)\n    nums = [rng.randint(-5, 5) for _ in range(rng.randint(max(0, k - 1), 6))]\n    operations, arguments = ['KthLargest'], [[k, nums]]\n    for _ in range(rng.randint(1, 6)):\n        operations.append('add')\n        arguments.append([rng.randint(-5, 5)])\n    return {'operations': operations, 'arguments': arguments}\n",
+  "level": "entry",
+  "category": "Heap / Priority Queue",
+  "source_name": "Kth Largest Element In a Stream"
+}

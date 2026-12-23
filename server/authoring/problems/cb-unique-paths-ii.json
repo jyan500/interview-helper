@@ -1,0 +1,56 @@
+{
+  "slug": "cb-unique-paths-ii",
+  "title": "Paths Around Obstacles",
+  "text": "grid has 0 for an open cell and 1 for an obstacle. A robot starts at the top-left cell and moves only right or down, never onto an obstacle. Return the number of different paths to the bottom-right cell, or 0 if there is none. In the pictures, # is an obstacle and . an open cell.",
+  "signature": "pathsWithObstacles(grid: list of lists of integers) -> integer",
+  "constraints": [
+    "1 <= rows, columns <= 100",
+    "grid[r][c] is 0 or 1",
+    "The answer fits in a 32-bit integer"
+  ],
+  "examples": [
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "explanation": "Of the 6 paths across a 3 by 3 grid, the 3 that pass the obstacle are lost."
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1
+          ]
+        ]
+      },
+      "explanation": "The starting cell itself is an obstacle."
+    }
+  ],
+  "compare": "exact",
+  "diagram": "def diagram(grid):\n    return '\\n'.join(' '.join('#' if cell else '.' for cell in row) for row in grid)\n",
+  "diagram_examples": [
+    0
+  ],
+  "solve": "def solve(grid):\n    columns = len(grid[0])\n    row = [0] * columns\n    row[0] = 1\n    for r in range(len(grid)):\n        for c in range(columns):\n            if grid[r][c]:\n                row[c] = 0\n            elif c > 0:\n                row[c] += row[c - 1]\n    return row[-1]\n",
+  "brute": "def solve(grid):\n    rows, columns = len(grid), len(grid[0])\n    def walk(r, c):\n        if r >= rows or c >= columns or grid[r][c]:\n            return 0\n        if (r, c) == (rows - 1, columns - 1):\n            return 1\n        return walk(r + 1, c) + walk(r, c + 1)\n    return walk(0, 0)\n",
+  "random_input": "def random_input(rng):\n    rows, columns = rng.randint(1, 4), rng.randint(1, 4)\n    return {'grid': [[1 if rng.random() < 0.2 else 0 for _ in range(columns)] for _ in range(rows)]}\n",
+  "level": "mid",
+  "category": "2-D Dynamic Programming",
+  "source_name": "Unique Paths II"
+}

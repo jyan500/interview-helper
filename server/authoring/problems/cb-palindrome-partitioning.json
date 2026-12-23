@@ -1,0 +1,31 @@
+{
+  "slug": "cb-palindrome-partitioning",
+  "title": "Split Into Palindromes",
+  "text": "Given a string s, return every way to split it into pieces (in order, covering the whole string) where each piece reads the same forward and backward. Return the splits in any order; each split lists its pieces in order.",
+  "signature": "partition(s: string) -> list of lists of strings",
+  "constraints": [
+    "1 <= s.length <= 16",
+    "s contains only lowercase English letters"
+  ],
+  "examples": [
+    {
+      "input": {
+        "s": "aba"
+      },
+      "explanation": "Either three single letters, or aba as one piece."
+    },
+    {
+      "input": {
+        "s": "z"
+      },
+      "explanation": "A single letter is one palindrome."
+    }
+  ],
+  "compare": "unordered",
+  "solve": "def solve(s):\n    result, path = [], []\n    def search(start):\n        if start == len(s):\n            result.append(list(path))\n            return\n        for end in range(start + 1, len(s) + 1):\n            piece = s[start:end]\n            if piece == piece[::-1]:\n                path.append(piece)\n                search(end)\n                path.pop()\n    search(0)\n    return result\n",
+  "brute": "def solve(s):\n    n = len(s)\n    found = []\n    for mask in range(1 << (n - 1)):\n        pieces, start = [], 0\n        for i in range(1, n):\n            if mask >> (i - 1) & 1:\n                pieces.append(s[start:i])\n                start = i\n        pieces.append(s[start:])\n        if all(p == p[::-1] for p in pieces):\n            found.append(pieces)\n    return found\n",
+  "random_input": "def random_input(rng):\n    return {'s': ''.join(rng.choice('ab') for _ in range(rng.randint(1, 7)))}\n",
+  "level": "mid",
+  "category": "Backtracking",
+  "source_name": "Palindrome Partitioning"
+}

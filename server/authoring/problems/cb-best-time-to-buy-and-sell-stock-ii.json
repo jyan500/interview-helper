@@ -1,0 +1,41 @@
+{
+  "slug": "cb-best-time-to-buy-and-sell-stock-ii",
+  "title": "Best Profit With Many Trades",
+  "text": "prices[i] is a stock's price on day i. You may buy and sell as many times as you like, but you can hold at most one share at a time; you may sell and buy again on the same day. Return the largest total profit.",
+  "signature": "maxProfitManyTrades(prices: list of integers) -> integer",
+  "constraints": [
+    "1 <= prices.length <= 3 * 10^4",
+    "0 <= prices[i] <= 10^4"
+  ],
+  "examples": [
+    {
+      "input": {
+        "prices": [
+          3,
+          1,
+          4,
+          2,
+          6
+        ]
+      },
+      "explanation": "Buy at 1 and sell at 4, then buy at 2 and sell at 6: 3 + 4 = 7."
+    },
+    {
+      "input": {
+        "prices": [
+          5,
+          4,
+          3
+        ]
+      },
+      "explanation": "The price only falls, so no trade helps."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(prices):\n    return sum(max(0, b - a) for a, b in zip(prices, prices[1:]))\n",
+  "brute": "from functools import lru_cache\n\ndef solve(prices):\n    @lru_cache(maxsize=None)\n    def best(day, holding):\n        if day == len(prices):\n            return 0\n        stay = best(day + 1, holding)\n        if holding:\n            return max(stay, prices[day] + best(day + 1, False))\n        return max(stay, -prices[day] + best(day + 1, True))\n    return best(0, False)\n",
+  "random_input": "def random_input(rng):\n    return {'prices': [rng.randint(0, 9) for _ in range(rng.randint(1, 9))]}\n",
+  "level": "mid",
+  "category": "Arrays & Hashing",
+  "source_name": "Best Time to Buy And Sell Stock II"
+}

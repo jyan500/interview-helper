@@ -1,0 +1,32 @@
+{
+  "slug": "cb-decode-ways",
+  "title": "Ways to Decode Digits",
+  "text": "Letters are encoded as numbers: A = 1, B = 2, ..., Z = 26. Given a string of digits, return the number of ways to split it into numbers from 1 to 26, each written without a leading zero (so \"06\" is not allowed), which is the number of ways to decode it. Return 0 if there is none.",
+  "signature": "numDecodings(s: string) -> integer",
+  "constraints": [
+    "1 <= s.length <= 100",
+    "s contains only digits",
+    "The answer fits in a 32-bit integer"
+  ],
+  "examples": [
+    {
+      "input": {
+        "s": "1112"
+      },
+      "explanation": "1 1 1 2, 11 1 2, 1 11 2, 1 1 12 and 11 12 are the five splits."
+    },
+    {
+      "input": {
+        "s": "60"
+      },
+      "explanation": "6 must be followed by 0 alone, which is not a valid number."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(s):\n    previous, current = 1, 1 if s[0] != '0' else 0\n    for i in range(1, len(s)):\n        ways = current if s[i] != '0' else 0\n        if s[i - 1] != '0' and 10 <= int(s[i - 1:i + 1]) <= 26:\n            ways += previous\n        previous, current = current, ways\n    return current\n",
+  "brute": "def solve(s):\n    def count(rest):\n        if rest == '':\n            return 1\n        total = 0\n        if rest[0] != '0':\n            total += count(rest[1:])\n            if len(rest) >= 2 and int(rest[:2]) <= 26:\n                total += count(rest[2:])\n        return total\n    return count(s)\n",
+  "random_input": "def random_input(rng):\n    return {'s': ''.join(rng.choice('0112269') for _ in range(rng.randint(1, 9)))}\n",
+  "level": "mid",
+  "category": "1-D Dynamic Programming",
+  "source_name": "Decode Ways"
+}

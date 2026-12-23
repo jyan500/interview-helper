@@ -1,0 +1,71 @@
+{
+  "slug": "cb-design-word-search-data-structure",
+  "title": "Word Dictionary With Wildcards",
+  "text": "Design a class WordDictionary. WordDictionary() starts empty. addWord(word) adds a word. search(word) returns true if some added word matches word, where each '.' in word matches any single letter.",
+  "signature": "class WordDictionary { WordDictionary(); addWord(word: string); search(word: string) -> boolean }",
+  "constraints": [
+    "The examples list the calls in order as operations, with each call's arguments in arguments; the first operation creates the object, and the result lists every call's return value, null when it returns nothing",
+    "1 <= word.length <= 25",
+    "Added words contain lowercase letters; searched words contain lowercase letters and at most 2 dots",
+    "At most 10^4 calls"
+  ],
+  "examples": [
+    {
+      "input": {
+        "operations": [
+          "WordDictionary",
+          "addWord",
+          "addWord",
+          "search",
+          "search",
+          "search"
+        ],
+        "arguments": [
+          [],
+          [
+            "bad"
+          ],
+          [
+            "mad"
+          ],
+          [
+            "pad"
+          ],
+          [
+            ".ad"
+          ],
+          [
+            "b.."
+          ]
+        ]
+      },
+      "explanation": "pad wasn't added, but .ad matches bad and mad, and b.. matches bad."
+    },
+    {
+      "input": {
+        "operations": [
+          "WordDictionary",
+          "addWord",
+          "search"
+        ],
+        "arguments": [
+          [],
+          [
+            "a"
+          ],
+          [
+            "a."
+          ]
+        ]
+      },
+      "explanation": "a. needs two letters, and the only word has one."
+    }
+  ],
+  "compare": "exact",
+  "solve": "class WordDictionary:\n    def __init__(self):\n        self.root = {}\n\n    def addWord(self, word):\n        node = self.root\n        for letter in word:\n            node = node.setdefault(letter, {})\n        node['$'] = True\n\n    def search(self, word):\n        stack = [(self.root, 0)]\n        while stack:\n            node, i = stack.pop()\n            if i == len(word):\n                if '$' in node:\n                    return True\n                continue\n            if word[i] == '.':\n                stack += [(child, i + 1) for key, child in node.items() if key != '$']\n            elif word[i] in node:\n                stack.append((node[word[i]], i + 1))\n        return False\n\ndef solve(operations, arguments):\n    dictionary, results = WordDictionary(), [None]\n    for name, args in zip(operations[1:], arguments[1:]):\n        results.append(dictionary.addWord(*args) if name == 'addWord' else dictionary.search(*args))\n    return results\n",
+  "brute": "def solve(operations, arguments):\n    words, results = [], [None]\n    for name, args in zip(operations[1:], arguments[1:]):\n        if name == 'addWord':\n            words.append(args[0])\n            results.append(None)\n        else:\n            pattern = args[0]\n            results.append(any(len(w) == len(pattern) and all(p in ('.', c) for p, c in zip(pattern, w))\n                               for w in words))\n    return results\n",
+  "random_input": "def random_input(rng):\n    operations, arguments = ['WordDictionary'], [[]]\n    for _ in range(rng.randint(1, 10)):\n        if rng.random() < 0.5:\n            operations.append('addWord')\n            arguments.append([''.join(rng.choice('ab') for _ in range(rng.randint(1, 3)))])\n        else:\n            word = list(''.join(rng.choice('ab') for _ in range(rng.randint(1, 3))))\n            for _ in range(rng.randint(0, 2)):\n                word[rng.randrange(len(word))] = '.'\n            operations.append('search')\n            arguments.append([''.join(word)])\n    return {'operations': operations, 'arguments': arguments}\n",
+  "level": "mid",
+  "category": "Tries",
+  "source_name": "Design Add And Search Words Data Structure"
+}

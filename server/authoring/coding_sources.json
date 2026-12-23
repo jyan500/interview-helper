@@ -9,8 +9,43 @@
       "category": "1-D Dynamic Programming"
     },
     {
-      "slug": "cb-two-integer-sum",
-      "source_name": "Two Sum",
+      "slug": "cb-min-cost-climbing-stairs",
+      "source_name": "Min Cost Climbing Stairs",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "1-D Dynamic Programming"
+    },
+    {
+      "slug": "cb-n-th-tribonacci-number",
+      "source_name": "N-th Tribonacci Number",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "1-D Dynamic Programming"
+    },
+    {
+      "slug": "cb-concatenation-of-array",
+      "source_name": "Concatenation of Array",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Arrays & Hashing"
+    },
+    {
+      "slug": "cb-design-hashmap",
+      "source_name": "Design HashMap",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Arrays & Hashing"
+    },
+    {
+      "slug": "cb-design-hashset",
+      "source_name": "Design HashSet",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Arrays & Hashing"
+    },
+    {
+      "slug": "cb-duplicate-integer",
+      "source_name": "Contains Duplicate",
       "difficulty": "Easy",
       "level": "entry",
       "category": "Arrays & Hashing"
@@ -23,11 +58,74 @@
       "category": "Arrays & Hashing"
     },
     {
+      "slug": "cb-longest-common-prefix",
+      "source_name": "Longest Common Prefix",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Arrays & Hashing"
+    },
+    {
+      "slug": "cb-majority-element",
+      "source_name": "Majority Element",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Arrays & Hashing"
+    },
+    {
+      "slug": "cb-remove-element",
+      "source_name": "Remove Element",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Arrays & Hashing"
+    },
+    {
+      "slug": "cb-two-integer-sum",
+      "source_name": "Two Sum",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Arrays & Hashing"
+    },
+    {
+      "slug": "cb-sum-of-all-subset-xor-totals",
+      "source_name": "Sum of All Subsets XOR Total",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Backtracking"
+    },
+    {
+      "slug": "cb-binary-search",
+      "source_name": "Binary Search",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Binary Search"
+    },
+    {
+      "slug": "cb-guess-number-higher-or-lower",
+      "source_name": "Guess Number Higher Or Lower",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Binary Search"
+    },
+    {
       "slug": "cb-search-insert-position",
       "source_name": "Search Insert Position",
       "difficulty": "Easy",
       "level": "entry",
       "category": "Binary Search"
+    },
+    {
+      "slug": "cb-sqrtx",
+      "source_name": "Sqrt(x)",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Binary Search"
+    },
+    {
+      "slug": "cb-find-the-town-judge",
+      "source_name": "Find the Town Judge",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Graphs"
     },
     {
       "slug": "cb-island-perimeter",
@@ -37,11 +135,25 @@
       "category": "Graphs"
     },
     {
-      "slug": "cb-find-the-town-judge",
-      "source_name": "Find the Town Judge",
+      "slug": "cb-verifying-an-alien-dictionary",
+      "source_name": "Verifying An Alien Dictionary",
       "difficulty": "Easy",
       "level": "entry",
       "category": "Graphs"
+    },
+    {
+      "slug": "cb-lemonade-change",
+      "source_name": "Lemonade Change",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Greedy"
+    },
+    {
+      "slug": "cb-kth-largest-integer-in-a-stream",
+      "source_name": "Kth Largest Element In a Stream",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Heap / Priority Queue"
     },
     {
       "slug": "cb-last-stone-weight",
@@ -58,8 +170,8 @@
       "category": "Intervals"
     },
     {
-      "slug": "cb-reverse-a-linked-list",
-      "source_name": "Reverse Linked List",
+      "slug": "cb-linked-list-cycle-detection",
+      "source_name": "Linked List Cycle",
       "difficulty": "Easy",
       "level": "entry",
       "category": "Linked List"
@@ -72,6 +184,41 @@
       "category": "Linked List"
     },
     {
+      "slug": "cb-reverse-a-linked-list",
+      "source_name": "Reverse Linked List",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Linked List"
+    },
+    {
+      "slug": "cb-excel-sheet-column-title",
+      "source_name": "Excel Sheet Column Title",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Math & Geometry"
+    },
+    {
+      "slug": "cb-greatest-common-divisor-of-strings",
+      "source_name": "Greatest Common Divisor of Strings",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Math & Geometry"
+    },
+    {
+      "slug": "cb-non-cyclical-number",
+      "source_name": "Happy Number",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Math & Geometry"
+    },
+    {
+      "slug": "cb-plus-one",
+      "source_name": "Plus One",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Math & Geometry"
+    },
+    {
       "slug": "cb-roman-to-integer",
       "source_name": "Roman to Integer",
       "difficulty": "Easy",
@@ -79,11 +226,11 @@
       "category": "Math & Geometry"
     },
     {
-      "slug": "cb-contains-duplicate-ii",
-      "source_name": "Contains Duplicate II",
+      "slug": "cb-transpose-matrix",
+      "source_name": "Transpose Matrix",
       "difficulty": "Easy",
       "level": "entry",
-      "category": "Sliding Window"
+      "category": "Math & Geometry"
     },
     {
       "slug": "cb-buy-and-sell-crypto",
@@ -93,11 +240,46 @@
       "category": "Sliding Window"
     },
     {
+      "slug": "cb-contains-duplicate-ii",
+      "source_name": "Contains Duplicate II",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Sliding Window"
+    },
+    {
+      "slug": "cb-baseball-game",
+      "source_name": "Baseball Game",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Stack"
+    },
+    {
+      "slug": "cb-implement-queue-using-stacks",
+      "source_name": "Implement Queue using Stacks",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Stack"
+    },
+    {
+      "slug": "cb-implement-stack-using-queues",
+      "source_name": "Implement Stack Using Queues",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Stack"
+    },
+    {
       "slug": "cb-validate-parentheses",
       "source_name": "Valid Parentheses",
       "difficulty": "Easy",
       "level": "entry",
       "category": "Stack"
+    },
+    {
+      "slug": "cb-balanced-binary-tree",
+      "source_name": "Balanced Binary Tree",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Trees"
     },
     {
       "slug": "cb-binary-tree-diameter",
@@ -107,8 +289,50 @@
       "category": "Trees"
     },
     {
-      "slug": "cb-balanced-binary-tree",
-      "source_name": "Balanced Binary Tree",
+      "slug": "cb-binary-tree-inorder-traversal",
+      "source_name": "Binary Tree Inorder Traversal",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Trees"
+    },
+    {
+      "slug": "cb-binary-tree-postorder-traversal",
+      "source_name": "Binary Tree Postorder Traversal",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Trees"
+    },
+    {
+      "slug": "cb-binary-tree-preorder-traversal",
+      "source_name": "Binary Tree Preorder Traversal",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Trees"
+    },
+    {
+      "slug": "cb-depth-of-binary-tree",
+      "source_name": "Maximum Depth of Binary Tree",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Trees"
+    },
+    {
+      "slug": "cb-invert-a-binary-tree",
+      "source_name": "Invert Binary Tree",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Trees"
+    },
+    {
+      "slug": "cb-same-binary-tree",
+      "source_name": "Same Tree",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Trees"
+    },
+    {
+      "slug": "cb-subtree-of-a-binary-tree",
+      "source_name": "Subtree of Another Tree",
       "difficulty": "Easy",
       "level": "entry",
       "category": "Trees"
@@ -121,11 +345,60 @@
       "category": "Two Pointers"
     },
     {
+      "slug": "cb-merge-sorted-array",
+      "source_name": "Merge Sorted Array",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Two Pointers"
+    },
+    {
+      "slug": "cb-merge-strings-alternately",
+      "source_name": "Merge Strings Alternately",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Two Pointers"
+    },
+    {
+      "slug": "cb-remove-duplicates-from-sorted-array",
+      "source_name": "Remove Duplicates From Sorted Array",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Two Pointers"
+    },
+    {
+      "slug": "cb-reverse-string",
+      "source_name": "Reverse String",
+      "difficulty": "Easy",
+      "level": "entry",
+      "category": "Two Pointers"
+    },
+    {
       "slug": "cb-valid-palindrome-ii",
       "source_name": "Valid Palindrome II",
       "difficulty": "Easy",
       "level": "entry",
       "category": "Two Pointers"
+    },
+    {
+      "slug": "cb-coin-change",
+      "source_name": "Coin Change",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "1-D Dynamic Programming"
+    },
+    {
+      "slug": "cb-combination-sum-iv",
+      "source_name": "Combination Sum IV",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "1-D Dynamic Programming"
+    },
+    {
+      "slug": "cb-decode-ways",
+      "source_name": "Decode Ways",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "1-D Dynamic Programming"
     },
     {
       "slug": "cb-house-robber",
@@ -135,8 +408,57 @@
       "category": "1-D Dynamic Programming"
     },
     {
-      "slug": "cb-coin-change",
-      "source_name": "Coin Change",
+      "slug": "cb-house-robber-ii",
+      "source_name": "House Robber II",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "1-D Dynamic Programming"
+    },
+    {
+      "slug": "cb-integer-break",
+      "source_name": "Integer Break",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "1-D Dynamic Programming"
+    },
+    {
+      "slug": "cb-longest-increasing-subsequence",
+      "source_name": "Longest Increasing Subsequence",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "1-D Dynamic Programming"
+    },
+    {
+      "slug": "cb-longest-palindromic-substring",
+      "source_name": "Longest Palindromic Substring",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "1-D Dynamic Programming"
+    },
+    {
+      "slug": "cb-maximum-product-subarray",
+      "source_name": "Maximum Product Subarray",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "1-D Dynamic Programming"
+    },
+    {
+      "slug": "cb-palindromic-substrings",
+      "source_name": "Palindromic Substrings",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "1-D Dynamic Programming"
+    },
+    {
+      "slug": "cb-partition-equal-subset-sum",
+      "source_name": "Partition Equal Subset Sum",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "1-D Dynamic Programming"
+    },
+    {
+      "slug": "cb-perfect-squares",
+      "source_name": "Perfect Squares",
       "difficulty": "Medium",
       "level": "mid",
       "category": "1-D Dynamic Programming"
@@ -149,6 +471,48 @@
       "category": "1-D Dynamic Programming"
     },
     {
+      "slug": "cb-buy-and-sell-crypto-with-cooldown",
+      "source_name": "Best Time to Buy And Sell Stock With Cooldown",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "2-D Dynamic Programming"
+    },
+    {
+      "slug": "cb-coin-change-ii",
+      "source_name": "Coin Change II",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "2-D Dynamic Programming"
+    },
+    {
+      "slug": "cb-count-paths",
+      "source_name": "Unique Paths",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "2-D Dynamic Programming"
+    },
+    {
+      "slug": "cb-edit-distance",
+      "source_name": "Edit Distance",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "2-D Dynamic Programming"
+    },
+    {
+      "slug": "cb-interleaving-string",
+      "source_name": "Interleaving String",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "2-D Dynamic Programming"
+    },
+    {
+      "slug": "cb-last-stone-weight-ii",
+      "source_name": "Last Stone Weight II",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "2-D Dynamic Programming"
+    },
+    {
       "slug": "cb-longest-common-subsequence",
       "source_name": "Longest Common Subsequence",
       "difficulty": "Medium",
@@ -156,8 +520,64 @@
       "category": "2-D Dynamic Programming"
     },
     {
+      "slug": "cb-minimum-path-sum",
+      "source_name": "Minimum Path Sum",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "2-D Dynamic Programming"
+    },
+    {
+      "slug": "cb-stone-game",
+      "source_name": "Stone Game",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "2-D Dynamic Programming"
+    },
+    {
+      "slug": "cb-stone-game-ii",
+      "source_name": "Stone Game II",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "2-D Dynamic Programming"
+    },
+    {
+      "slug": "cb-target-sum",
+      "source_name": "Target Sum",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "2-D Dynamic Programming"
+    },
+    {
+      "slug": "cb-unique-paths-ii",
+      "source_name": "Unique Paths II",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "2-D Dynamic Programming"
+    },
+    {
+      "slug": "cb-cheapest-flight-path",
+      "source_name": "Cheapest Flights Within K Stops",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Advanced Graphs"
+    },
+    {
+      "slug": "cb-min-cost-to-connect-points",
+      "source_name": "Min Cost to Connect All Points",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Advanced Graphs"
+    },
+    {
       "slug": "cb-network-delay-time",
       "source_name": "Network Delay Time",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Advanced Graphs"
+    },
+    {
+      "slug": "cb-path-with-minimum-effort",
+      "source_name": "Path with Minimum Effort",
       "difficulty": "Medium",
       "level": "mid",
       "category": "Advanced Graphs"
@@ -170,8 +590,57 @@
       "category": "Arrays & Hashing"
     },
     {
+      "slug": "cb-best-time-to-buy-and-sell-stock-ii",
+      "source_name": "Best Time to Buy And Sell Stock II",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Arrays & Hashing"
+    },
+    {
+      "slug": "cb-longest-consecutive-sequence",
+      "source_name": "Longest Consecutive Sequence",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Arrays & Hashing"
+    },
+    {
+      "slug": "cb-majority-element-ii",
+      "source_name": "Majority Element II",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Arrays & Hashing"
+    },
+    {
       "slug": "cb-products-of-array-discluding-self",
       "source_name": "Product of Array Except Self",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Arrays & Hashing"
+    },
+    {
+      "slug": "cb-range-sum-query-2d-immutable",
+      "source_name": "Range Sum Query 2D Immutable",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Arrays & Hashing"
+    },
+    {
+      "slug": "cb-sort-an-array",
+      "source_name": "Sort an Array",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Arrays & Hashing"
+    },
+    {
+      "slug": "cb-sort-colors",
+      "source_name": "Sort Colors",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Arrays & Hashing"
+    },
+    {
+      "slug": "cb-string-encode-and-decode",
+      "source_name": "Encode and Decode Strings",
       "difficulty": "Medium",
       "level": "mid",
       "category": "Arrays & Hashing"
@@ -184,8 +653,78 @@
       "category": "Arrays & Hashing"
     },
     {
+      "slug": "cb-top-k-elements-in-list",
+      "source_name": "Top K Frequent Elements",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Arrays & Hashing"
+    },
+    {
+      "slug": "cb-valid-sudoku",
+      "source_name": "Valid Sudoku",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Arrays & Hashing"
+    },
+    {
       "slug": "cb-combination-target-sum",
       "source_name": "Combination Sum",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Backtracking"
+    },
+    {
+      "slug": "cb-combination-target-sum-ii",
+      "source_name": "Combination Sum II",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Backtracking"
+    },
+    {
+      "slug": "cb-combinations",
+      "source_name": "Combinations",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Backtracking"
+    },
+    {
+      "slug": "cb-combinations-of-a-phone-number",
+      "source_name": "Letter Combinations of a Phone Number",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Backtracking"
+    },
+    {
+      "slug": "cb-matchsticks-to-square",
+      "source_name": "Matchsticks to Square",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Backtracking"
+    },
+    {
+      "slug": "cb-palindrome-partitioning",
+      "source_name": "Palindrome Partitioning",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Backtracking"
+    },
+    {
+      "slug": "cb-partition-to-k-equal-sum-subsets",
+      "source_name": "Partition to K Equal Sum Subsets",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Backtracking"
+    },
+    {
+      "slug": "cb-permutations",
+      "source_name": "Permutations",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Backtracking"
+    },
+    {
+      "slug": "cb-permutations-ii",
+      "source_name": "Permutations II",
       "difficulty": "Medium",
       "level": "mid",
       "category": "Backtracking"
@@ -198,8 +737,36 @@
       "category": "Backtracking"
     },
     {
+      "slug": "cb-subsets",
+      "source_name": "Subsets",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Backtracking"
+    },
+    {
+      "slug": "cb-subsets-ii",
+      "source_name": "Subsets II",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Backtracking"
+    },
+    {
+      "slug": "cb-capacity-to-ship-packages-within-d-days",
+      "source_name": "Capacity to Ship Packages Within D Days",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Binary Search"
+    },
+    {
       "slug": "cb-eating-bananas",
       "source_name": "Koko Eating Bananas",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Binary Search"
+    },
+    {
+      "slug": "cb-find-minimum-in-rotated-sorted-array",
+      "source_name": "Find Minimum In Rotated Sorted Array",
       "difficulty": "Medium",
       "level": "mid",
       "category": "Binary Search"
@@ -212,15 +779,50 @@
       "category": "Binary Search"
     },
     {
-      "slug": "cb-count-number-of-islands",
-      "source_name": "Number of Islands",
+      "slug": "cb-search-2d-matrix",
+      "source_name": "Search a 2D Matrix",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Binary Search"
+    },
+    {
+      "slug": "cb-search-in-rotated-sorted-array-ii",
+      "source_name": "Search In Rotated Sorted Array II",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Binary Search"
+    },
+    {
+      "slug": "cb-time-based-key-value-store",
+      "source_name": "Time Based Key Value Store",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Binary Search"
+    },
+    {
+      "slug": "cb-accounts-merge",
+      "source_name": "Accounts Merge",
       "difficulty": "Medium",
       "level": "mid",
       "category": "Graphs"
     },
     {
-      "slug": "cb-rotting-fruit",
-      "source_name": "Rotting Oranges",
+      "slug": "cb-clone-graph",
+      "source_name": "Clone Graph",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Graphs"
+    },
+    {
+      "slug": "cb-count-connected-components",
+      "source_name": "Number of Connected Components In An Undirected Graph",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Graphs"
+    },
+    {
+      "slug": "cb-count-number-of-islands",
+      "source_name": "Number of Islands",
       "difficulty": "Medium",
       "level": "mid",
       "category": "Graphs"
@@ -233,8 +835,106 @@
       "category": "Graphs"
     },
     {
-      "slug": "cb-maximum-subarray",
-      "source_name": "Maximum Subarray",
+      "slug": "cb-course-schedule-ii",
+      "source_name": "Course Schedule II",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Graphs"
+    },
+    {
+      "slug": "cb-course-schedule-iv",
+      "source_name": "Course Schedule IV",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Graphs"
+    },
+    {
+      "slug": "cb-evaluate-division",
+      "source_name": "Evaluate Division",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Graphs"
+    },
+    {
+      "slug": "cb-islands-and-treasure",
+      "source_name": "Walls And Gates",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Graphs"
+    },
+    {
+      "slug": "cb-max-area-of-island",
+      "source_name": "Max Area of Island",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Graphs"
+    },
+    {
+      "slug": "cb-minimum-height-trees",
+      "source_name": "Minimum Height Trees",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Graphs"
+    },
+    {
+      "slug": "cb-open-the-lock",
+      "source_name": "Open The Lock",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Graphs"
+    },
+    {
+      "slug": "cb-pacific-atlantic-water-flow",
+      "source_name": "Pacific Atlantic Water Flow",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Graphs"
+    },
+    {
+      "slug": "cb-redundant-connection",
+      "source_name": "Redundant Connection",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Graphs"
+    },
+    {
+      "slug": "cb-rotting-fruit",
+      "source_name": "Rotting Oranges",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Graphs"
+    },
+    {
+      "slug": "cb-surrounded-regions",
+      "source_name": "Surrounded Regions",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Graphs"
+    },
+    {
+      "slug": "cb-valid-tree",
+      "source_name": "Graph Valid Tree",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Graphs"
+    },
+    {
+      "slug": "cb-dota2-senate",
+      "source_name": "Dota2 Senate",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Greedy"
+    },
+    {
+      "slug": "cb-gas-station",
+      "source_name": "Gas Station",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Greedy"
+    },
+    {
+      "slug": "cb-hand-of-straights",
+      "source_name": "Hand of Straights",
       "difficulty": "Medium",
       "level": "mid",
       "category": "Greedy"
@@ -247,6 +947,111 @@
       "category": "Greedy"
     },
     {
+      "slug": "cb-jump-game-ii",
+      "source_name": "Jump Game II",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Greedy"
+    },
+    {
+      "slug": "cb-jump-game-vii",
+      "source_name": "Jump Game VII",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Greedy"
+    },
+    {
+      "slug": "cb-longest-turbulent-subarray",
+      "source_name": "Longest Turbulent Subarray",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Greedy"
+    },
+    {
+      "slug": "cb-maximum-subarray",
+      "source_name": "Maximum Subarray",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Greedy"
+    },
+    {
+      "slug": "cb-maximum-sum-circular-subarray",
+      "source_name": "Maximum Sum Circular Subarray",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Greedy"
+    },
+    {
+      "slug": "cb-merge-triplets-to-form-target",
+      "source_name": "Merge Triplets to Form Target Triplet",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Greedy"
+    },
+    {
+      "slug": "cb-partition-labels",
+      "source_name": "Partition Labels",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Greedy"
+    },
+    {
+      "slug": "cb-valid-parenthesis-string",
+      "source_name": "Valid Parenthesis String",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Greedy"
+    },
+    {
+      "slug": "cb-car-pooling",
+      "source_name": "Car Pooling",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Heap / Priority Queue"
+    },
+    {
+      "slug": "cb-design-twitter-feed",
+      "source_name": "Design Twitter",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Heap / Priority Queue"
+    },
+    {
+      "slug": "cb-k-closest-points-to-origin",
+      "source_name": "K Closest Points to Origin",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Heap / Priority Queue"
+    },
+    {
+      "slug": "cb-kth-largest-element-in-an-array",
+      "source_name": "Kth Largest Element In An Array",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Heap / Priority Queue"
+    },
+    {
+      "slug": "cb-longest-happy-string",
+      "source_name": "Longest Happy String",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Heap / Priority Queue"
+    },
+    {
+      "slug": "cb-reorganize-string",
+      "source_name": "Reorganize String",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Heap / Priority Queue"
+    },
+    {
+      "slug": "cb-single-threaded-cpu",
+      "source_name": "Single Threaded CPU",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Heap / Priority Queue"
+    },
+    {
       "slug": "cb-task-scheduling",
       "source_name": "Task Scheduler",
       "difficulty": "Medium",
@@ -254,8 +1059,8 @@
       "category": "Heap / Priority Queue"
     },
     {
-      "slug": "cb-merge-intervals",
-      "source_name": "Merge Intervals",
+      "slug": "cb-insert-new-interval",
+      "source_name": "Insert Interval",
       "difficulty": "Medium",
       "level": "mid",
       "category": "Intervals"
@@ -268,11 +1073,116 @@
       "category": "Intervals"
     },
     {
+      "slug": "cb-merge-intervals",
+      "source_name": "Merge Intervals",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Intervals"
+    },
+    {
+      "slug": "cb-non-overlapping-intervals",
+      "source_name": "Non Overlapping Intervals",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Intervals"
+    },
+    {
+      "slug": "cb-add-two-numbers",
+      "source_name": "Add Two Numbers",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Linked List"
+    },
+    {
+      "slug": "cb-copy-linked-list-with-random-pointer",
+      "source_name": "Copy List With Random Pointer",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Linked List"
+    },
+    {
+      "slug": "cb-design-circular-queue",
+      "source_name": "Design Circular Queue",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Linked List"
+    },
+    {
+      "slug": "cb-find-duplicate-integer",
+      "source_name": "Find The Duplicate Number",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Linked List"
+    },
+    {
+      "slug": "cb-lru-cache",
+      "source_name": "LRU Cache",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Linked List"
+    },
+    {
       "slug": "cb-remove-node-from-end-of-linked-list",
       "source_name": "Remove Nth Node From End of List",
       "difficulty": "Medium",
       "level": "mid",
       "category": "Linked List"
+    },
+    {
+      "slug": "cb-reorder-linked-list",
+      "source_name": "Reorder List",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Linked List"
+    },
+    {
+      "slug": "cb-reverse-linked-list-ii",
+      "source_name": "Reverse Linked List II",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Linked List"
+    },
+    {
+      "slug": "cb-count-squares",
+      "source_name": "Detect Squares",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Math & Geometry"
+    },
+    {
+      "slug": "cb-insert-greatest-common-divisors-in-linked-list",
+      "source_name": "Insert Greatest Common Divisors in Linked List",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Math & Geometry"
+    },
+    {
+      "slug": "cb-multiply-strings",
+      "source_name": "Multiply Strings",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Math & Geometry"
+    },
+    {
+      "slug": "cb-pow-x-n",
+      "source_name": "Pow(x, n)",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Math & Geometry"
+    },
+    {
+      "slug": "cb-rotate-matrix",
+      "source_name": "Rotate Image",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Math & Geometry"
+    },
+    {
+      "slug": "cb-set-zeroes-in-matrix",
+      "source_name": "Set Matrix Zeroes",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Math & Geometry"
     },
     {
       "slug": "cb-spiral-matrix",
@@ -282,8 +1192,29 @@
       "category": "Math & Geometry"
     },
     {
+      "slug": "cb-find-k-closest-elements",
+      "source_name": "Find K Closest Elements",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Sliding Window"
+    },
+    {
+      "slug": "cb-longest-repeating-substring-with-replacement",
+      "source_name": "Longest Repeating Character Replacement",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Sliding Window"
+    },
+    {
       "slug": "cb-longest-substring-without-duplicates",
       "source_name": "Longest Substring Without Repeating Characters",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Sliding Window"
+    },
+    {
+      "slug": "cb-minimum-size-subarray-sum",
+      "source_name": "Minimum Size Subarray Sum",
       "difficulty": "Medium",
       "level": "mid",
       "category": "Sliding Window"
@@ -296,15 +1227,8 @@
       "category": "Sliding Window"
     },
     {
-      "slug": "cb-daily-temperatures",
-      "source_name": "Daily Temperatures",
-      "difficulty": "Medium",
-      "level": "mid",
-      "category": "Stack"
-    },
-    {
-      "slug": "cb-evaluate-reverse-polish-notation",
-      "source_name": "Evaluate Reverse Polish Notation",
+      "slug": "cb-asteroid-collision",
+      "source_name": "Asteroid Collision",
       "difficulty": "Medium",
       "level": "mid",
       "category": "Stack"
@@ -317,8 +1241,127 @@
       "category": "Stack"
     },
     {
+      "slug": "cb-daily-temperatures",
+      "source_name": "Daily Temperatures",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Stack"
+    },
+    {
+      "slug": "cb-decode-string",
+      "source_name": "Decode String",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Stack"
+    },
+    {
+      "slug": "cb-evaluate-reverse-polish-notation",
+      "source_name": "Evaluate Reverse Polish Notation",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Stack"
+    },
+    {
+      "slug": "cb-generate-parentheses",
+      "source_name": "Generate Parentheses",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Stack"
+    },
+    {
+      "slug": "cb-minimum-stack",
+      "source_name": "Min Stack",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Stack"
+    },
+    {
+      "slug": "cb-online-stock-span",
+      "source_name": "Online Stock Span",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Stack"
+    },
+    {
+      "slug": "cb-simplify-path",
+      "source_name": "Simplify Path",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Stack"
+    },
+    {
+      "slug": "cb-binary-tree-from-preorder-and-inorder-traversal",
+      "source_name": "Construct Binary Tree From Preorder And Inorder Traversal",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Trees"
+    },
+    {
+      "slug": "cb-binary-tree-right-side-view",
+      "source_name": "Binary Tree Right Side View",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Trees"
+    },
+    {
+      "slug": "cb-construct-quad-tree",
+      "source_name": "Construct Quad Tree",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Trees"
+    },
+    {
+      "slug": "cb-count-good-nodes-in-binary-tree",
+      "source_name": "Count Good Nodes In Binary Tree",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Trees"
+    },
+    {
+      "slug": "cb-delete-leaves-with-a-given-value",
+      "source_name": "Delete Leaves With a Given Value",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Trees"
+    },
+    {
+      "slug": "cb-delete-node-in-a-bst",
+      "source_name": "Delete Node in a BST",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Trees"
+    },
+    {
+      "slug": "cb-house-robber-iii",
+      "source_name": "House Robber III",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Trees"
+    },
+    {
+      "slug": "cb-insert-into-a-binary-search-tree",
+      "source_name": "Insert into a Binary Search Tree",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Trees"
+    },
+    {
+      "slug": "cb-kth-smallest-integer-in-bst",
+      "source_name": "Kth Smallest Element In a Bst",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Trees"
+    },
+    {
       "slug": "cb-level-order-traversal-of-binary-tree",
       "source_name": "Binary Tree Level Order Traversal",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Trees"
+    },
+    {
+      "slug": "cb-lowest-common-ancestor-in-binary-search-tree",
+      "source_name": "Lowest Common Ancestor of a Binary Search Tree",
       "difficulty": "Medium",
       "level": "mid",
       "category": "Trees"
@@ -331,6 +1374,13 @@
       "category": "Trees"
     },
     {
+      "slug": "cb-design-word-search-data-structure",
+      "source_name": "Design Add And Search Words Data Structure",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Tries"
+    },
+    {
       "slug": "cb-extra-characters-in-a-string",
       "source_name": "Extra Characters in a String",
       "difficulty": "Medium",
@@ -338,8 +1388,22 @@
       "category": "Tries"
     },
     {
-      "slug": "cb-three-integer-sum",
-      "source_name": "3Sum",
+      "slug": "cb-implement-prefix-tree",
+      "source_name": "Implement Trie Prefix Tree",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Tries"
+    },
+    {
+      "slug": "cb-4sum",
+      "source_name": "4Sum",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Two Pointers"
+    },
+    {
+      "slug": "cb-boats-to-save-people",
+      "source_name": "Boats to Save People",
       "difficulty": "Medium",
       "level": "mid",
       "category": "Two Pointers"
@@ -352,11 +1416,95 @@
       "category": "Two Pointers"
     },
     {
+      "slug": "cb-rotate-array",
+      "source_name": "Rotate Array",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Two Pointers"
+    },
+    {
+      "slug": "cb-three-integer-sum",
+      "source_name": "3Sum",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Two Pointers"
+    },
+    {
+      "slug": "cb-two-integer-sum-ii",
+      "source_name": "Two Sum II Input Array Is Sorted",
+      "difficulty": "Medium",
+      "level": "mid",
+      "category": "Two Pointers"
+    },
+    {
+      "slug": "cb-stone-game-iii",
+      "source_name": "Stone Game III",
+      "difficulty": "Hard",
+      "level": "senior",
+      "category": "1-D Dynamic Programming"
+    },
+    {
+      "slug": "cb-burst-balloons",
+      "source_name": "Burst Balloons",
+      "difficulty": "Hard",
+      "level": "senior",
+      "category": "2-D Dynamic Programming"
+    },
+    {
+      "slug": "cb-count-subsequences",
+      "source_name": "Distinct Subsequences",
+      "difficulty": "Hard",
+      "level": "senior",
+      "category": "2-D Dynamic Programming"
+    },
+    {
       "slug": "cb-longest-increasing-path-in-matrix",
       "source_name": "Longest Increasing Path In a Matrix",
       "difficulty": "Hard",
       "level": "senior",
       "category": "2-D Dynamic Programming"
+    },
+    {
+      "slug": "cb-regular-expression-matching",
+      "source_name": "Regular Expression Matching",
+      "difficulty": "Hard",
+      "level": "senior",
+      "category": "2-D Dynamic Programming"
+    },
+    {
+      "slug": "cb-build-a-matrix-with-conditions",
+      "source_name": "Build a Matrix With Conditions",
+      "difficulty": "Hard",
+      "level": "senior",
+      "category": "Advanced Graphs"
+    },
+    {
+      "slug": "cb-critical-edges-in-minimum-spanning-tree",
+      "source_name": "Find Critical and Pseudo Critical Edges in Minimum Spanning Tree",
+      "difficulty": "Hard",
+      "level": "senior",
+      "category": "Advanced Graphs"
+    },
+    {
+      "slug": "cb-foreign-dictionary",
+      "source_name": "Alien Dictionary",
+      "difficulty": "Hard",
+      "level": "senior",
+      "category": "Advanced Graphs"
+    },
+    {
+      "slug": "cb-greatest-common-divisor-traversal",
+      "source_name": "Greatest Common Divisor Traversal",
+      "difficulty": "Hard",
+      "level": "senior",
+      "category": "Advanced Graphs"
+    },
+    {
+      "slug": "cb-reconstruct-flight-path",
+      "source_name": "Reconstruct Itinerary",
+      "difficulty": "Hard",
+      "level": "senior",
+      "category": "Advanced Graphs"
     },
     {
       "slug": "cb-swim-in-rising-water",
@@ -366,11 +1514,46 @@
       "category": "Advanced Graphs"
     },
     {
+      "slug": "cb-first-missing-positive",
+      "source_name": "First Missing Positive",
+      "difficulty": "Hard",
+      "level": "senior",
+      "category": "Arrays & Hashing"
+    },
+    {
+      "slug": "cb-n-queens",
+      "source_name": "N Queens",
+      "difficulty": "Hard",
+      "level": "senior",
+      "category": "Backtracking"
+    },
+    {
       "slug": "cb-n-queens-ii",
       "source_name": "N Queens II",
       "difficulty": "Hard",
       "level": "senior",
       "category": "Backtracking"
+    },
+    {
+      "slug": "cb-word-break-ii",
+      "source_name": "Word Break II",
+      "difficulty": "Hard",
+      "level": "senior",
+      "category": "Backtracking"
+    },
+    {
+      "slug": "cb-find-in-mountain-array",
+      "source_name": "Find in Mountain Array",
+      "difficulty": "Hard",
+      "level": "senior",
+      "category": "Binary Search"
+    },
+    {
+      "slug": "cb-median-of-two-sorted-arrays",
+      "source_name": "Median of Two Sorted Arrays",
+      "difficulty": "Hard",
+      "level": "senior",
+      "category": "Binary Search"
     },
     {
       "slug": "cb-split-array-largest-sum",
@@ -387,8 +1570,57 @@
       "category": "Graphs"
     },
     {
+      "slug": "cb-candy",
+      "source_name": "Candy",
+      "difficulty": "Hard",
+      "level": "senior",
+      "category": "Greedy"
+    },
+    {
+      "slug": "cb-find-median-in-a-data-stream",
+      "source_name": "Find Median From Data Stream",
+      "difficulty": "Hard",
+      "level": "senior",
+      "category": "Heap / Priority Queue"
+    },
+    {
+      "slug": "cb-ipo",
+      "source_name": "IPO",
+      "difficulty": "Hard",
+      "level": "senior",
+      "category": "Heap / Priority Queue"
+    },
+    {
+      "slug": "cb-meeting-rooms-iii",
+      "source_name": "Meeting Rooms III",
+      "difficulty": "Hard",
+      "level": "senior",
+      "category": "Intervals"
+    },
+    {
+      "slug": "cb-minimum-interval-including-query",
+      "source_name": "Minimum Interval to Include Each Query",
+      "difficulty": "Hard",
+      "level": "senior",
+      "category": "Intervals"
+    },
+    {
+      "slug": "cb-lfu-cache",
+      "source_name": "LFU Cache",
+      "difficulty": "Hard",
+      "level": "senior",
+      "category": "Linked List"
+    },
+    {
       "slug": "cb-merge-k-sorted-linked-lists",
       "source_name": "Merge K Sorted Lists",
+      "difficulty": "Hard",
+      "level": "senior",
+      "category": "Linked List"
+    },
+    {
+      "slug": "cb-reverse-nodes-in-k-group",
+      "source_name": "Reverse Nodes In K Group",
       "difficulty": "Hard",
       "level": "senior",
       "category": "Linked List"
@@ -415,8 +1647,22 @@
       "category": "Stack"
     },
     {
+      "slug": "cb-maximum-frequency-stack",
+      "source_name": "Maximum Frequency Stack",
+      "difficulty": "Hard",
+      "level": "senior",
+      "category": "Stack"
+    },
+    {
       "slug": "cb-binary-tree-maximum-path-sum",
       "source_name": "Binary Tree Maximum Path Sum",
+      "difficulty": "Hard",
+      "level": "senior",
+      "category": "Trees"
+    },
+    {
+      "slug": "cb-serialize-and-deserialize-binary-tree",
+      "source_name": "Serialize And Deserialize Binary Tree",
       "difficulty": "Hard",
       "level": "senior",
       "category": "Trees"

@@ -1,0 +1,58 @@
+{
+  "slug": "cb-lowest-common-ancestor-in-binary-search-tree",
+  "title": "Lowest Common Ancestor in a Search Tree",
+  "text": "Given the root of a binary search tree (every node's left subtree holds smaller values and its right subtree larger ones) and two values p and q that are both in the tree, return the value of their lowest common ancestor: the deepest node that has both p and q in its subtree, where a node counts as being in its own subtree.",
+  "signature": "lowestCommonAncestor(root: root node of a binary search tree, p: integer, q: integer) -> integer",
+  "constraints": [
+    "The examples write a tree in level order, with null for a missing child",
+    "The tree has between 2 and 10^5 nodes",
+    "All values are different",
+    "p != q, and both are in the tree"
+  ],
+  "examples": [
+    {
+      "input": {
+        "root": [
+          5,
+          3,
+          8,
+          1,
+          4,
+          7,
+          9
+        ],
+        "p": 1,
+        "q": 4
+      },
+      "explanation": "1 and 4 are both under 3, on opposite sides."
+    },
+    {
+      "input": {
+        "root": [
+          5,
+          3,
+          8,
+          1,
+          4,
+          7,
+          9
+        ],
+        "p": 7,
+        "q": 8
+      },
+      "explanation": "7 is under 8, and 8 counts as being in its own subtree."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(root, p, q):\n    values = [v for v in root if v is not None]\n    return '' if p != q and p in values and q in values else 'p and q must be two values in the tree'\n",
+  "diagram": "def diagram(root, p, q):\n    return draw_tree(root)\n",
+  "diagram_examples": [
+    0
+  ],
+  "solve": "def solve(root, p, q):\n    # walk the level-order list as a tree of positions\n    children = {}\n    present, slot, k = [0], 1, 0\n    while k < len(present) and slot < len(root):\n        for side in (0, 1):\n            if slot < len(root) and root[slot] is not None:\n                children.setdefault(present[k], [None, None])[side] = slot\n                present.append(slot)\n            slot += 1\n        k += 1\n    node = 0\n    while True:\n        value = root[node]\n        if p < value and q < value:\n            node = children[node][0]\n        elif p > value and q > value:\n            node = children[node][1]\n        else:\n            return value\n",
+  "brute": "def solve(root, p, q):\n    parent = {0: None}\n    present, slot, k = [0], 1, 0\n    while k < len(present) and slot < len(root):\n        for _ in range(2):\n            if slot < len(root) and root[slot] is not None:\n                parent[slot] = present[k]\n                present.append(slot)\n            slot += 1\n        k += 1\n    def path(value):\n        node = [i for i in present if root[i] == value][0]\n        out = []\n        while node is not None:\n            out.append(node)\n            node = parent[node]\n        return out\n    ancestors_p = path(p)\n    for node in path(q):\n        if node in ancestors_p:\n            return root[node]\n",
+  "random_input": "def random_input(rng):\n    values = rng.sample(range(1, 30), rng.randint(2, 9))\n    tree = None\n    def insert(node, value):\n        if node is None:\n            return [value, None, None]\n        side = 1 if value < node[0] else 2\n        node[side] = insert(node[side], value)\n        return node\n    for value in values:\n        tree = insert(tree, value)\n    out, level = [], [tree]\n    while level:\n        next_level = []\n        for node in level:\n            if node is None:\n                out.append(None)\n            else:\n                out.append(node[0])\n                next_level += [node[1], node[2]]\n        level = next_level\n    while out and out[-1] is None:\n        out.pop()\n    p, q = rng.sample(values, 2)\n    return {'root': out, 'p': p, 'q': q}\n",
+  "level": "mid",
+  "category": "Trees",
+  "source_name": "Lowest Common Ancestor of a Binary Search Tree"
+}

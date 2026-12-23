@@ -1,0 +1,46 @@
+{
+  "slug": "cb-add-two-numbers",
+  "title": "Add Two Numbers Stored as Lists",
+  "text": "Two non-negative integers are stored as linked lists with their digits in reverse order (the head is the ones digit). Given the two heads, return the head of a linked list holding their sum, also in reverse order. Neither number has leading zeros, except the number 0 itself.",
+  "signature": "addNumbers(l1: head node of a linked list, l2: head node of a linked list) -> head node of the sum's list",
+  "constraints": [
+    "The examples write a linked list as its values from head to tail",
+    "Each list has between 1 and 100 nodes",
+    "Each node value is a digit from 0 to 9",
+    "No leading zeros except for the number 0"
+  ],
+  "examples": [
+    {
+      "input": {
+        "l1": [
+          9,
+          9
+        ],
+        "l2": [
+          1
+        ]
+      },
+      "explanation": "99 + 1 = 100, written in reverse as 0, 0, 1."
+    },
+    {
+      "input": {
+        "l1": [
+          3,
+          4
+        ],
+        "l2": [
+          5
+        ]
+      },
+      "explanation": "43 + 5 = 48, written in reverse as 8, 4."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(l1, l2):\n    for digits in (l1, l2):\n        if len(digits) > 1 and digits[-1] == 0:\n            return 'leading zero'\n    return ''\n",
+  "solve": "def solve(l1, l2):\n    result, carry, i = [], 0, 0\n    while i < len(l1) or i < len(l2) or carry:\n        total = carry + (l1[i] if i < len(l1) else 0) + (l2[i] if i < len(l2) else 0)\n        result.append(total % 10)\n        carry = total // 10\n        i += 1\n    return result\n",
+  "brute": "def solve(l1, l2):\n    total = int(''.join(map(str, reversed(l1)))) + int(''.join(map(str, reversed(l2))))\n    return [int(d) for d in reversed(str(total))]\n",
+  "random_input": "def random_input(rng):\n    def number():\n        digits = [rng.choice((9, rng.randint(0, 9))) for _ in range(rng.randint(1, 5))]\n        if len(digits) > 1 and digits[-1] == 0:\n            digits[-1] = rng.randint(1, 9)\n        return digits\n    return {'l1': number(), 'l2': number()}\n",
+  "level": "mid",
+  "category": "Linked List",
+  "source_name": "Add Two Numbers"
+}

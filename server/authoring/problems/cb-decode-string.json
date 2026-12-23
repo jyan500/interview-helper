@@ -1,0 +1,32 @@
+{
+  "slug": "cb-decode-string",
+  "title": "Decode Repeated Groups",
+  "text": "An encoded string uses the rule k[text], meaning text repeated k times; groups can be nested. Given a valid encoded string, return the decoded string. Digits only appear as repeat counts, and k is a positive integer.",
+  "signature": "decode(s: string) -> string",
+  "constraints": [
+    "1 <= s.length <= 30",
+    "s contains lowercase English letters, digits and square brackets",
+    "s is valid, and the decoded length is at most 10^5"
+  ],
+  "examples": [
+    {
+      "input": {
+        "s": "2[ab3[c]]d"
+      },
+      "explanation": "3[c] is ccc, so ab3[c] is abccc, repeated twice, then d."
+    },
+    {
+      "input": {
+        "s": "x2[y]"
+      },
+      "explanation": "x, then y twice."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(s):\n    stack = []\n    current, count = '', 0\n    for character in s:\n        if character.isdigit():\n            count = count * 10 + int(character)\n        elif character == '[':\n            stack.append((current, count))\n            current, count = '', 0\n        elif character == ']':\n            before, repeat = stack.pop()\n            current = before + current * repeat\n        else:\n            current += character\n    return current\n",
+  "brute": "import re\n\ndef solve(s):\n    while '[' in s:\n        s = re.sub(r'(\\d+)\\[([a-z]*)\\]', lambda m: m.group(2) * int(m.group(1)), s)\n    return s\n",
+  "random_input": "def random_input(rng):\n    def build(depth):\n        out = ''\n        for _ in range(rng.randint(1, 2)):\n            if depth > 0 and rng.random() < 0.5:\n                out += str(rng.randint(1, 3)) + '[' + build(depth - 1) + ']'\n            else:\n                out += ''.join(rng.choice('ab') for _ in range(rng.randint(1, 2)))\n        return out\n    return {'s': build(2)}\n",
+  "level": "mid",
+  "category": "Stack",
+  "source_name": "Decode String"
+}

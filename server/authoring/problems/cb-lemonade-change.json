@@ -1,0 +1,43 @@
+{
+  "slug": "cb-lemonade-change",
+  "title": "Making Change at a Stand",
+  "text": "Each lemonade costs 5. Customers arrive in the order of bills, and each pays with one bill of 5, 10 or 20. You start with no money and must give each customer exact change from the bills you have received so far. Return true if you can give every customer correct change, and false otherwise.",
+  "signature": "canMakeChange(bills: list of integers) -> boolean",
+  "constraints": [
+    "1 <= bills.length <= 10^5",
+    "bills[i] is 5, 10 or 20"
+  ],
+  "examples": [
+    {
+      "input": {
+        "bills": [
+          5,
+          5,
+          5,
+          10,
+          20
+        ]
+      },
+      "explanation": "After three 5s, the 10 gets one 5 back, and the 20 gets the 10 and a 5."
+    },
+    {
+      "input": {
+        "bills": [
+          5,
+          5,
+          10,
+          10,
+          20
+        ]
+      },
+      "explanation": "When the 20 arrives only two 10s are left, and 15 in change can't be made from them."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(bills):\n    fives = tens = 0\n    for bill in bills:\n        if bill == 5:\n            fives += 1\n        elif bill == 10:\n            if fives == 0:\n                return False\n            fives -= 1\n            tens += 1\n        else:\n            if tens and fives:\n                tens -= 1\n                fives -= 1\n            elif fives >= 3:\n                fives -= 3\n            else:\n                return False\n    return True\n",
+  "brute": "def solve(bills):\n    # every way of giving change, kept as the set of (fives, tens) reachable after each customer\n    states = {(0, 0)}\n    for bill in bills:\n        next_states = set()\n        for fives, tens in states:\n            if bill == 5:\n                next_states.add((fives + 1, tens))\n            elif bill == 10:\n                if fives >= 1:\n                    next_states.add((fives - 1, tens + 1))\n            else:\n                if fives >= 1 and tens >= 1:\n                    next_states.add((fives - 1, tens - 1))\n                if fives >= 3:\n                    next_states.add((fives - 3, tens))\n        states = next_states\n        if not states:\n            return False\n    return True\n",
+  "random_input": "def random_input(rng):\n    return {'bills': [rng.choice((5, 5, 10, 20)) for _ in range(rng.randint(1, 9))]}\n",
+  "level": "entry",
+  "category": "Greedy",
+  "source_name": "Lemonade Change"
+}

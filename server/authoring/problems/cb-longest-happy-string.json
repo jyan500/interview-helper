@@ -1,0 +1,36 @@
+{
+  "slug": "cb-longest-happy-string",
+  "title": "Longest String Without Triple Letters",
+  "text": "Given counts a, b and c, build the longest possible string using at most a letters 'a', b letters 'b' and c letters 'c', with no letter appearing three times in a row (no \"aaa\", \"bbb\" or \"ccc\"). Return any longest such string; it may be empty.",
+  "signature": "longestDiverseString(a: integer, b: integer, c: integer) -> string",
+  "constraints": [
+    "0 <= a, b, c <= 100",
+    "a + b + c > 0"
+  ],
+  "examples": [
+    {
+      "input": {
+        "a": 2,
+        "b": 2,
+        "c": 1
+      },
+      "explanation": "All five letters fit, since none needs to appear three times in a row; any arrangement like that is accepted."
+    },
+    {
+      "input": {
+        "a": 0,
+        "b": 0,
+        "c": 5
+      },
+      "explanation": "Only two c's can sit together, so the answer is cc."
+    }
+  ],
+  "compare": "validate",
+  "validate": "def validate(answer, a, b, c):\n    if not isinstance(answer, str) or any(ch not in 'abc' for ch in answer):\n        return 'not a string of a, b and c'\n    if answer.count('a') > a or answer.count('b') > b or answer.count('c') > c:\n        return 'uses too many of a letter'\n    if 'aaa' in answer or 'bbb' in answer or 'ccc' in answer:\n        return 'a letter appears three times in a row'\n    # the longest possible length, by search over (counts left, last letter, run length)\n    best = {}\n    def longest(left, last, run):\n        key = (left, last, run)\n        if key in best:\n            return best[key]\n        result = 0\n        for i, letter in enumerate('abc'):\n            if left[i] and not (letter == last and run == 2):\n                remaining = tuple(n - (j == i) for j, n in enumerate(left))\n                result = max(result, 1 + longest(remaining, letter, run + 1 if letter == last else 1))\n        best[key] = result\n        return result\n    target = longest((a, b, c), '', 0)\n    return '' if len(answer) == target else 'shorter than the longest possible (%d)' % target\n",
+  "solve": "import heapq\n\ndef solve(a, b, c):\n    heap = [(-count, letter) for count, letter in ((a, 'a'), (b, 'b'), (c, 'c')) if count]\n    heapq.heapify(heap)\n    result = []\n    while heap:\n        count, letter = heapq.heappop(heap)\n        if len(result) >= 2 and result[-1] == result[-2] == letter:\n            if not heap:\n                break\n            count2, letter2 = heapq.heappop(heap)\n            result.append(letter2)\n            if count2 + 1:\n                heapq.heappush(heap, (count2 + 1, letter2))\n            heapq.heappush(heap, (count, letter))\n        else:\n            result.append(letter)\n            if count + 1:\n                heapq.heappush(heap, (count + 1, letter))\n    return ''.join(result)\n",
+  "brute": "def solve(a, b, c):\n    best = {}\n    def build(left, last, run):\n        key = (left, last, run)\n        if key in best:\n            return best[key]\n        result = ''\n        for i, letter in enumerate('abc'):\n            if left[i] and not (letter == last and run == 2):\n                remaining = tuple(n - (j == i) for j, n in enumerate(left))\n                candidate = letter + build(remaining, letter, run + 1 if letter == last else 1)\n                if len(candidate) > len(result):\n                    result = candidate\n        best[key] = result\n        return result\n    return build((a, b, c), '', 0)\n",
+  "random_input": "def random_input(rng):\n    while True:\n        a, b, c = rng.randint(0, 6), rng.randint(0, 6), rng.randint(0, 6)\n        if a + b + c:\n            return {'a': a, 'b': b, 'c': c}\n",
+  "level": "mid",
+  "category": "Heap / Priority Queue",
+  "source_name": "Longest Happy String"
+}

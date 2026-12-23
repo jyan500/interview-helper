@@ -1,0 +1,45 @@
+{
+  "slug": "cb-reverse-linked-list-ii",
+  "title": "Reverse Part of a Linked List",
+  "text": "Given the head of a singly linked list and positions left <= right (counting from 1), reverse the nodes from position left to position right, leave the rest in place, and return the head.",
+  "signature": "reverseBetween(head: head node of a singly linked list, left: integer, right: integer) -> head node of the list",
+  "constraints": [
+    "The examples write a linked list as its values from head to tail",
+    "The list has between 1 and 500 nodes",
+    "-500 <= node value <= 500",
+    "1 <= left <= right <= the number of nodes"
+  ],
+  "examples": [
+    {
+      "input": {
+        "head": [
+          6,
+          7,
+          8,
+          9
+        ],
+        "left": 1,
+        "right": 3
+      },
+      "explanation": "The first three nodes reverse to 8, 7, 6, and 9 stays last."
+    },
+    {
+      "input": {
+        "head": [
+          5
+        ],
+        "left": 1,
+        "right": 1
+      },
+      "explanation": "Reversing one node changes nothing."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(head, left, right):\n    return '' if 1 <= left <= right <= len(head) else 'positions out of range'\n",
+  "solve": "def solve(head, left, right):\n    # nodes as [value, next] with a dummy in front\n    dummy = [None, None]\n    tail = dummy\n    for value in head:\n        tail[1] = [value, None]\n        tail = tail[1]\n    before = dummy\n    for _ in range(left - 1):\n        before = before[1]\n    current = before[1]\n    for _ in range(right - left):\n        moved = current[1]\n        current[1] = moved[1]\n        moved[1] = before[1]\n        before[1] = moved\n    values, node = [], dummy[1]\n    while node is not None:\n        values.append(node[0])\n        node = node[1]\n    return values\n",
+  "brute": "def solve(head, left, right):\n    return head[:left - 1] + head[left - 1:right][::-1] + head[right:]\n",
+  "random_input": "def random_input(rng):\n    head = [rng.randint(-9, 9) for _ in range(rng.randint(1, 7))]\n    left = rng.randint(1, len(head))\n    return {'head': head, 'left': left, 'right': rng.randint(left, len(head))}\n",
+  "level": "mid",
+  "category": "Linked List",
+  "source_name": "Reverse Linked List II"
+}

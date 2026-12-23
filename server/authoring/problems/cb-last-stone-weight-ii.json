@@ -1,0 +1,38 @@
+{
+  "slug": "cb-last-stone-weight-ii",
+  "title": "Smallest Final Stone",
+  "text": "You are given the weights of some stones. Repeatedly choose any two stones and smash them together: if they weigh the same, both are destroyed; otherwise the lighter is destroyed and the heavier loses the lighter one's weight. Continue until at most one stone is left. Return the smallest possible weight of the last stone, or 0 if none is left.",
+  "signature": "lastStoneWeightII(stones: list of integers) -> integer",
+  "constraints": [
+    "1 <= stones.length <= 30",
+    "1 <= stones[i] <= 100"
+  ],
+  "examples": [
+    {
+      "input": {
+        "stones": [
+          3,
+          1,
+          4
+        ]
+      },
+      "explanation": "Smash 1 into 4 to leave 3, then smash the two 3s together, leaving nothing."
+    },
+    {
+      "input": {
+        "stones": [
+          5,
+          9
+        ]
+      },
+      "explanation": "The only smash leaves a stone of 9 - 5 = 4."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(stones):\n    total = sum(stones)\n    reachable = {0}\n    for stone in stones:\n        reachable |= {s + stone for s in reachable if s + stone <= total // 2}\n    return total - 2 * max(reachable)\n",
+  "brute": "from functools import lru_cache\n\ndef solve(stones):\n    @lru_cache(maxsize=None)\n    def best(state):\n        if len(state) <= 1:\n            return state[0] if state else 0\n        result = None\n        for i in range(len(state)):\n            for j in range(i + 1, len(state)):\n                rest = list(state[:i] + state[i + 1:j] + state[j + 1:])\n                if state[i] != state[j]:\n                    rest.append(abs(state[i] - state[j]))\n                value = best(tuple(sorted(rest)))\n                result = value if result is None else min(result, value)\n        return result\n    return best(tuple(sorted(stones)))\n",
+  "random_input": "def random_input(rng):\n    return {'stones': [rng.randint(1, 9) for _ in range(rng.randint(1, 6))]}\n",
+  "level": "mid",
+  "category": "2-D Dynamic Programming",
+  "source_name": "Last Stone Weight II"
+}

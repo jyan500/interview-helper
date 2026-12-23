@@ -1,0 +1,30 @@
+{
+  "slug": "cb-excel-sheet-column-title",
+  "title": "Spreadsheet Column Name",
+  "text": "Spreadsheet columns are named A, B, ..., Z, then AA, AB, ..., AZ, BA, ..., ZZ, then AAA, and so on. Given a column number (1 is A, 26 is Z, 27 is AA), return its name.",
+  "signature": "columnName(columnNumber: integer) -> string",
+  "constraints": [
+    "1 <= columnNumber <= 2^31 - 1"
+  ],
+  "examples": [
+    {
+      "input": {
+        "columnNumber": 28
+      },
+      "explanation": "After Z comes AA, so 27 is AA and 28 is AB."
+    },
+    {
+      "input": {
+        "columnNumber": 701
+      },
+      "explanation": "Z is 26 and Y is 25, and 26 * 26 + 25 = 701."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(columnNumber):\n    letters = []\n    n = columnNumber\n    while n > 0:\n        n -= 1\n        letters.append(chr(ord('A') + n % 26))\n        n //= 26\n    return ''.join(reversed(letters))\n",
+  "brute": "def solve(columnNumber):\n    name = ['A']\n    for _ in range(columnNumber - 1):\n        i = len(name) - 1\n        while i >= 0 and name[i] == 'Z':\n            name[i] = 'A'\n            i -= 1\n        if i < 0:\n            name.insert(0, 'A')\n        else:\n            name[i] = chr(ord(name[i]) + 1)\n    return ''.join(name)\n",
+  "random_input": "def random_input(rng):\n    return {'columnNumber': rng.randint(1, 2000)}\n",
+  "level": "entry",
+  "category": "Math & Geometry",
+  "source_name": "Excel Sheet Column Title"
+}

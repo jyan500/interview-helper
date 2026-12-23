@@ -1,0 +1,39 @@
+{
+  "slug": "cb-string-encode-and-decode",
+  "title": "Encode and Decode a List of Strings",
+  "text": "Design two functions: encode(strs) turns a list of strings into a single string, and decode(s) turns that string back into the original list. The strings can contain any characters, including the ones you might want to use as separators. Return decode(encode(strs)), which must equal strs exactly.",
+  "signature": "encode(strs: list of strings) -> string; decode(s: string) -> list of strings",
+  "constraints": [
+    "0 <= strs.length <= 200",
+    "0 <= strs[i].length <= 200",
+    "strs[i] can contain any printable characters, including '#', ',' and digits"
+  ],
+  "examples": [
+    {
+      "input": {
+        "strs": [
+          "neet",
+          "code",
+          "4#u"
+        ]
+      },
+      "explanation": "The round trip gives back the same three strings, even though one contains a digit and a '#'."
+    },
+    {
+      "input": {
+        "strs": [
+          "",
+          ""
+        ]
+      },
+      "explanation": "Two empty strings survive the round trip."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def encode(strs):\n    return ''.join(str(len(s)) + '#' + s for s in strs)\n\ndef decode(s):\n    result, i = [], 0\n    while i < len(s):\n        j = s.index('#', i)\n        length = int(s[i:j])\n        result.append(s[j + 1:j + 1 + length])\n        i = j + 1 + length\n    return result\n\ndef solve(strs):\n    return decode(encode(strs))\n",
+  "brute": "def solve(strs):\n    return list(strs)\n",
+  "random_input": "def random_input(rng):\n    return {'strs': [''.join(rng.choice('ab#1,') for _ in range(rng.randint(0, 4)))\n                     for _ in range(rng.randint(0, 5))]}\n",
+  "level": "mid",
+  "category": "Arrays & Hashing",
+  "source_name": "Encode and Decode Strings"
+}

@@ -1,0 +1,45 @@
+{
+  "slug": "cb-majority-element",
+  "title": "Majority Value",
+  "text": "Given a list nums of length n, return the value that appears more than n / 2 times. Such a value always exists.",
+  "signature": "majorityValue(nums: list of integers) -> integer",
+  "constraints": [
+    "1 <= nums.length <= 5 * 10^4",
+    "-10^9 <= nums[i] <= 10^9",
+    "One value appears more than n / 2 times"
+  ],
+  "examples": [
+    {
+      "input": {
+        "nums": [
+          3,
+          2,
+          3
+        ]
+      },
+      "explanation": "3 appears 2 times out of 3."
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          2,
+          1,
+          1,
+          1,
+          2,
+          2
+        ]
+      },
+      "explanation": "2 appears 4 times out of 7."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(nums):\n    counts = {}\n    for value in nums:\n        counts[value] = counts.get(value, 0) + 1\n    return '' if max(counts.values()) * 2 > len(nums) else 'no value appears more than n / 2 times'\n",
+  "solve": "def solve(nums):\n    candidate, count = None, 0\n    for value in nums:\n        if count == 0:\n            candidate = value\n        count += 1 if value == candidate else -1\n    return candidate\n",
+  "brute": "def solve(nums):\n    for value in nums:\n        if nums.count(value) * 2 > len(nums):\n            return value\n",
+  "random_input": "def random_input(rng):\n    n = rng.randint(1, 9)\n    major = rng.randint(-3, 3)\n    count = n // 2 + 1\n    nums = [major] * count + [rng.randint(-3, 3) for _ in range(n - count)]\n    rng.shuffle(nums)\n    return {'nums': nums}\n",
+  "level": "entry",
+  "category": "Arrays & Hashing",
+  "source_name": "Majority Element"
+}

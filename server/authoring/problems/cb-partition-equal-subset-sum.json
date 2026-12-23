@@ -1,0 +1,42 @@
+{
+  "slug": "cb-partition-equal-subset-sum",
+  "title": "Split Into Two Equal Sums",
+  "text": "Given a list of positive integers nums, return true if it can be split into two groups with equal sums, using every value in exactly one group, and false otherwise.",
+  "signature": "canPartition(nums: list of integers) -> boolean",
+  "constraints": [
+    "1 <= nums.length <= 200",
+    "1 <= nums[i] <= 100"
+  ],
+  "examples": [
+    {
+      "input": {
+        "nums": [
+          3,
+          1,
+          1,
+          2,
+          2,
+          1
+        ]
+      },
+      "explanation": "The total is 10, and 3 + 2 makes 5, leaving 1 + 1 + 2 + 1 = 5."
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          5
+        ]
+      },
+      "explanation": "The total is 8, but no group adds up to 4."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(nums):\n    total = sum(nums)\n    if total % 2:\n        return False\n    reachable = {0}\n    for value in nums:\n        reachable |= {s + value for s in reachable if s + value <= total // 2}\n    return total // 2 in reachable\n",
+  "brute": "from itertools import product\n\ndef solve(nums):\n    total = sum(nums)\n    return any(2 * sum(v for v, c in zip(nums, choice) if c) == total\n               for choice in product((0, 1), repeat=len(nums)))\n",
+  "random_input": "def random_input(rng):\n    return {'nums': [rng.randint(1, 9) for _ in range(rng.randint(1, 9))]}\n",
+  "level": "mid",
+  "category": "1-D Dynamic Programming",
+  "source_name": "Partition Equal Subset Sum"
+}

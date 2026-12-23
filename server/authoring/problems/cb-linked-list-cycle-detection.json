@@ -1,0 +1,43 @@
+{
+  "slug": "cb-linked-list-cycle-detection",
+  "title": "Loop in a Linked List",
+  "text": "Given the head of a singly linked list, return true if following next pointers from the head ever reaches a node a second time (the list loops back on itself), and false if the list ends.",
+  "signature": "hasLoop(head: head node of a singly linked list) -> boolean",
+  "constraints": [
+    "The examples write the list as its values from head to tail plus pos: the index of the node the last node points back to, or -1 if the last node points to nothing. pos only describes the example; the function receives just the head",
+    "The list has between 0 and 10^4 nodes",
+    "-10^5 <= node value <= 10^5"
+  ],
+  "examples": [
+    {
+      "input": {
+        "head": [
+          3,
+          2,
+          0,
+          -4
+        ],
+        "pos": 1
+      },
+      "explanation": "The last node, -4, points back to the node holding 2."
+    },
+    {
+      "input": {
+        "head": [
+          1,
+          2
+        ],
+        "pos": -1
+      },
+      "explanation": "The list ends after the node holding 2."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(head, pos):\n    return '' if -1 <= pos < len(head) else 'pos is not -1 or a node index'\n",
+  "solve": "def solve(head, pos):\n    # build the list as next-indices, then walk it with slow and fast pointers\n    following = [i + 1 for i in range(len(head))]\n    if head:\n        following[-1] = pos if pos != -1 else None\n    if not head:\n        return False\n    slow = fast = 0\n    while fast is not None and following[fast] is not None:\n        slow = following[slow]\n        fast = following[following[fast]]\n        if fast is not None and slow == fast:\n            return True\n    return False\n",
+  "brute": "def solve(head, pos):\n    return bool(head) and pos != -1\n",
+  "random_input": "def random_input(rng):\n    n = rng.randint(0, 6)\n    return {'head': [rng.randint(-5, 5) for _ in range(n)], 'pos': rng.randint(-1, n - 1) if n else -1}\n",
+  "level": "entry",
+  "category": "Linked List",
+  "source_name": "Linked List Cycle"
+}

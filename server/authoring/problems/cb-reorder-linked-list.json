@@ -1,0 +1,41 @@
+{
+  "slug": "cb-reorder-linked-list",
+  "title": "Reorder a Linked List",
+  "text": "Given the head of a linked list L0, L1, ..., Ln, reorder its nodes in place to L0, Ln, L1, Ln-1, L2, Ln-2, ...: alternately one from the front and one from the back. Change the links, not the values, and return the head.",
+  "signature": "reorderList(head: head node of a linked list) -> head node of the list",
+  "constraints": [
+    "The examples write a linked list as its values from head to tail",
+    "The list has between 1 and 5 * 10^4 nodes",
+    "1 <= node value <= 1000"
+  ],
+  "examples": [
+    {
+      "input": {
+        "head": [
+          10,
+          20,
+          30,
+          40,
+          50,
+          60
+        ]
+      },
+      "explanation": "Front and back alternate: 10, 60, 20, 50, 30, 40."
+    },
+    {
+      "input": {
+        "head": [
+          7
+        ]
+      },
+      "explanation": "A single node stays as it is."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(head):\n    # find the middle, reverse the second half, then weave the halves (on a list of values)\n    n = len(head)\n    first, second = head[:(n + 1) // 2], head[(n + 1) // 2:][::-1]\n    result = []\n    for i in range(len(first)):\n        result.append(first[i])\n        if i < len(second):\n            result.append(second[i])\n    return result\n",
+  "brute": "def solve(head):\n    values, result = list(head), []\n    take_front = True\n    while values:\n        result.append(values.pop(0) if take_front else values.pop())\n        take_front = not take_front\n    return result\n",
+  "random_input": "def random_input(rng):\n    return {'head': [rng.randint(1, 9) for _ in range(rng.randint(1, 8))]}\n",
+  "level": "mid",
+  "category": "Linked List",
+  "source_name": "Reorder List"
+}

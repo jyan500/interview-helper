@@ -1,0 +1,41 @@
+{
+  "slug": "cb-longest-turbulent-subarray",
+  "title": "Longest Zigzag Subarray",
+  "text": "A subarray is turbulent if the comparison between each pair of neighbors alternates: up, down, up, ... or down, up, down, ..., with no two neighbors equal. A single element is turbulent. Given nums, return the length of its longest turbulent subarray.",
+  "signature": "maxTurbulence(nums: list of integers) -> integer",
+  "constraints": [
+    "1 <= nums.length <= 4 * 10^4",
+    "0 <= nums[i] <= 10^9"
+  ],
+  "examples": [
+    {
+      "input": {
+        "nums": [
+          1,
+          3,
+          2,
+          4,
+          4,
+          5
+        ]
+      },
+      "explanation": "1 < 3 > 2 < 4 alternates for 4 values; the equal 4s break it."
+    },
+    {
+      "input": {
+        "nums": [
+          6,
+          6
+        ]
+      },
+      "explanation": "Equal neighbors aren't turbulent, so the best is 1."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(nums):\n    best = up = down = 1\n    for i in range(1, len(nums)):\n        if nums[i] > nums[i - 1]:\n            up, down = down + 1, 1\n        elif nums[i] < nums[i - 1]:\n            up, down = 1, up + 1\n        else:\n            up = down = 1\n        best = max(best, up, down)\n    return best\n",
+  "brute": "def solve(nums):\n    def turbulent(piece):\n        signs = [(b > a) - (b < a) for a, b in zip(piece, piece[1:])]\n        return all(s != 0 for s in signs) and all(x != y for x, y in zip(signs, signs[1:]))\n    return max(j - i for i in range(len(nums)) for j in range(i + 1, len(nums) + 1)\n               if turbulent(nums[i:j]))\n",
+  "random_input": "def random_input(rng):\n    return {'nums': [rng.randint(0, 4) for _ in range(rng.randint(1, 9))]}\n",
+  "level": "mid",
+  "category": "Greedy",
+  "source_name": "Longest Turbulent Subarray"
+}

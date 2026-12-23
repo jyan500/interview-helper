@@ -1,0 +1,59 @@
+{
+  "slug": "cb-copy-linked-list-with-random-pointer",
+  "title": "Copy a List With Random Links",
+  "text": "Each node of a linked list has a value, a next link, and a random link that points to any node in the list or to nothing. Return a deep copy: a new list of new nodes with the same values, where each new node's next and random links point to the corresponding new nodes, never to the original ones.",
+  "signature": "copyRandomList(head: head node of the list) -> head node of the copy",
+  "constraints": [
+    "The examples write the list as [value, random index] pairs from head to tail, where random index is the position of the node the random link points to, or null; the result is written the same way",
+    "The list has between 0 and 1000 nodes",
+    "-10^4 <= node value <= 10^4"
+  ],
+  "examples": [
+    {
+      "input": {
+        "head": [
+          [
+            7,
+            null
+          ],
+          [
+            13,
+            0
+          ],
+          [
+            11,
+            4
+          ],
+          [
+            10,
+            2
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "explanation": "The copy has the same values and the same shape of random links, made of new nodes."
+    },
+    {
+      "input": {
+        "head": [
+          [
+            3,
+            0
+          ]
+        ]
+      },
+      "explanation": "A single node whose random link points to itself."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(head):\n    return '' if all(r is None or 0 <= r < len(head) for _, r in head) else 'random index out of range'\n",
+  "solve": "def solve(head):\n    # build real nodes as [value, next, random], copy with a map from old node to new, then write it back\n    nodes = [[value, None, None] for value, _ in head]\n    for i, (value, random_index) in enumerate(head):\n        nodes[i][1] = nodes[i + 1] if i + 1 < len(nodes) else None\n        nodes[i][2] = nodes[random_index] if random_index is not None else None\n    copies = {}\n    node = nodes[0] if nodes else None\n    while node is not None:\n        copies[id(node)] = [node[0], None, None]\n        node = node[1]\n    node = nodes[0] if nodes else None\n    while node is not None:\n        copy = copies[id(node)]\n        copy[1] = copies[id(node[1])] if node[1] is not None else None\n        copy[2] = copies[id(node[2])] if node[2] is not None else None\n        node = node[1]\n    order, node = [], copies[id(nodes[0])] if nodes else None\n    while node is not None:\n        order.append(node)\n        node = node[1]\n    position = {id(n): i for i, n in enumerate(order)}\n    return [[n[0], position[id(n[2])] if n[2] is not None else None] for n in order]\n",
+  "brute": "def solve(head):\n    return [list(pair) for pair in head]\n",
+  "random_input": "def random_input(rng):\n    n = rng.randint(0, 6)\n    return {'head': [[rng.randint(-9, 9), rng.choice([None] + list(range(n)))] for _ in range(n)]}\n",
+  "level": "mid",
+  "category": "Linked List",
+  "source_name": "Copy List With Random Pointer"
+}

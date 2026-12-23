@@ -1,0 +1,39 @@
+{
+  "slug": "cb-maximum-sum-circular-subarray",
+  "title": "Largest Sum in a Circular List",
+  "text": "nums is circular: the last element is followed by the first. Return the largest sum of a non-empty contiguous subarray, which may wrap around the end, but may use each element at most once.",
+  "signature": "maxCircularSum(nums: list of integers) -> integer",
+  "constraints": [
+    "1 <= nums.length <= 3 * 10^4",
+    "-3 * 10^4 <= nums[i] <= 3 * 10^4"
+  ],
+  "examples": [
+    {
+      "input": {
+        "nums": [
+          4,
+          -6,
+          1,
+          3
+        ]
+      },
+      "explanation": "Wrapping around, 1 + 3 + 4 = 8."
+    },
+    {
+      "input": {
+        "nums": [
+          -3,
+          -2
+        ]
+      },
+      "explanation": "Every value is negative, so the best is -2 alone."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(nums):\n    best_max = current_max = best_min = current_min = nums[0]\n    for value in nums[1:]:\n        current_max = max(value, current_max + value)\n        best_max = max(best_max, current_max)\n        current_min = min(value, current_min + value)\n        best_min = min(best_min, current_min)\n    total = sum(nums)\n    if best_max < 0:\n        return best_max\n    return max(best_max, total - best_min)\n",
+  "brute": "def solve(nums):\n    n = len(nums)\n    return max(sum(nums[(start + k) % n] for k in range(length))\n               for start in range(n) for length in range(1, n + 1))\n",
+  "random_input": "def random_input(rng):\n    return {'nums': [rng.randint(-6, 6) for _ in range(rng.randint(1, 8))]}\n",
+  "level": "mid",
+  "category": "Greedy",
+  "source_name": "Maximum Sum Circular Subarray"
+}

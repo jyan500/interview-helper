@@ -1,0 +1,30 @@
+{
+  "slug": "cb-sqrtx",
+  "title": "Whole-Number Square Root",
+  "text": "Given a non-negative integer x, return the square root of x rounded down to a whole number. Do not use a built-in square root or power function.",
+  "signature": "floorSqrt(x: integer) -> integer",
+  "constraints": [
+    "0 <= x <= 2^31 - 1"
+  ],
+  "examples": [
+    {
+      "input": {
+        "x": 4
+      },
+      "explanation": "2 * 2 = 4 exactly."
+    },
+    {
+      "input": {
+        "x": 8
+      },
+      "explanation": "The square root of 8 is about 2.83, which rounds down to 2."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(x):\n    low, high = 0, x\n    while low < high:\n        middle = (low + high + 1) // 2\n        if middle * middle <= x:\n            low = middle\n        else:\n            high = middle - 1\n    return low\n",
+  "brute": "def solve(x):\n    root = 0\n    while (root + 1) * (root + 1) <= x:\n        root += 1\n    return root\n",
+  "random_input": "def random_input(rng):\n    return {'x': rng.randint(0, 5000)}\n",
+  "level": "entry",
+  "category": "Binary Search",
+  "source_name": "Sqrt(x)"
+}

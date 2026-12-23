@@ -1,0 +1,38 @@
+{
+  "slug": "cb-house-robber-ii",
+  "title": "Non-Adjacent Rewards in a Circle",
+  "text": "Tasks are arranged in a circle, so the first and last are next to each other, and task i pays nums[i]. You may take any set of tasks, but never two that are next to each other. Return the largest total.",
+  "signature": "maxCircleReward(nums: list of integers) -> integer",
+  "constraints": [
+    "1 <= nums.length <= 100",
+    "0 <= nums[i] <= 1000"
+  ],
+  "examples": [
+    {
+      "input": {
+        "nums": [
+          4,
+          1,
+          2,
+          7
+        ]
+      },
+      "explanation": "4 and 7 are next to each other in the circle, so 1 + 7 = 8 is best."
+    },
+    {
+      "input": {
+        "nums": [
+          5
+        ]
+      },
+      "explanation": "A single task can be taken."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(nums):\n    def line(values):\n        skip = take = 0\n        for value in values:\n            skip, take = max(skip, take), skip + value\n        return max(skip, take)\n    if len(nums) == 1:\n        return nums[0]\n    return max(line(nums[1:]), line(nums[:-1]))\n",
+  "brute": "from itertools import product\n\ndef solve(nums):\n    n, best = len(nums), 0\n    for choice in product((0, 1), repeat=n):\n        if n > 1 and any(choice[i] and choice[(i + 1) % n] for i in range(n)):\n            continue\n        best = max(best, sum(v for v, c in zip(nums, choice) if c))\n    return best\n",
+  "random_input": "def random_input(rng):\n    return {'nums': [rng.randint(0, 9) for _ in range(rng.randint(1, 9))]}\n",
+  "level": "mid",
+  "category": "1-D Dynamic Programming",
+  "source_name": "House Robber II"
+}

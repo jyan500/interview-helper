@@ -1,0 +1,41 @@
+{
+  "slug": "cb-majority-element-ii",
+  "title": "Values Appearing Over a Third",
+  "text": "Given a list nums of length n, return every value that appears more than n / 3 times, in any order. Try to use O(1) extra memory.",
+  "signature": "majorityThird(nums: list of integers) -> list of integers",
+  "constraints": [
+    "1 <= nums.length <= 5 * 10^4",
+    "-10^9 <= nums[i] <= 10^9"
+  ],
+  "examples": [
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          2,
+          2,
+          3
+        ]
+      },
+      "explanation": "1 and 2 each appear twice, which is more than 5 / 3; 3 appears once."
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3
+        ]
+      },
+      "explanation": "Each value appears once, not more than 3 / 3."
+    }
+  ],
+  "compare": "unordered",
+  "solve": "def solve(nums):\n    first = second = None\n    count1 = count2 = 0\n    for value in nums:\n        if value == first:\n            count1 += 1\n        elif value == second:\n            count2 += 1\n        elif count1 == 0:\n            first, count1 = value, 1\n        elif count2 == 0:\n            second, count2 = value, 1\n        else:\n            count1 -= 1\n            count2 -= 1\n    return [c for c in {first, second} if c is not None and nums.count(c) * 3 > len(nums)]\n",
+  "brute": "def solve(nums):\n    return [v for v in set(nums) if nums.count(v) * 3 > len(nums)]\n",
+  "random_input": "def random_input(rng):\n    return {'nums': [rng.randint(0, 3) for _ in range(rng.randint(1, 10))]}\n",
+  "level": "mid",
+  "category": "Arrays & Hashing",
+  "source_name": "Majority Element II"
+}

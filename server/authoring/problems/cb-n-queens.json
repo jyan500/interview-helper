@@ -1,0 +1,30 @@
+{
+  "slug": "cb-n-queens",
+  "title": "All Peaceful Queen Boards",
+  "text": "Return every way to place n queens on an n by n chessboard so that no two share a row, a column or a diagonal. Write each board as n strings, one per row from top to bottom, with 'Q' for a queen and '.' for an empty square. Return the boards in any order.",
+  "signature": "solveNQueens(n: integer) -> list of boards, each a list of n strings",
+  "constraints": [
+    "1 <= n <= 9"
+  ],
+  "examples": [
+    {
+      "input": {
+        "n": 4
+      },
+      "explanation": "There are two boards, mirror images of each other."
+    },
+    {
+      "input": {
+        "n": 1
+      },
+      "explanation": "One queen on a 1 by 1 board."
+    }
+  ],
+  "compare": "unordered",
+  "solve": "def solve(n):\n    boards, columns = [], []\n    def place(row):\n        if row == n:\n            boards.append(['.' * c + 'Q' + '.' * (n - c - 1) for c in columns])\n            return\n        for c in range(n):\n            if all(c != pc and abs(c - pc) != row - pr for pr, pc in enumerate(columns)):\n                columns.append(c)\n                place(row + 1)\n                columns.pop()\n    place(0)\n    return boards\n",
+  "brute": "from itertools import permutations\n\ndef solve(n):\n    boards = []\n    for columns in permutations(range(n)):\n        if len({r - c for r, c in enumerate(columns)}) == n and len({r + c for r, c in enumerate(columns)}) == n:\n            boards.append(['.' * c + 'Q' + '.' * (n - c - 1) for c in columns])\n    return boards\n",
+  "random_input": "def random_input(rng):\n    return {'n': rng.randint(1, 6)}\n",
+  "level": "senior",
+  "category": "Backtracking",
+  "source_name": "N Queens"
+}

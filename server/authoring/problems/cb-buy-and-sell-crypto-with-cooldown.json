@@ -1,0 +1,38 @@
+{
+  "slug": "cb-buy-and-sell-crypto-with-cooldown",
+  "title": "Trading With a Cooldown",
+  "text": "prices[i] is a stock's price on day i. You may make as many trades as you like, holding at most one share at a time, but after you sell you must wait one day before buying again (no buying the next day). Return the largest total profit.",
+  "signature": "maxProfitCooldown(prices: list of integers) -> integer",
+  "constraints": [
+    "1 <= prices.length <= 5000",
+    "0 <= prices[i] <= 1000"
+  ],
+  "examples": [
+    {
+      "input": {
+        "prices": [
+          2,
+          4,
+          1,
+          7
+        ]
+      },
+      "explanation": "Buying at 1 and selling at 7 earns 6; selling at 4 first would block buying the next day at 1."
+    },
+    {
+      "input": {
+        "prices": [
+          5
+        ]
+      },
+      "explanation": "One day allows no trade."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(prices):\n    holding, sold, resting = float('-inf'), 0, 0\n    for price in prices:\n        holding, sold, resting = max(holding, resting - price), holding + price, max(resting, sold)\n    return max(sold, resting)\n",
+  "brute": "from functools import lru_cache\n\ndef solve(prices):\n    @lru_cache(maxsize=None)\n    def best(day, holding):\n        if day >= len(prices):\n            return 0\n        stay = best(day + 1, holding)\n        if holding:\n            return max(stay, prices[day] + best(day + 2, False))\n        return max(stay, -prices[day] + best(day + 1, True))\n    return best(0, False)\n",
+  "random_input": "def random_input(rng):\n    return {'prices': [rng.randint(0, 9) for _ in range(rng.randint(1, 9))]}\n",
+  "level": "mid",
+  "category": "2-D Dynamic Programming",
+  "source_name": "Best Time to Buy And Sell Stock With Cooldown"
+}

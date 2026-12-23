@@ -1,0 +1,63 @@
+{
+  "slug": "cb-rotate-matrix",
+  "title": "Rotate a Square Matrix",
+  "text": "Given an n by n matrix, rotate it 90 degrees clockwise in place, without allocating another matrix, and return it. After rotating, the first row holds what was the first column, read from bottom to top.",
+  "signature": "rotateMatrix(matrix: list of lists of integers) -> list of lists of integers",
+  "constraints": [
+    "1 <= n <= 20",
+    "-1000 <= matrix[r][c] <= 1000",
+    "matrix is square"
+  ],
+  "examples": [
+    {
+      "input": {
+        "matrix": [
+          [
+            2,
+            9,
+            4
+          ],
+          [
+            7,
+            5,
+            3
+          ],
+          [
+            6,
+            1,
+            8
+          ]
+        ]
+      },
+      "explanation": "The first column, read bottom to top as 6, 7, 2, becomes the first row."
+    },
+    {
+      "input": {
+        "matrix": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "explanation": "3 moves to the top left and 2 to the bottom right."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(matrix):\n    return '' if all(len(row) == len(matrix) for row in matrix) else 'matrix is not square'\n",
+  "diagram": "def diagram(matrix):\n    return draw_grid(matrix)\n",
+  "diagram_examples": [
+    0,
+    1
+  ],
+  "solve": "def solve(matrix):\n    n = len(matrix)\n    for r in range(n):\n        for c in range(r + 1, n):\n            matrix[r][c], matrix[c][r] = matrix[c][r], matrix[r][c]\n    for row in matrix:\n        row.reverse()\n    return matrix\n",
+  "brute": "def solve(matrix):\n    n = len(matrix)\n    return [[matrix[n - 1 - c][r] for c in range(n)] for r in range(n)]\n",
+  "random_input": "def random_input(rng):\n    n = rng.randint(1, 4)\n    return {'matrix': [[rng.randint(-9, 9) for _ in range(n)] for _ in range(n)]}\n",
+  "level": "mid",
+  "category": "Math & Geometry",
+  "source_name": "Rotate Image"
+}

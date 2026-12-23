@@ -1,0 +1,39 @@
+{
+  "slug": "cb-first-missing-positive",
+  "title": "Smallest Missing Positive",
+  "text": "Given an unsorted list of integers nums, return the smallest positive integer that does not appear in it. Your solution must run in O(n) time and use O(1) extra memory.",
+  "signature": "firstMissingPositive(nums: list of integers) -> integer",
+  "constraints": [
+    "1 <= nums.length <= 10^5",
+    "-2^31 <= nums[i] <= 2^31 - 1"
+  ],
+  "examples": [
+    {
+      "input": {
+        "nums": [
+          2,
+          3,
+          7,
+          1
+        ]
+      },
+      "explanation": "1, 2 and 3 are all there, so 4 is the first missing."
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          6
+        ]
+      },
+      "explanation": "1 is missing."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(nums):\n    n = len(nums)\n    for i in range(n):\n        while 1 <= nums[i] <= n and nums[nums[i] - 1] != nums[i]:\n            target = nums[i] - 1\n            nums[i], nums[target] = nums[target], nums[i]\n    for i in range(n):\n        if nums[i] != i + 1:\n            return i + 1\n    return n + 1\n",
+  "brute": "def solve(nums):\n    present = set(nums)\n    k = 1\n    while k in present:\n        k += 1\n    return k\n",
+  "random_input": "def random_input(rng):\n    return {'nums': [rng.randint(-3, 8) for _ in range(rng.randint(1, 8))]}\n",
+  "level": "senior",
+  "category": "Arrays & Hashing",
+  "source_name": "First Missing Positive"
+}

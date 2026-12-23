@@ -1,0 +1,66 @@
+{
+  "slug": "cb-meeting-rooms-iii",
+  "title": "Which Room Hosts the Most Meetings",
+  "text": "There are n rooms numbered 0 to n - 1. meetings[i] = [start, end] is a meeting over the half-open time [start, end); all start times are different. Meetings are handled in order of start time: each takes the lowest-numbered free room. If no room is free, the meeting waits until a room frees up (the one that frees earliest, lowest number on ties) and then runs for its original length. Return the room that hosted the most meetings, the lowest-numbered one on ties.",
+  "signature": "mostBooked(n: integer, meetings: list of pairs of integers [start, end]) -> integer",
+  "constraints": [
+    "1 <= n <= 100",
+    "1 <= meetings.length <= 10^5",
+    "0 <= start < end <= 5 * 10^5",
+    "All start times are different"
+  ],
+  "examples": [
+    {
+      "input": {
+        "n": 2,
+        "meetings": [
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            6,
+            8
+          ]
+        ]
+      },
+      "explanation": "The meeting at 2 waits for room 1 at time 3, and the one at 6 takes room 0: each room hosts two, so the lower number, 0, wins."
+    },
+    {
+      "input": {
+        "n": 2,
+        "meetings": [
+          [
+            0,
+            10
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "explanation": "Room 0 is busy until 10, so room 1 hosts the meetings at 1 and 3."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(n, meetings):\n    starts = [s for s, e in meetings]\n    return '' if len(set(starts)) == len(starts) else 'two meetings start at the same time'\n",
+  "solve": "import heapq\n\ndef solve(n, meetings):\n    free = list(range(n))\n    busy = []  # (time free, room)\n    counts = [0] * n\n    for start, end in sorted(meetings):\n        while busy and busy[0][0] <= start:\n            heapq.heappush(free, heapq.heappop(busy)[1])\n        if free:\n            room = heapq.heappop(free)\n            heapq.heappush(busy, (end, room))\n        else:\n            time, room = heapq.heappop(busy)\n            heapq.heappush(busy, (time + end - start, room))\n        counts[room] += 1\n    return counts.index(max(counts))\n",
+  "brute": "def solve(n, meetings):\n    free_at = [0] * n\n    counts = [0] * n\n    for start, end in sorted(meetings):\n        ready = [r for r in range(n) if free_at[r] <= start]\n        if ready:\n            room = min(ready)\n            free_at[room] = end\n        else:\n            room = min(range(n), key=lambda r: (free_at[r], r))\n            free_at[room] += end - start\n        counts[room] += 1\n    return counts.index(max(counts))\n",
+  "random_input": "def random_input(rng):\n    starts = rng.sample(range(0, 15), rng.randint(1, 6))\n    return {'n': rng.randint(1, 3), 'meetings': [[s, s + rng.randint(1, 6)] for s in starts]}\n",
+  "level": "senior",
+  "category": "Intervals",
+  "source_name": "Meeting Rooms III"
+}

@@ -1,0 +1,65 @@
+{
+  "slug": "cb-construct-quad-tree",
+  "title": "Build a Quad Tree",
+  "text": "grid is an n by n grid of 0s and 1s, where n is a power of 2. Build its quad tree: if every cell of a square region has the same value, that region is a leaf holding the value; otherwise it is split into four equal quarters, each built the same way. Write a leaf as its value (0 or 1) and a split region as a list of its four quarters in the order top-left, top-right, bottom-left, bottom-right. Return the tree for the whole grid.",
+  "signature": "construct(grid: list of lists of integers) -> quad tree (0, 1, or a list of four quad trees)",
+  "constraints": [
+    "n is 1, 2, 4, 8, 16, 32 or 64",
+    "grid[r][c] is 0 or 1"
+  ],
+  "examples": [
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            1
+          ]
+        ]
+      },
+      "explanation": "The top-left quarter is all 1s and the top-right all 0s; the bottom-left is all 1s, and the bottom-right is mixed, so it splits into single cells."
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0
+          ]
+        ]
+      },
+      "explanation": "A single cell is one leaf."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(grid):\n    n = len(grid)\n    if n & (n - 1) or any(len(row) != n for row in grid):\n        return 'grid is not n by n with n a power of 2'\n    return ''\n",
+  "diagram": "def diagram(grid):\n    return draw_grid(grid)\n",
+  "diagram_examples": [
+    0
+  ],
+  "solve": "def solve(grid):\n    n = len(grid)\n    prefix = [[0] * (n + 1) for _ in range(n + 1)]\n    for r in range(n):\n        for c in range(n):\n            prefix[r + 1][c + 1] = grid[r][c] + prefix[r][c + 1] + prefix[r + 1][c] - prefix[r][c]\n    def build(r, c, size):\n        total = prefix[r + size][c + size] - prefix[r][c + size] - prefix[r + size][c] + prefix[r][c]\n        if total == 0:\n            return 0\n        if total == size * size:\n            return 1\n        half = size // 2\n        return [build(r, c, half), build(r, c + half, half), build(r + half, c, half),\n                build(r + half, c + half, half)]\n    return build(0, 0, n)\n",
+  "brute": "def solve(grid):\n    def build(cells):\n        values = {v for row in cells for v in row}\n        if len(values) == 1:\n            return values.pop()\n        half = len(cells) // 2\n        top, bottom = cells[:half], cells[half:]\n        return [build([row[:half] for row in top]), build([row[half:] for row in top]),\n                build([row[:half] for row in bottom]), build([row[half:] for row in bottom])]\n    return build(grid)\n",
+  "random_input": "def random_input(rng):\n    n = rng.choice((1, 2, 4))\n    return {'grid': [[rng.choice((0, 1, 1)) for _ in range(n)] for _ in range(n)]}\n",
+  "level": "mid",
+  "category": "Trees",
+  "source_name": "Construct Quad Tree"
+}

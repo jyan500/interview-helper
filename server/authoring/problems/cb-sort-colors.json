@@ -1,0 +1,39 @@
+{
+  "slug": "cb-sort-colors",
+  "title": "Sort Three Colors in One Pass",
+  "text": "nums holds only 0s, 1s and 2s (three colors). Sort it in place in one pass with O(1) extra memory, without a library sort, and return it.",
+  "signature": "sortColors(nums: list of integers) -> list of integers",
+  "constraints": [
+    "1 <= nums.length <= 300",
+    "nums[i] is 0, 1 or 2"
+  ],
+  "examples": [
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          0,
+          1
+        ]
+      },
+      "explanation": "The 0 comes first, then both 1s, then the 2."
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          0
+        ]
+      },
+      "explanation": "The 0 and the 2 swap."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(nums):\n    low, middle, high = 0, 0, len(nums) - 1\n    while middle <= high:\n        if nums[middle] == 0:\n            nums[low], nums[middle] = nums[middle], nums[low]\n            low += 1\n            middle += 1\n        elif nums[middle] == 1:\n            middle += 1\n        else:\n            nums[middle], nums[high] = nums[high], nums[middle]\n            high -= 1\n    return nums\n",
+  "brute": "def solve(nums):\n    return [0] * nums.count(0) + [1] * nums.count(1) + [2] * nums.count(2)\n",
+  "random_input": "def random_input(rng):\n    return {'nums': [rng.randint(0, 2) for _ in range(rng.randint(1, 9))]}\n",
+  "level": "mid",
+  "category": "Arrays & Hashing",
+  "source_name": "Sort Colors"
+}

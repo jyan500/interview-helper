@@ -1,0 +1,38 @@
+{
+  "slug": "cb-stone-game-iii",
+  "title": "Taking One to Three Stones",
+  "text": "Stones stand in a row with values stoneValue (which may be negative). Alice and Bob take turns, Alice first; on each turn a player takes the first 1, 2 or 3 remaining stones and adds their values to their score. When no stones remain, the higher score wins. Assuming both play as well as possible, return \"Alice\", \"Bob\" or \"Tie\".",
+  "signature": "stoneGameIII(stoneValue: list of integers) -> string",
+  "constraints": [
+    "1 <= stoneValue.length <= 5 * 10^4",
+    "-1000 <= stoneValue[i] <= 1000"
+  ],
+  "examples": [
+    {
+      "input": {
+        "stoneValue": [
+          3,
+          -1,
+          4
+        ]
+      },
+      "explanation": "Taking all three stones gives Alice 6 and Bob nothing."
+    },
+    {
+      "input": {
+        "stoneValue": [
+          -1,
+          1
+        ]
+      },
+      "explanation": "Taking both stones ties at 0; taking only the -1 would let Bob take the 1 and win."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(stoneValue):\n    n = len(stoneValue)\n    lead = [0] * (n + 3)  # lead[i]: best score difference for the player to move from stone i on\n    for i in range(n - 1, -1, -1):\n        taken, best = 0, None\n        for count in range(1, 4):\n            if i + count > n:\n                break\n            taken += stoneValue[i + count - 1]\n            option = taken - lead[i + count]\n            best = option if best is None else max(best, option)\n        lead[i] = best\n    return 'Alice' if lead[0] > 0 else 'Bob' if lead[0] < 0 else 'Tie'\n",
+  "brute": "def solve(stoneValue):\n    n = len(stoneValue)\n    def play(i, alice, bob, alice_turn):\n        # returns the final (alice, bob) under best play by each player for themselves\n        if i == n:\n            return alice, bob\n        outcomes = []\n        for count in range(1, 4):\n            if i + count > n:\n                break\n            gained = sum(stoneValue[i:i + count])\n            if alice_turn:\n                outcomes.append(play(i + count, alice + gained, bob, False))\n            else:\n                outcomes.append(play(i + count, alice, bob + gained, True))\n        if alice_turn:\n            return max(outcomes, key=lambda o: o[0] - o[1])\n        return max(outcomes, key=lambda o: o[1] - o[0])\n    alice, bob = play(0, 0, 0, True)\n    return 'Alice' if alice > bob else 'Bob' if bob > alice else 'Tie'\n",
+  "random_input": "def random_input(rng):\n    return {'stoneValue': [rng.randint(-4, 4) for _ in range(rng.randint(1, 7))]}\n",
+  "level": "senior",
+  "category": "1-D Dynamic Programming",
+  "source_name": "Stone Game III"
+}

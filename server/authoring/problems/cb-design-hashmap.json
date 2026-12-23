@@ -1,0 +1,82 @@
+{
+  "slug": "cb-design-hashmap",
+  "title": "Design a Key-Value Map",
+  "text": "Design a class IntegerMap that maps integer keys to integer values without using a built-in hash map. IntegerMap() creates an empty map. put(key, value) stores value for key, replacing any earlier value. get(key) returns the value stored for key, or -1 if there is none. remove(key) deletes the key and its value (no effect if it is missing).",
+  "signature": "class IntegerMap { IntegerMap(); put(key: integer, value: integer); get(key: integer) -> integer; remove(key: integer) }",
+  "constraints": [
+    "The examples list the calls in order as operations, with each call's arguments in arguments; the first operation creates the object, and the result lists every call's return value, null when it returns nothing",
+    "0 <= key, value <= 10^6",
+    "At most 10^4 calls"
+  ],
+  "examples": [
+    {
+      "input": {
+        "operations": [
+          "IntegerMap",
+          "put",
+          "put",
+          "get",
+          "get",
+          "put",
+          "get"
+        ],
+        "arguments": [
+          [],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            1
+          ],
+          [
+            3
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2
+          ]
+        ]
+      },
+      "explanation": "Key 1 holds 1, key 3 was never stored, and key 2's value is replaced by 1."
+    },
+    {
+      "input": {
+        "operations": [
+          "IntegerMap",
+          "put",
+          "remove",
+          "get"
+        ],
+        "arguments": [
+          [],
+          [
+            7,
+            70
+          ],
+          [
+            7
+          ],
+          [
+            7
+          ]
+        ]
+      },
+      "explanation": "Key 7 is removed, so get returns -1."
+    }
+  ],
+  "compare": "exact",
+  "solve": "class IntegerMap:\n    def __init__(self):\n        self.buckets = [[] for _ in range(1009)]\n\n    def put(self, key, value):\n        bucket = self.buckets[key % 1009]\n        for pair in bucket:\n            if pair[0] == key:\n                pair[1] = value\n                return\n        bucket.append([key, value])\n\n    def get(self, key):\n        for stored_key, value in self.buckets[key % 1009]:\n            if stored_key == key:\n                return value\n        return -1\n\n    def remove(self, key):\n        bucket = self.buckets[key % 1009]\n        self.buckets[key % 1009] = [pair for pair in bucket if pair[0] != key]\n\ndef solve(operations, arguments):\n    results = [None]\n    target = IntegerMap()\n    for name, args in zip(operations[1:], arguments[1:]):\n        results.append(getattr_call(target, name, args))\n    return results\n\ndef getattr_call(target, name, args):\n    if name == 'put':\n        return target.put(*args)\n    if name == 'get':\n        return target.get(*args)\n    return target.remove(*args)\n",
+  "brute": "def solve(operations, arguments):\n    stored, results = {}, [None]\n    for name, args in zip(operations[1:], arguments[1:]):\n        if name == 'put':\n            stored[args[0]] = args[1]\n            results.append(None)\n        elif name == 'get':\n            results.append(stored.get(args[0], -1))\n        else:\n            stored.pop(args[0], None)\n            results.append(None)\n    return results\n",
+  "random_input": "def random_input(rng):\n    operations, arguments = ['IntegerMap'], [[]]\n    for _ in range(rng.randint(1, 10)):\n        name = rng.choice(['put', 'get', 'remove'])\n        key = rng.choice([0, 1, 1009, rng.randint(0, 3000)])\n        operations.append(name)\n        arguments.append([key, rng.randint(0, 9)] if name == 'put' else [key])\n    return {'operations': operations, 'arguments': arguments}\n",
+  "level": "entry",
+  "category": "Arrays & Hashing",
+  "source_name": "Design HashMap"
+}

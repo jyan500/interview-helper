@@ -1,0 +1,37 @@
+{
+  "slug": "cb-jump-game-vii",
+  "title": "Jumping Along Safe Spots",
+  "text": "s is a string of 0s and 1s with s[0] = '0'. From index i you may jump to any index j with i + minJump <= j <= min(i + maxJump, s.length - 1), but only if s[j] = '0'. Starting at index 0, return true if you can reach the last index, and false otherwise.",
+  "signature": "canReach(s: string, minJump: integer, maxJump: integer) -> boolean",
+  "constraints": [
+    "2 <= s.length <= 10^5",
+    "s contains only '0' and '1', and s[0] == '0'",
+    "1 <= minJump <= maxJump < s.length"
+  ],
+  "examples": [
+    {
+      "input": {
+        "s": "0010",
+        "minJump": 1,
+        "maxJump": 2
+      },
+      "explanation": "0 to 1 to 3 lands only on 0s."
+    },
+    {
+      "input": {
+        "s": "0011010",
+        "minJump": 2,
+        "maxJump": 3
+      },
+      "explanation": "The only landings from index 0 are 2 and 3, and both are 1s."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(s, minJump, maxJump):\n    return '' if s[0] == '0' and 1 <= minJump <= maxJump < len(s) else 'bad input'\n",
+  "solve": "def solve(s, minJump, maxJump):\n    n = len(s)\n    reachable = [False] * n\n    reachable[0] = True\n    window = 0  # how many reachable indices lie in [i - maxJump, i - minJump]\n    for i in range(1, n):\n        if i - minJump >= 0 and reachable[i - minJump]:\n            window += 1\n        if i - maxJump - 1 >= 0 and reachable[i - maxJump - 1]:\n            window -= 1\n        reachable[i] = window > 0 and s[i] == '0'\n    return reachable[-1]\n",
+  "brute": "def solve(s, minJump, maxJump):\n    n = len(s)\n    seen, stack = {0}, [0]\n    while stack:\n        i = stack.pop()\n        for j in range(i + minJump, min(i + maxJump, n - 1) + 1):\n            if s[j] == '0' and j not in seen:\n                seen.add(j)\n                stack.append(j)\n    return n - 1 in seen\n",
+  "random_input": "def random_input(rng):\n    n = rng.randint(2, 10)\n    s = '0' + ''.join(rng.choice('001') for _ in range(n - 1))\n    low = rng.randint(1, n - 1)\n    return {'s': s, 'minJump': low, 'maxJump': rng.randint(low, n - 1)}\n",
+  "level": "mid",
+  "category": "Greedy",
+  "source_name": "Jump Game VII"
+}

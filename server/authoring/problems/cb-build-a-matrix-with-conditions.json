@@ -1,0 +1,61 @@
+{
+  "slug": "cb-build-a-matrix-with-conditions",
+  "title": "Build a Matrix From Ordering Rules",
+  "text": "Build a k by k matrix that contains each number from 1 to k exactly once, with 0 in every other cell. Each [above, below] in rowConditions requires above to be in a strictly higher row than below, and each [left, right] in colConditions requires left to be in a strictly earlier column than right. Return any matrix that meets every condition, or an empty list if none exists.",
+  "signature": "buildMatrix(k: integer, rowConditions: list of pairs, colConditions: list of pairs) -> k by k matrix of integers",
+  "constraints": [
+    "2 <= k <= 400",
+    "1 <= rowConditions.length, colConditions.length <= 10^4",
+    "Every number in a condition is from 1 to k, and the two numbers differ"
+  ],
+  "examples": [
+    {
+      "input": {
+        "k": 2,
+        "rowConditions": [
+          [
+            1,
+            2
+          ]
+        ],
+        "colConditions": [
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      "explanation": "1 goes in the top row and 2 below it, with 2 in the left column and 1 to its right; any matrix meeting the conditions is accepted."
+    },
+    {
+      "input": {
+        "k": 2,
+        "rowConditions": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "colConditions": [
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "explanation": "1 must be above 2 and 2 above 1, which is impossible."
+    }
+  ],
+  "compare": "validate",
+  "validate": "def validate(answer, k, rowConditions, colConditions):\n    def orderable(pairs):\n        remaining = set(range(1, k + 1))\n        while remaining:\n            free = [v for v in remaining if not any(b == v and a in remaining for a, b in pairs)]\n            if not free:\n                return False\n            remaining.discard(free[0])\n        return True\n    possible = orderable(rowConditions) and orderable(colConditions)\n    if answer == []:\n        return '' if not possible else 'a matrix exists but an empty list was returned'\n    if not possible:\n        return 'no matrix fits, but one was returned'\n    if len(answer) != k or any(len(row) != k for row in answer):\n        return 'not k by k'\n    where = {}\n    for r, row in enumerate(answer):\n        for c, value in enumerate(row):\n            if value:\n                where.setdefault(value, []).append((r, c))\n    if sorted(where) != list(range(1, k + 1)) or any(len(v) != 1 for v in where.values()):\n        return 'each number from 1 to k must appear exactly once'\n    if any(not 0 <= v <= k for row in answer for v in row):\n        return 'cells must be 0 or a number from 1 to k'\n    for a, b in rowConditions:\n        if where[a][0][0] >= where[b][0][0]:\n            return '%d is not above %d' % (a, b)\n    for a, b in colConditions:\n        if where[a][0][1] >= where[b][0][1]:\n            return '%d is not left of %d' % (a, b)\n    return ''\n",
+  "solve": "from collections import deque\n\ndef solve(k, rowConditions, colConditions):\n    def order(pairs):\n        after = {v: [] for v in range(1, k + 1)}\n        indegree = {v: 0 for v in range(1, k + 1)}\n        for a, b in pairs:\n            after[a].append(b)\n            indegree[b] += 1\n        queue = deque(v for v in range(1, k + 1) if indegree[v] == 0)\n        result = []\n        while queue:\n            v = queue.popleft()\n            result.append(v)\n            for nxt in after[v]:\n                indegree[nxt] -= 1\n                if indegree[nxt] == 0:\n                    queue.append(nxt)\n        return result if len(result) == k else None\n    rows, columns = order(rowConditions), order(colConditions)\n    if rows is None or columns is None:\n        return []\n    row_of = {v: i for i, v in enumerate(rows)}\n    column_of = {v: i for i, v in enumerate(columns)}\n    matrix = [[0] * k for _ in range(k)]\n    for v in range(1, k + 1):\n        matrix[row_of[v]][column_of[v]] = v\n    return matrix\n",
+  "brute": "from itertools import permutations\n\ndef solve(k, rowConditions, colConditions):\n    def first_order(pairs):\n        for perm in permutations(range(1, k + 1)):\n            position = {v: i for i, v in enumerate(perm)}\n            if all(position[a] < position[b] for a, b in pairs):\n                return position\n        return None\n    rows, columns = first_order(rowConditions), first_order(colConditions)\n    if rows is None or columns is None:\n        return []\n    matrix = [[0] * k for _ in range(k)]\n    for v in range(1, k + 1):\n        matrix[rows[v]][columns[v]] = v\n    return matrix\n",
+  "random_input": "def random_input(rng):\n    k = rng.randint(2, 4)\n    def pairs():\n        return [rng.sample(range(1, k + 1), 2) for _ in range(rng.randint(1, 4))]\n    return {'k': k, 'rowConditions': pairs(), 'colConditions': pairs()}\n",
+  "level": "senior",
+  "category": "Advanced Graphs",
+  "source_name": "Build a Matrix With Conditions"
+}

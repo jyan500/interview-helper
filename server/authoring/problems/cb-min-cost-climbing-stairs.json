@@ -1,0 +1,40 @@
+{
+  "slug": "cb-min-cost-climbing-stairs",
+  "title": "Cheapest Climb Up the Stairs",
+  "text": "cost[i] is the cost of stepping on stair i. You start on stair 0 or stair 1, paying its cost, and each move climbs 1 or 2 stairs, paying the cost of the stair you land on. The top is one step past the last stair and costs nothing. Return the smallest total cost to reach the top.",
+  "signature": "minClimbCost(cost: list of integers) -> integer",
+  "constraints": [
+    "2 <= cost.length <= 1000",
+    "0 <= cost[i] <= 999"
+  ],
+  "examples": [
+    {
+      "input": {
+        "cost": [
+          3,
+          8,
+          2,
+          9,
+          4
+        ]
+      },
+      "explanation": "Stepping on stairs 0, 2 and 4 costs 3 + 2 + 4 = 9, then one more step reaches the top."
+    },
+    {
+      "input": {
+        "cost": [
+          7,
+          1
+        ]
+      },
+      "explanation": "Start on stair 1, pay 1, and climb 1 step to the top."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(cost):\n    previous, current = cost[0], cost[1]\n    for value in cost[2:]:\n        previous, current = current, value + min(previous, current)\n    return min(previous, current)\n",
+  "brute": "def solve(cost):\n    n = len(cost)\n    def best(i):\n        if i >= n:\n            return 0\n        return cost[i] + min(best(i + 1), best(i + 2))\n    return min(best(0), best(1))\n",
+  "random_input": "def random_input(rng):\n    return {'cost': [rng.randint(0, 9) for _ in range(rng.randint(2, 12))]}\n",
+  "level": "entry",
+  "category": "1-D Dynamic Programming",
+  "source_name": "Min Cost Climbing Stairs"
+}

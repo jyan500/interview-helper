@@ -1,0 +1,32 @@
+{
+  "slug": "cb-reorganize-string",
+  "title": "Rearrange So No Neighbors Match",
+  "text": "Given a string s, rearrange its letters so that no two neighboring letters are the same, and return any such arrangement. Return an empty string if it's impossible.",
+  "signature": "reorganizeString(s: string) -> string",
+  "constraints": [
+    "1 <= s.length <= 500",
+    "s contains only lowercase English letters"
+  ],
+  "examples": [
+    {
+      "input": {
+        "s": "aab"
+      },
+      "explanation": "aba keeps the two a's apart; any valid arrangement is accepted."
+    },
+    {
+      "input": {
+        "s": "aaab"
+      },
+      "explanation": "Three a's can't be kept apart with only one other letter."
+    }
+  ],
+  "compare": "validate",
+  "validate": "def validate(answer, s):\n    if not isinstance(answer, str):\n        return 'not a string'\n    counts = {}\n    for c in s:\n        counts[c] = counts.get(c, 0) + 1\n    possible = max(counts.values()) <= (len(s) + 1) // 2\n    if answer == '':\n        return '' if not possible else 'an arrangement exists but none was returned'\n    if sorted(answer) != sorted(s):\n        return 'not a rearrangement of s'\n    if any(a == b for a, b in zip(answer, answer[1:])):\n        return 'two neighboring letters match'\n    return ''\n",
+  "solve": "import heapq\n\ndef solve(s):\n    counts = {}\n    for c in s:\n        counts[c] = counts.get(c, 0) + 1\n    heap = [(-count, c) for c, count in counts.items()]\n    heapq.heapify(heap)\n    result, held = [], None\n    while heap:\n        count, c = heapq.heappop(heap)\n        result.append(c)\n        if held:\n            heapq.heappush(heap, held)\n        held = (count + 1, c) if count + 1 < 0 else None\n    if held:\n        return ''\n    return ''.join(result)\n",
+  "brute": "from itertools import permutations\n\ndef solve(s):\n    for arrangement in permutations(s):\n        if all(a != b for a, b in zip(arrangement, arrangement[1:])):\n            return ''.join(arrangement)\n    return ''\n",
+  "random_input": "def random_input(rng):\n    return {'s': ''.join(rng.choice('aab') for _ in range(rng.randint(1, 7)))}\n",
+  "level": "mid",
+  "category": "Heap / Priority Queue",
+  "source_name": "Reorganize String"
+}

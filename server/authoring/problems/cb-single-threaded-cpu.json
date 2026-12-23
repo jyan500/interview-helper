@@ -1,0 +1,57 @@
+{
+  "slug": "cb-single-threaded-cpu",
+  "title": "Single-Threaded Task Order",
+  "text": "tasks[i] = [enqueueTime, processingTime] means task i becomes available at enqueueTime and takes processingTime to run. A single CPU runs one task at a time to completion. Whenever it is idle and tasks are available, it starts the available task with the shortest processing time, breaking ties by the smaller index. If it is idle and nothing is available, it waits for the next task to arrive. A task is available from its enqueueTime on, including a task arriving at the moment another finishes. Return the order in which the tasks run, as indices.",
+  "signature": "taskOrder(tasks: list of pairs of integers [enqueueTime, processingTime]) -> list of integers",
+  "constraints": [
+    "1 <= tasks.length <= 10^5",
+    "1 <= enqueueTime, processingTime <= 10^9"
+  ],
+  "examples": [
+    {
+      "input": {
+        "tasks": [
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      "explanation": "Task 0 runs from 1 to 4; then tasks 1 and 2 are both waiting, and task 1 is shorter."
+    },
+    {
+      "input": {
+        "tasks": [
+          [
+            5,
+            2
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            1,
+            4
+          ]
+        ]
+      },
+      "explanation": "Task 2 runs from 1 to 5; then tasks 0 and 1 tie on length, so the smaller index goes first."
+    }
+  ],
+  "compare": "exact",
+  "solve": "import heapq\n\ndef solve(tasks):\n    order = sorted(range(len(tasks)), key=lambda i: tasks[i][0])\n    available, result = [], []\n    time, i = 0, 0\n    while len(result) < len(tasks):\n        if not available and time < tasks[order[i]][0]:\n            time = tasks[order[i]][0]\n        while i < len(order) and tasks[order[i]][0] <= time:\n            heapq.heappush(available, (tasks[order[i]][1], order[i]))\n            i += 1\n        length, index = heapq.heappop(available)\n        time += length\n        result.append(index)\n    return result\n",
+  "brute": "def solve(tasks):\n    done, result, time = set(), [], 0\n    while len(result) < len(tasks):\n        ready = [i for i in range(len(tasks)) if i not in done and tasks[i][0] <= time]\n        if not ready:\n            time = min(tasks[i][0] for i in range(len(tasks)) if i not in done)\n            continue\n        pick = min(ready, key=lambda i: (tasks[i][1], i))\n        done.add(pick)\n        result.append(pick)\n        time += tasks[pick][1]\n    return result\n",
+  "random_input": "def random_input(rng):\n    return {'tasks': [[rng.randint(1, 8), rng.randint(1, 4)] for _ in range(rng.randint(1, 7))]}\n",
+  "level": "mid",
+  "category": "Heap / Priority Queue",
+  "source_name": "Single Threaded CPU"
+}

@@ -1,0 +1,57 @@
+{
+  "slug": "cb-accounts-merge",
+  "title": "Merge Accounts by Shared Email",
+  "text": "Each account is a list whose first item is a name and whose other items are email addresses. Two accounts belong to the same person if they share an email address (directly, or through other accounts); accounts with the same name but no shared email may be different people. Merge each person's accounts into one: the name followed by all their emails, sorted (by character codes) and without repeats. Return the merged accounts in any order.",
+  "signature": "accountsMerge(accounts: list of lists of strings) -> list of lists of strings",
+  "constraints": [
+    "1 <= accounts.length <= 1000",
+    "2 <= accounts[i].length <= 10",
+    "Names and emails are short strings; one person's accounts all have the same name"
+  ],
+  "examples": [
+    {
+      "input": {
+        "accounts": [
+          [
+            "Ana",
+            "a@x",
+            "b@x"
+          ],
+          [
+            "Ben",
+            "c@x"
+          ],
+          [
+            "Ana",
+            "b@x",
+            "d@x"
+          ],
+          [
+            "Ana",
+            "e@x"
+          ]
+        ]
+      },
+      "explanation": "The first and third accounts share b@x and merge; the last Ana shares nothing, so she is a different person."
+    },
+    {
+      "input": {
+        "accounts": [
+          [
+            "Zoe",
+            "z@q"
+          ]
+        ]
+      },
+      "explanation": "A single account is returned as it is."
+    }
+  ],
+  "compare": "unordered",
+  "check_input": "def check_input(accounts):\n    owner = {}\n    for account in accounts:\n        for email in account[1:]:\n            if owner.setdefault(email, account[0]) != account[0]:\n                return 'an email is shared by two different names'\n    return ''\n",
+  "solve": "def solve(accounts):\n    parent = {}\n    def find(x):\n        while parent[x] != x:\n            parent[x] = parent[parent[x]]\n            x = parent[x]\n        return x\n    name_of = {}\n    for account in accounts:\n        name, emails = account[0], account[1:]\n        for email in emails:\n            parent.setdefault(email, email)\n            name_of[email] = name\n        for email in emails[1:]:\n            parent[find(email)] = find(emails[0])\n    groups = {}\n    for email in parent:\n        groups.setdefault(find(email), []).append(email)\n    return [[name_of[root]] + sorted(emails) for root, emails in groups.items()]\n",
+  "brute": "def solve(accounts):\n    merged = [[a[0], set(a[1:])] for a in accounts]\n    changed = True\n    while changed:\n        changed = False\n        for i in range(len(merged)):\n            for j in range(i + 1, len(merged)):\n                if merged[i][1] & merged[j][1]:\n                    merged[i][1] |= merged[j][1]\n                    del merged[j]\n                    changed = True\n                    break\n            if changed:\n                break\n    return [[name] + sorted(emails) for name, emails in merged]\n",
+  "random_input": "def random_input(rng):\n    people = ['Ann', 'Bo', 'Ann']\n    accounts = []\n    for _ in range(rng.randint(1, 5)):\n        person = rng.randrange(3)\n        emails = rng.sample([f'{person}{k}@m' for k in range(4)], rng.randint(1, 3))\n        accounts.append([people[person]] + emails)\n    return {'accounts': accounts}\n",
+  "level": "mid",
+  "category": "Graphs",
+  "source_name": "Accounts Merge"
+}

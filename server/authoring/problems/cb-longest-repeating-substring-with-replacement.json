@@ -1,0 +1,34 @@
+{
+  "slug": "cb-longest-repeating-substring-with-replacement",
+  "title": "Longest Same-Letter Run With Changes",
+  "text": "Given a string s of uppercase letters and an integer k, you may change at most k characters of s to any other uppercase letter. Return the length of the longest substring that can be made of a single repeated letter.",
+  "signature": "longestSameRun(s: string, k: integer) -> integer",
+  "constraints": [
+    "1 <= s.length <= 10^5",
+    "s contains only uppercase English letters",
+    "0 <= k <= s.length"
+  ],
+  "examples": [
+    {
+      "input": {
+        "s": "XYYXY",
+        "k": 1
+      },
+      "explanation": "Changing the X in YYXY gives a run of four Ys."
+    },
+    {
+      "input": {
+        "s": "ABC",
+        "k": 0
+      },
+      "explanation": "With no changes every letter stands alone."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(s, k):\n    counts = {}\n    left = best = top = 0\n    for right, letter in enumerate(s):\n        counts[letter] = counts.get(letter, 0) + 1\n        top = max(top, counts[letter])\n        while right - left + 1 - top > k:\n            counts[s[left]] -= 1\n            left += 1\n        best = max(best, right - left + 1)\n    return best\n",
+  "brute": "def solve(s, k):\n    best = 0\n    for i in range(len(s)):\n        for j in range(i, len(s)):\n            window = s[i:j + 1]\n            if len(window) - max(window.count(c) for c in set(window)) <= k:\n                best = max(best, len(window))\n    return best\n",
+  "random_input": "def random_input(rng):\n    s = ''.join(rng.choice('ABC') for _ in range(rng.randint(1, 9)))\n    return {'s': s, 'k': rng.randint(0, len(s))}\n",
+  "level": "mid",
+  "category": "Sliding Window",
+  "source_name": "Longest Repeating Character Replacement"
+}

@@ -1,0 +1,43 @@
+{
+  "slug": "cb-asteroid-collision",
+  "title": "Colliding Asteroids",
+  "text": "asteroids lists asteroids in a row. Each value's absolute value is its size, and its sign is its direction: positive moves right, negative moves left, all at the same speed. When two asteroids meet, the smaller one explodes; if they are the same size, both explode. Asteroids moving the same way never meet. Return the asteroids left after all collisions, in order.",
+  "signature": "afterCollisions(asteroids: list of integers) -> list of integers",
+  "constraints": [
+    "2 <= asteroids.length <= 10^4",
+    "-1000 <= asteroids[i] <= 1000, and none is 0"
+  ],
+  "examples": [
+    {
+      "input": {
+        "asteroids": [
+          4,
+          -4,
+          7,
+          2,
+          -5
+        ]
+      },
+      "explanation": "4 and -4 destroy each other, and -5 destroys 2 but is destroyed by 7."
+    },
+    {
+      "input": {
+        "asteroids": [
+          -2,
+          -1,
+          1,
+          2
+        ]
+      },
+      "explanation": "The left-movers are already on the left, so nothing meets."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(asteroids):\n    return '' if 0 not in asteroids else 'an asteroid has size 0'\n",
+  "solve": "def solve(asteroids):\n    stack = []\n    for asteroid in asteroids:\n        alive = True\n        while alive and asteroid < 0 and stack and stack[-1] > 0:\n            if stack[-1] < -asteroid:\n                stack.pop()\n            elif stack[-1] == -asteroid:\n                stack.pop()\n                alive = False\n            else:\n                alive = False\n        if alive:\n            stack.append(asteroid)\n    return stack\n",
+  "brute": "def solve(asteroids):\n    row = list(asteroids)\n    changed = True\n    while changed:\n        changed = False\n        for i in range(len(row) - 1):\n            a, b = row[i], row[i + 1]\n            if a > 0 and b < 0:\n                if a > -b:\n                    row = row[:i + 1] + row[i + 2:]\n                elif a < -b:\n                    row = row[:i] + row[i + 1:]\n                else:\n                    row = row[:i] + row[i + 2:]\n                changed = True\n                break\n    return row\n",
+  "random_input": "def random_input(rng):\n    return {'asteroids': [rng.choice((-1, 1)) * rng.randint(1, 4) for _ in range(rng.randint(2, 8))]}\n",
+  "level": "mid",
+  "category": "Stack",
+  "source_name": "Asteroid Collision"
+}

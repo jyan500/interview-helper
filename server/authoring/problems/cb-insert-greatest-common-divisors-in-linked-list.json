@@ -1,0 +1,38 @@
+{
+  "slug": "cb-insert-greatest-common-divisors-in-linked-list",
+  "title": "Insert GCDs Between List Nodes",
+  "text": "Given the head of a linked list of positive integers, insert between every two neighboring nodes a new node holding their greatest common divisor, and return the head.",
+  "signature": "insertGcds(head: head node of a linked list) -> head node of the list",
+  "constraints": [
+    "The examples write a linked list as its values from head to tail",
+    "The list has between 1 and 5000 nodes",
+    "1 <= node value <= 1000"
+  ],
+  "examples": [
+    {
+      "input": {
+        "head": [
+          12,
+          8,
+          5
+        ]
+      },
+      "explanation": "gcd(12, 8) = 4 goes between 12 and 8, and gcd(8, 5) = 1 between 8 and 5."
+    },
+    {
+      "input": {
+        "head": [
+          7
+        ]
+      },
+      "explanation": "A single node has no neighbor, so nothing is inserted."
+    }
+  ],
+  "compare": "exact",
+  "solve": "from math import gcd\n\ndef solve(head):\n    result = [head[0]]\n    for value in head[1:]:\n        result.append(gcd(result[-1], value))\n        result.append(value)\n    return result\n",
+  "brute": "def solve(head):\n    def divisor(a, b):\n        return max(d for d in range(1, min(a, b) + 1) if a % d == 0 and b % d == 0)\n    result = []\n    for i, value in enumerate(head):\n        if i:\n            result.append(divisor(head[i - 1], value))\n        result.append(value)\n    return result\n",
+  "random_input": "def random_input(rng):\n    return {'head': [rng.randint(1, 60) for _ in range(rng.randint(1, 6))]}\n",
+  "level": "mid",
+  "category": "Math & Geometry",
+  "source_name": "Insert Greatest Common Divisors in Linked List"
+}

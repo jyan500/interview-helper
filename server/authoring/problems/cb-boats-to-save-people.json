@@ -1,0 +1,44 @@
+{
+  "slug": "cb-boats-to-save-people",
+  "title": "Fewest Boats",
+  "text": "people[i] is the weight of person i. Each boat carries at most two people whose total weight is at most limit. Return the smallest number of boats that carries everyone.",
+  "signature": "fewestBoats(people: list of integers, limit: integer) -> integer",
+  "constraints": [
+    "1 <= people.length <= 5 * 10^4",
+    "1 <= people[i] <= limit <= 3 * 10^4"
+  ],
+  "examples": [
+    {
+      "input": {
+        "people": [
+          3,
+          2,
+          2,
+          1
+        ],
+        "limit": 3
+      },
+      "explanation": "1 and 2 share a boat, and the other 2 and the 3 each need their own."
+    },
+    {
+      "input": {
+        "people": [
+          5,
+          1,
+          4,
+          2
+        ],
+        "limit": 6
+      },
+      "explanation": "5 with 1 and 4 with 2 fill two boats."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(people, limit):\n    return '' if max(people) <= limit else 'someone is heavier than limit'\n",
+  "solve": "def solve(people, limit):\n    ordered = sorted(people)\n    light, heavy = 0, len(ordered) - 1\n    boats = 0\n    while light <= heavy:\n        if ordered[light] + ordered[heavy] <= limit:\n            light += 1\n        heavy -= 1\n        boats += 1\n    return boats\n",
+  "brute": "from functools import lru_cache\n\ndef solve(people, limit):\n    @lru_cache(maxsize=None)\n    def best(remaining):\n        if not remaining:\n            return 0\n        first, rest = remaining[0], remaining[1:]\n        options = [1 + best(rest)]\n        for i, other in enumerate(rest):\n            if first + other <= limit:\n                options.append(1 + best(rest[:i] + rest[i + 1:]))\n        return min(options)\n    return best(tuple(sorted(people)))\n",
+  "random_input": "def random_input(rng):\n    limit = rng.randint(1, 8)\n    return {'people': [rng.randint(1, limit) for _ in range(rng.randint(1, 7))], 'limit': limit}\n",
+  "level": "mid",
+  "category": "Two Pointers",
+  "source_name": "Boats to Save People"
+}

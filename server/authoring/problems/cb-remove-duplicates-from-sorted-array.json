@@ -1,0 +1,44 @@
+{
+  "slug": "cb-remove-duplicates-from-sorted-array",
+  "title": "Remove Repeats From a Sorted List",
+  "text": "Given a list nums sorted in non-decreasing order, remove the repeated values in place so each value appears once: move the distinct values to the front, in order, using O(1) extra memory. Return a pair: k, the number of distinct values, and the first k values of nums after the removal.",
+  "signature": "removeRepeats(nums: list of integers) -> pair of (integer k, list of the first k values)",
+  "constraints": [
+    "1 <= nums.length <= 3 * 10^4",
+    "-100 <= nums[i] <= 100",
+    "nums is sorted in non-decreasing order"
+  ],
+  "examples": [
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          2
+        ]
+      },
+      "explanation": "The distinct values are 1 and 2."
+    },
+    {
+      "input": {
+        "nums": [
+          -1,
+          0,
+          0,
+          0,
+          3,
+          3
+        ]
+      },
+      "explanation": "The distinct values are -1, 0 and 3."
+    }
+  ],
+  "compare": "exact",
+  "check_input": "def check_input(nums):\n    return '' if nums == sorted(nums) else 'nums is not sorted'\n",
+  "solve": "def solve(nums):\n    write = 1\n    for i in range(1, len(nums)):\n        if nums[i] != nums[write - 1]:\n            nums[write] = nums[i]\n            write += 1\n    return [write, nums[:write]]\n",
+  "brute": "def solve(nums):\n    distinct = sorted(set(nums))\n    return [len(distinct), distinct]\n",
+  "random_input": "def random_input(rng):\n    return {'nums': sorted(rng.randint(-3, 3) for _ in range(rng.randint(1, 8)))}\n",
+  "level": "entry",
+  "category": "Two Pointers",
+  "source_name": "Remove Duplicates From Sorted Array"
+}

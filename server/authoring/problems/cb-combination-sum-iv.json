@@ -1,0 +1,40 @@
+{
+  "slug": "cb-combination-sum-iv",
+  "title": "Ordered Ways to Reach a Target",
+  "text": "Given a list of different positive integers nums and a target, return how many sequences of values from nums (each value usable any number of times) add up to target. Sequences with the same values in a different order count as different.",
+  "signature": "countSequences(nums: list of integers, target: integer) -> integer",
+  "constraints": [
+    "1 <= nums.length <= 200",
+    "1 <= nums[i] <= 1000, all different",
+    "1 <= target <= 1000",
+    "The answer fits in a 32-bit integer"
+  ],
+  "examples": [
+    {
+      "input": {
+        "nums": [
+          1,
+          3
+        ],
+        "target": 4
+      },
+      "explanation": "1 + 1 + 1 + 1, 1 + 3 and 3 + 1 make three sequences."
+    },
+    {
+      "input": {
+        "nums": [
+          5
+        ],
+        "target": 3
+      },
+      "explanation": "Nothing made of 5s adds up to 3."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(nums, target):\n    ways = [1] + [0] * target\n    for total in range(1, target + 1):\n        for value in nums:\n            if value <= total:\n                ways[total] += ways[total - value]\n    return ways[target]\n",
+  "brute": "def solve(nums, target):\n    def count(remaining):\n        if remaining == 0:\n            return 1\n        return sum(count(remaining - v) for v in nums if v <= remaining)\n    return count(target)\n",
+  "random_input": "def random_input(rng):\n    return {'nums': rng.sample(range(1, 6), rng.randint(1, 3)), 'target': rng.randint(1, 12)}\n",
+  "level": "mid",
+  "category": "1-D Dynamic Programming",
+  "source_name": "Combination Sum IV"
+}

@@ -1,0 +1,33 @@
+{
+  "slug": "cb-greatest-common-divisor-of-strings",
+  "title": "Longest String Dividing Both",
+  "text": "A string t divides a string s if s is t repeated one or more times. Given strings s1 and s2, return the longest string that divides both, or an empty string if none does.",
+  "signature": "stringGcd(s1: string, s2: string) -> string",
+  "constraints": [
+    "1 <= s1.length, s2.length <= 1000",
+    "s1 and s2 contain only lowercase English letters"
+  ],
+  "examples": [
+    {
+      "input": {
+        "s1": "xyxyxy",
+        "s2": "xyxy"
+      },
+      "explanation": "xyxyxy is xy three times and xyxy is xy twice; no longer string divides both."
+    },
+    {
+      "input": {
+        "s1": "abc",
+        "s2": "ab"
+      },
+      "explanation": "No string repeats to make both abc and ab."
+    }
+  ],
+  "compare": "exact",
+  "solve": "from math import gcd\n\ndef solve(s1, s2):\n    if s1 + s2 != s2 + s1:\n        return ''\n    return s1[:gcd(len(s1), len(s2))]\n",
+  "brute": "def solve(s1, s2):\n    for length in range(min(len(s1), len(s2)), 0, -1):\n        t = s1[:length]\n        if len(s1) % length == 0 and len(s2) % length == 0 and \\\n                t * (len(s1) // length) == s1 and t * (len(s2) // length) == s2:\n            return t\n    return ''\n",
+  "random_input": "def random_input(rng):\n    unit = ''.join(rng.choice('ab') for _ in range(rng.randint(1, 3)))\n    if rng.random() < 0.6:\n        return {'s1': unit * rng.randint(1, 4), 's2': unit * rng.randint(1, 4)}\n    return {'s1': ''.join(rng.choice('ab') for _ in range(rng.randint(1, 6))),\n            's2': ''.join(rng.choice('ab') for _ in range(rng.randint(1, 6)))}\n",
+  "level": "entry",
+  "category": "Math & Geometry",
+  "source_name": "Greatest Common Divisor of Strings"
+}

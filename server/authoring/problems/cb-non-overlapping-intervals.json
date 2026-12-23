@@ -1,0 +1,53 @@
+{
+  "slug": "cb-non-overlapping-intervals",
+  "title": "Fewest Intervals to Remove",
+  "text": "Given a list of intervals [start, end], return the fewest intervals to remove so that no two of the remaining intervals overlap. Intervals that only touch, like [1, 2] and [2, 3], do not overlap.",
+  "signature": "eraseOverlapIntervals(intervals: list of pairs of integers) -> integer",
+  "constraints": [
+    "1 <= intervals.length <= 10^5",
+    "-5 * 10^4 <= start < end <= 5 * 10^4"
+  ],
+  "examples": [
+    {
+      "input": {
+        "intervals": [
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            5
+          ]
+        ]
+      },
+      "explanation": "Removing [1, 4] leaves [2, 3] and [3, 5], which only touch."
+    },
+    {
+      "input": {
+        "intervals": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "explanation": "They don't overlap, so nothing is removed."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(intervals):\n    removed, last_end = 0, None\n    for start, end in sorted(intervals, key=lambda interval: interval[1]):\n        if last_end is not None and start < last_end:\n            removed += 1\n        else:\n            last_end = end\n    return removed\n",
+  "brute": "from itertools import combinations\n\ndef solve(intervals):\n    n = len(intervals)\n    for keep in range(n, 0, -1):\n        for chosen in combinations(sorted(intervals), keep):\n            if all(a[1] <= b[0] for a, b in zip(chosen, chosen[1:])):\n                return n - keep\n    return n\n",
+  "random_input": "def random_input(rng):\n    intervals = []\n    for _ in range(rng.randint(1, 6)):\n        start = rng.randint(0, 8)\n        intervals.append([start, start + rng.randint(1, 4)])\n    return {'intervals': intervals}\n",
+  "level": "mid",
+  "category": "Intervals",
+  "source_name": "Non Overlapping Intervals"
+}

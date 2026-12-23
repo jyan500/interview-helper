@@ -1,0 +1,41 @@
+{
+  "slug": "cb-baseball-game",
+  "title": "Score Keeper",
+  "text": "You keep a list of scores, starting empty, and apply each operation in operations in order. An integer x records a new score x. \"+\" records a new score equal to the sum of the previous two scores. \"D\" records a new score equal to double the previous score. \"C\" removes the previous score. Return the sum of the scores left at the end.",
+  "signature": "totalScore(operations: list of strings) -> integer",
+  "constraints": [
+    "1 <= operations.length <= 1000",
+    "Each operation is \"+\", \"D\", \"C\" or an integer between -3 * 10^4 and 3 * 10^4",
+    "\"+\" always has two previous scores, and \"D\" and \"C\" always have one"
+  ],
+  "examples": [
+    {
+      "input": {
+        "operations": [
+          "5",
+          "2",
+          "C",
+          "D",
+          "+"
+        ]
+      },
+      "explanation": "The scores become 5, then 5 and 2, then 2 is removed, then 10 is added, then 15: 5 + 10 + 15 = 30."
+    },
+    {
+      "input": {
+        "operations": [
+          "1",
+          "C"
+        ]
+      },
+      "explanation": "The only score is removed, leaving nothing."
+    }
+  ],
+  "compare": "exact",
+  "solve": "def solve(operations):\n    scores = []\n    for operation in operations:\n        if operation == '+':\n            scores.append(scores[-1] + scores[-2])\n        elif operation == 'D':\n            scores.append(2 * scores[-1])\n        elif operation == 'C':\n            scores.pop()\n        else:\n            scores.append(int(operation))\n    return sum(scores)\n",
+  "brute": "def solve(operations):\n    # replay from the start each time, keeping the record as a dict of position -> score\n    record = {}\n    order = []\n    for operation in operations:\n        if operation == 'C':\n            del record[order.pop()]\n            continue\n        if operation == '+':\n            value = record[order[-1]] + record[order[-2]]\n        elif operation == 'D':\n            value = record[order[-1]] * 2\n        else:\n            value = int(operation)\n        key = len(record) + len(order) * 1000 + sum(1 for _ in order)\n        while key in record:\n            key += 1\n        record[key] = value\n        order.append(key)\n    return sum(record.values())\n",
+  "random_input": "def random_input(rng):\n    operations, count = [], 0\n    for _ in range(rng.randint(1, 8)):\n        choices = ['number']\n        if count >= 1:\n            choices += ['D', 'C']\n        if count >= 2:\n            choices.append('+')\n        pick = rng.choice(choices)\n        if pick == 'number':\n            operations.append(str(rng.randint(-9, 9)))\n            count += 1\n        elif pick == 'C':\n            operations.append('C')\n            count -= 1\n        else:\n            operations.append(pick)\n            count += 1\n    return {'operations': operations}\n",
+  "level": "entry",
+  "category": "Stack",
+  "source_name": "Baseball Game"
+}

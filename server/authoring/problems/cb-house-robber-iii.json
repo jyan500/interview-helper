@@ -1,0 +1,46 @@
+{
+  "slug": "cb-house-robber-iii",
+  "title": "Non-Adjacent Rewards in a Tree",
+  "text": "Each node of a binary tree holds a reward. You may take any set of nodes, but never a node together with its parent. Given the root, return the largest total reward you can take.",
+  "signature": "maxTreeReward(root: root node of a binary tree) -> integer",
+  "constraints": [
+    "The examples write a tree in level order, with null for a missing child",
+    "The tree has between 1 and 10^4 nodes",
+    "0 <= node value <= 10^4"
+  ],
+  "examples": [
+    {
+      "input": {
+        "root": [
+          4,
+          1,
+          5,
+          2,
+          3
+        ]
+      },
+      "explanation": "2, 3 and 5 make 10, and none of them is the parent of another."
+    },
+    {
+      "input": {
+        "root": [
+          2,
+          7
+        ]
+      },
+      "explanation": "Taking only the child 7 beats taking only the root 2."
+    }
+  ],
+  "compare": "exact",
+  "diagram": "def diagram(root, **others):\n    return draw_tree(root)\n",
+  "diagram_examples": [
+    0,
+    1
+  ],
+  "solve": "def build(values):\n    if not values or values[0] is None:\n        return None\n    root = [values[0], None, None]\n    present, slot, k = [root], 1, 0\n    while k < len(present) and slot < len(values):\n        for side in (1, 2):\n            if slot < len(values) and values[slot] is not None:\n                child = [values[slot], None, None]\n                present[k][side] = child\n                present.append(child)\n            slot += 1\n        k += 1\n    return root\n\ndef solve(root):\n    tree = build(root)\n    best = {}\n    stack = [(tree, False)]\n    while stack:\n        node, done = stack.pop()\n        if node is None:\n            continue\n        if not done:\n            stack += [(node, True), (node[1], False), (node[2], False)]\n            continue\n        take, skip = node[0], 0\n        for child in (node[1], node[2]):\n            if child is not None:\n                child_take, child_skip = best[id(child)]\n                take += child_skip\n                skip += max(child_take, child_skip)\n        best[id(node)] = (take, skip)\n    return max(best[id(tree)])\n",
+  "brute": "def build(values):\n    if not values or values[0] is None:\n        return None\n    root = [values[0], None, None]\n    present, slot, k = [root], 1, 0\n    while k < len(present) and slot < len(values):\n        for side in (1, 2):\n            if slot < len(values) and values[slot] is not None:\n                child = [values[slot], None, None]\n                present[k][side] = child\n                present.append(child)\n            slot += 1\n        k += 1\n    return root\n\nfrom itertools import product\n\ndef solve(root):\n    nodes, parent = [], {}\n    def collect(node, up):\n        if node is None:\n            return\n        parent[len(nodes)] = up\n        index = len(nodes)\n        nodes.append(node[0])\n        collect(node[1], index)\n        collect(node[2], index)\n    collect(build(root), None)\n    best = 0\n    for choice in product((0, 1), repeat=len(nodes)):\n        if any(choice[i] and parent[i] is not None and choice[parent[i]] for i in range(len(nodes))):\n            continue\n        best = max(best, sum(v for v, c in zip(nodes, choice) if c))\n    return best\n",
+  "random_input": "def grow(rng, depth, low, high):\n    if depth == 0 or rng.random() < 0.3:\n        return None\n    return [rng.randint(low, high), grow(rng, depth - 1, low, high), grow(rng, depth - 1, low, high)]\n\ndef serialize(tree):\n    values, level = [], [tree]\n    while level:\n        next_level = []\n        for node in level:\n            if node is None:\n                values.append(None)\n            else:\n                values.append(node[0])\n                next_level += [node[1], node[2]]\n        level = next_level\n    while values and values[-1] is None:\n        values.pop()\n    return values\n\ndef random_input(rng):\n    tree = grow(rng, rng.randint(1, 4), 0, 9)\n    while tree is None and not False:\n        tree = grow(rng, rng.randint(1, 4), 0, 9)\n    values = serialize(tree)\n    arguments = {'root': values}\n\n    return arguments\n",
+  "level": "mid",
+  "category": "Trees",
+  "source_name": "House Robber III"
+}
