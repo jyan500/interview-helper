@@ -411,6 +411,24 @@ get different questions and level-calibrated feedback).
 
 ## CURRENT STATUS (resume point)
 
+*2026-12-23: **Run candidate code against the bank's examples, Phases 0-1 DONE** (branch
+`error-while-evaluating-users-code-solution`, uncommitted). Why: interview 263's LRU code put new keys at the
+evicting end of its OrderedDict (Example 1 fails on call 8), yet the interviewer closed it as correct and the
+grader gave Code correctness 5/5. Replays showed hand-tracing can't fix it: required `code_trace` fields, and
+then thinking on, still "auto-corrected" near-textbook code to its intent (all runs MATCH). So: run the code.
+Decisions (user): Judge0 CE SaaS via RapidAPI ($0.0017/submission), all five editor languages, results go to
+the interviewer + grader only (no candidate Run button). Full plan:
+`~/.claude/plans/let-s-just-remove-the-witty-gosling-of-a136c90f-94e8-4f94-af34-492be90c9740.md`.
+- **Phase 0:** the trace experiment reverted (never committed), DB coding guidance re-seeded back.
+- **Phase 1:** `server/code_runner.py`: `run_program(language, source) -> RunOutcome` (accepted /
+  compile_error / runtime_error / time_limit / internal_error). Submit + poll (this deployment has wait=true
+  off), base64, `CODE_RUNNER_URL` / `CODE_RUNNER_KEY` in .env. Live-verified: hello world in all five languages,
+  a real runtime error and compile error. ~3-5s per run end to end. Java must be `public class Main`.
+- **Deferred to Phase 7 (user):** per-user daily run cap, random result sentinel, prompt-injection-safe output,
+  stdout cap, tighter CPU/wall limits, Judge0 retention note.
+**Next action:** commit Phase 1; then Phase 2, a typed `harness` spec on all 240 `authoring/problems/*.json`,
+proven by running each reference `solve` through the generated Python harness in `check_bank`.*
+
 *2026-12-22: **Coding bank expansion to the rest of the NeetCode 250 DONE; NEXT: user re-runs the seed** (uncommitted). Decisions (user):
 all remaining problems except Bit Manipulation (178 more, 240 total); class-design problems in an OPERATIONS format
 (operations + arguments, results with null for no return value); problems with several correct answers use the new
