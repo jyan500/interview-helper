@@ -3,6 +3,17 @@
   "title": "Split Into Two Equal Sums",
   "text": "Given a list of positive integers nums, return true if it can be split into two groups with equal sums, using every value in exactly one group, and false otherwise.",
   "signature": "canPartition(nums: list of integers) -> boolean",
+  "harness": {
+    "kind": "function",
+    "name": "canPartition",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returns": "bool"
+  },
   "constraints": [
     "1 <= nums.length <= 200",
     "1 <= nums[i] <= 100"

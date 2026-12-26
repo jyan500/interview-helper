@@ -3,6 +3,21 @@
   "title": "Car Pooling Capacity",
   "text": "A vehicle with capacity seats drives east only. trips[i] = [passengers, from, to] means that many passengers board at kilometer from and leave at kilometer to. Passengers leaving at a point get off before anyone boards there. Return true if every trip fits without ever exceeding capacity, and false otherwise.",
   "signature": "canCarpool(trips: list of triples of integers [passengers, from, to], capacity: integer) -> boolean",
+  "harness": {
+    "kind": "function",
+    "name": "canCarpool",
+    "params": [
+      {
+        "name": "trips",
+        "type": "int[][]"
+      },
+      {
+        "name": "capacity",
+        "type": "int"
+      }
+    ],
+    "returns": "bool"
+  },
   "constraints": [
     "1 <= trips.length <= 1000",
     "1 <= passengers <= 100",

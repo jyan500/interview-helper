@@ -3,6 +3,17 @@
   "title": "Best Single Trade",
   "text": "prices[i] is a stock's price on day i. Choose one day to buy and a later day to sell. Return the largest profit you can make, or 0 if no trade makes a profit.",
   "signature": "maxProfit(prices: list of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "maxProfit",
+    "params": [
+      {
+        "name": "prices",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= prices.length <= 10^5",
     "0 <= prices[i] <= 10^4"

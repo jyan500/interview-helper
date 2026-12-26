@@ -3,6 +3,21 @@
   "title": "Raise to a Power",
   "text": "Given a number x and an integer n (which may be negative), return x raised to the power n, rounded to 5 decimal places. Aim for O(log |n|) multiplications rather than |n|.",
   "signature": "myPow(x: number, n: integer) -> number",
+  "harness": {
+    "kind": "function",
+    "name": "myPow",
+    "params": [
+      {
+        "name": "x",
+        "type": "double"
+      },
+      {
+        "name": "n",
+        "type": "int"
+      }
+    ],
+    "returns": "double"
+  },
   "constraints": [
     "-100 < x < 100",
     "-2^31 <= n <= 2^31 - 1",

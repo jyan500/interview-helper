@@ -3,6 +3,17 @@
   "title": "Evaluate a Postfix Expression",
   "text": "tokens is an arithmetic expression in postfix order: each operator comes after its two operands, so [\"2\", \"1\", \"+\"] means 2 + 1. The operators are +, -, * and /, and every other token is an integer. Division between two integers drops the fractional part, rounding toward zero. The expression is valid. Return its value.",
   "signature": "evaluatePostfix(tokens: list of strings) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "evaluatePostfix",
+    "params": [
+      {
+        "name": "tokens",
+        "type": "string[]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= tokens.length <= 10^4",
     "Each token is +, -, *, / or an integer between -200 and 200",

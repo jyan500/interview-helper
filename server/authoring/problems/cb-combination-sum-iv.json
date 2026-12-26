@@ -3,6 +3,21 @@
   "title": "Ordered Ways to Reach a Target",
   "text": "Given a list of different positive integers nums and a target, return how many sequences of values from nums (each value usable any number of times) add up to target. Sequences with the same values in a different order count as different.",
   "signature": "countSequences(nums: list of integers, target: integer) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "countSequences",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      },
+      {
+        "name": "target",
+        "type": "int"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= nums.length <= 200",
     "1 <= nums[i] <= 1000, all different",

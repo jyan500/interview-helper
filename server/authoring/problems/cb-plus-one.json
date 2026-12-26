@@ -3,6 +3,17 @@
   "title": "Add One to a Digit List",
   "text": "A non-negative integer is given as a list of its digits, most significant first, with no leading zeros (except for the number 0 itself). Return the digits of the number plus one, in the same form.",
   "signature": "plusOne(digits: list of integers) -> list of integers",
+  "harness": {
+    "kind": "function",
+    "name": "plusOne",
+    "params": [
+      {
+        "name": "digits",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int[]"
+  },
   "constraints": [
     "1 <= digits.length <= 100",
     "0 <= digits[i] <= 9",

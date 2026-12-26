@@ -3,6 +3,21 @@
   "title": "Edit Distance",
   "text": "Given strings word1 and word2, return the smallest number of operations that turn word1 into word2. Each operation inserts one character, deletes one character, or replaces one character with another.",
   "signature": "minDistance(word1: string, word2: string) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "minDistance",
+    "params": [
+      {
+        "name": "word1",
+        "type": "string"
+      },
+      {
+        "name": "word2",
+        "type": "string"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "0 <= word1.length, word2.length <= 500",
     "Both contain only lowercase English letters"

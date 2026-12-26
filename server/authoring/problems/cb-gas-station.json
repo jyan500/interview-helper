@@ -3,6 +3,21 @@
   "title": "Gas Station Circuit",
   "text": "Gas stations stand in a circle. Station i has gas[i] units of fuel, and driving from station i to the next station costs cost[i]. You start with an empty tank at one station, fill up at each station you reach, and drive around the circle once clockwise. Return the index of the starting station that lets you complete the circle, or -1 if none does. If an answer exists, it is unique.",
   "signature": "canCompleteCircuit(gas: list of integers, cost: list of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "canCompleteCircuit",
+    "params": [
+      {
+        "name": "gas",
+        "type": "int[]"
+      },
+      {
+        "name": "cost",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= gas.length == cost.length <= 10^5",
     "0 <= gas[i], cost[i] <= 10^4",

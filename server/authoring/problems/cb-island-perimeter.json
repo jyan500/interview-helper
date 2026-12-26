@@ -3,6 +3,17 @@
   "title": "Island Shoreline Length",
   "text": "grid is a rectangle of cells where 1 is land and 0 is water. The land cells form one island: every land cell can reach every other through land cells that are up, down, left or right of each other. Each cell is a 1 by 1 square. Return the island's perimeter: the number of cell sides with land on one side and water or the edge of the grid on the other. In the pictures, # is land and . is water.",
   "signature": "islandPerimeter(grid: list of lists of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "islandPerimeter",
+    "params": [
+      {
+        "name": "grid",
+        "type": "int[][]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= rows, columns <= 100",
     "grid[r][c] is 0 or 1",

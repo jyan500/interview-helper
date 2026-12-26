@@ -3,6 +3,17 @@
   "title": "Whole-Number Square Root",
   "text": "Given a non-negative integer x, return the square root of x rounded down to a whole number. Do not use a built-in square root or power function.",
   "signature": "floorSqrt(x: integer) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "floorSqrt",
+    "params": [
+      {
+        "name": "x",
+        "type": "int"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "0 <= x <= 2^31 - 1"
   ],

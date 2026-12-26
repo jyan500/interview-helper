@@ -3,6 +3,17 @@
   "title": "Longest Run of Distinct Characters",
   "text": "Given a string s, return the length of the longest substring (a contiguous run of characters) in which no character appears more than once.",
   "signature": "longestDistinctRun(s: string) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "longestDistinctRun",
+    "params": [
+      {
+        "name": "s",
+        "type": "string"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "0 <= s.length <= 5 * 10^4",
     "s contains English letters, digits, symbols and spaces"

@@ -3,6 +3,17 @@
   "title": "Palindrome After Cleanup",
   "text": "Given a string s, convert every uppercase letter to lowercase and remove every character that is not a letter or a digit. Return true if what remains reads the same forward and backward, and false otherwise.",
   "signature": "isCleanPalindrome(s: string) -> boolean",
+  "harness": {
+    "kind": "function",
+    "name": "isCleanPalindrome",
+    "params": [
+      {
+        "name": "s",
+        "type": "string"
+      }
+    ],
+    "returns": "bool"
+  },
   "constraints": [
     "1 <= s.length <= 2 * 10^5",
     "s contains only printable ASCII characters"

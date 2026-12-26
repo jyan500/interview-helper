@@ -3,6 +3,43 @@
   "title": "Design a Set of Integers",
   "text": "Design a class IntegerSet that stores a set of integers without using a built-in hash set or hash map. IntegerSet() creates an empty set. add(key) inserts key (no effect if it is already there). remove(key) deletes key (no effect if it is missing). contains(key) returns true if key is in the set, and false otherwise.",
   "signature": "class IntegerSet { IntegerSet(); add(key: integer); remove(key: integer); contains(key: integer) -> boolean }",
+  "harness": {
+    "kind": "class",
+    "name": "IntegerSet",
+    "constructor": [],
+    "methods": [
+      {
+        "name": "add",
+        "params": [
+          {
+            "name": "key",
+            "type": "int"
+          }
+        ],
+        "returns": "void"
+      },
+      {
+        "name": "remove",
+        "params": [
+          {
+            "name": "key",
+            "type": "int"
+          }
+        ],
+        "returns": "void"
+      },
+      {
+        "name": "contains",
+        "params": [
+          {
+            "name": "key",
+            "type": "int"
+          }
+        ],
+        "returns": "bool"
+      }
+    ]
+  },
   "constraints": [
     "The examples list the calls in order as operations, with each call's arguments in arguments; the first operation creates the object, and the result lists every call's return value, null when it returns nothing",
     "0 <= key <= 10^6",

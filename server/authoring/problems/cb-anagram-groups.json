@@ -3,6 +3,17 @@
   "title": "Group Rearranged Words",
   "text": "Given a list of strings, group together the strings that are rearrangements of each other (they use the same letters, each the same number of times). Return the groups in any order, with the strings inside each group in any order.",
   "signature": "groupRearrangements(words: list of strings) -> list of lists of strings",
+  "harness": {
+    "kind": "function",
+    "name": "groupRearrangements",
+    "params": [
+      {
+        "name": "words",
+        "type": "string[]"
+      }
+    ],
+    "returns": "string[][]"
+  },
   "constraints": [
     "1 <= words.length <= 10^4",
     "0 <= words[i].length <= 100",

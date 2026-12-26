@@ -3,6 +3,42 @@
   "title": "Least Frequently Used Cache",
   "text": "Design a class LFUCache with a fixed capacity. LFUCache(capacity) creates an empty cache. get(key) returns the value for key, or -1 if it isn't stored. put(key, value) stores or updates the value; if adding a new key makes the cache hold more than capacity keys, it first removes the key used least often, and among keys used equally often, the one used least recently. Each get or put of a key counts as one use. Both operations must take O(1) average time.",
   "signature": "class LFUCache { LFUCache(capacity: integer); get(key: integer) -> integer; put(key: integer, value: integer) }",
+  "harness": {
+    "kind": "class",
+    "name": "LFUCache",
+    "constructor": [
+      {
+        "name": "capacity",
+        "type": "int"
+      }
+    ],
+    "methods": [
+      {
+        "name": "get",
+        "params": [
+          {
+            "name": "key",
+            "type": "int"
+          }
+        ],
+        "returns": "int"
+      },
+      {
+        "name": "put",
+        "params": [
+          {
+            "name": "key",
+            "type": "int"
+          },
+          {
+            "name": "value",
+            "type": "int"
+          }
+        ],
+        "returns": "void"
+      }
+    ]
+  },
   "constraints": [
     "The examples list the calls in order as operations, with each call's arguments in arguments; the first operation creates the object, and the result lists every call's return value, null when it returns nothing",
     "1 <= capacity <= 10^4",

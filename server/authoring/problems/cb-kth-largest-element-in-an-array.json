@@ -3,6 +3,21 @@
   "title": "K-th Largest Value",
   "text": "Given a list nums and an integer k, return the k-th largest value in sorted order, counting repeated values separately (in 5, 5, 4 the 2nd largest is 5). Try to do better than sorting the whole list.",
   "signature": "kthLargest(nums: list of integers, k: integer) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "kthLargest",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      },
+      {
+        "name": "k",
+        "type": "int"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= k <= nums.length <= 10^5",
     "-10^4 <= nums[i] <= 10^4"

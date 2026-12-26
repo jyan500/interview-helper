@@ -3,6 +3,17 @@
   "title": "Non-Adjacent Rewards",
   "text": "A row of tasks pays nums[i] for task i. You may take any set of tasks, but never two that are next to each other in the row. Return the largest total you can earn.",
   "signature": "maxReward(nums: list of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "maxReward",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= nums.length <= 100",
     "0 <= nums[i] <= 400"

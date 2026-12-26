@@ -3,6 +3,21 @@
   "title": "Rotate a List",
   "text": "Given a list nums and a non-negative integer k, rotate the list to the right by k steps in place (each step moves the last value to the front), using O(1) extra memory, and return it.",
   "signature": "rotate(nums: list of integers, k: integer) -> list of integers",
+  "harness": {
+    "kind": "function",
+    "name": "rotate",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      },
+      {
+        "name": "k",
+        "type": "int"
+      }
+    ],
+    "returns": "int[]"
+  },
   "constraints": [
     "1 <= nums.length <= 10^5",
     "-2^31 <= nums[i] <= 2^31 - 1",

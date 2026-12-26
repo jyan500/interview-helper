@@ -3,6 +3,17 @@
   "title": "Any Repeated Value",
   "text": "Given a list of integers nums, return true if any value appears at least twice, and false if every value is different.",
   "signature": "hasDuplicate(nums: list of integers) -> boolean",
+  "harness": {
+    "kind": "function",
+    "name": "hasDuplicate",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returns": "bool"
+  },
   "constraints": [
     "1 <= nums.length <= 10^5",
     "-10^9 <= nums[i] <= 10^9"

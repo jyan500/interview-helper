@@ -3,6 +3,17 @@
   "title": "Split So Letters Don't Repeat Across Parts",
   "text": "Given a string s, split it into as many parts as possible so that each letter appears in at most one part. Return the sizes of the parts, in order.",
   "signature": "partitionLabels(s: string) -> list of integers",
+  "harness": {
+    "kind": "function",
+    "name": "partitionLabels",
+    "params": [
+      {
+        "name": "s",
+        "type": "string"
+      }
+    ],
+    "returns": "int[]"
+  },
   "constraints": [
     "1 <= s.length <= 500",
     "s contains only lowercase English letters"

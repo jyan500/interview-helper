@@ -3,6 +3,17 @@
   "title": "Sum of Subset XOR Totals",
   "text": "A subset's XOR total is the bitwise XOR of its values, or 0 for the empty subset. Given a list nums, return the sum of the XOR totals of all its subsets. Subsets are chosen by position, so equal values at different positions make different subsets.",
   "signature": "subsetXorSum(nums: list of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "subsetXorSum",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= nums.length <= 12",
     "1 <= nums[i] <= 20"

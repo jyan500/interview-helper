@@ -3,6 +3,17 @@
   "title": "Crossing a Flooding Grid",
   "text": "grid is an n by n grid holding each number from 0 to n^2 - 1 exactly once, as the height of each cell. At time t the water everywhere is t deep, and you can move instantly between two cells directly up, down, left or right of each other when both heights are at most t. Starting in the top-left cell, return the smallest time t at which you can reach the bottom-right cell.",
   "signature": "earliestCrossing(grid: list of lists of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "earliestCrossing",
+    "params": [
+      {
+        "name": "grid",
+        "type": "int[][]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= n <= 50",
     "grid holds each integer from 0 to n^2 - 1 exactly once"

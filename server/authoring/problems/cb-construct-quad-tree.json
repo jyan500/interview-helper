@@ -3,6 +3,17 @@
   "title": "Build a Quad Tree",
   "text": "grid is an n by n grid of 0s and 1s, where n is a power of 2. Build its quad tree: if every cell of a square region has the same value, that region is a leaf holding the value; otherwise it is split into four equal quarters, each built the same way. Write a leaf as its value (0 or 1) and a split region as a list of its four quarters in the order top-left, top-right, bottom-left, bottom-right. Return the tree for the whole grid.",
   "signature": "construct(grid: list of lists of integers) -> quad tree (0, 1, or a list of four quad trees)",
+  "harness": {
+    "kind": "function",
+    "name": "construct",
+    "params": [
+      {
+        "name": "grid",
+        "type": "int[][]"
+      }
+    ],
+    "returns": "QuadNode"
+  },
   "constraints": [
     "n is 1, 2, 4, 8, 16, 32 or 64",
     "grid[r][c] is 0 or 1"

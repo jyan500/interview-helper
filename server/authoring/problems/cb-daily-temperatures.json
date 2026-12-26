@@ -3,6 +3,17 @@
   "title": "Days Until a Warmer Day",
   "text": "temperatures[i] is the temperature on day i. Return a list where position i holds the number of days after day i until a strictly warmer temperature, or 0 if no later day is warmer.",
   "signature": "daysUntilWarmer(temperatures: list of integers) -> list of integers",
+  "harness": {
+    "kind": "function",
+    "name": "daysUntilWarmer",
+    "params": [
+      {
+        "name": "temperatures",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int[]"
+  },
   "constraints": [
     "1 <= temperatures.length <= 10^5",
     "30 <= temperatures[i] <= 100"

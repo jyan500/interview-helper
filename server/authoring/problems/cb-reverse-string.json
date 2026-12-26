@@ -3,6 +3,17 @@
   "title": "Reverse Characters in Place",
   "text": "Given a list of characters, reverse it in place using O(1) extra memory, and return the list.",
   "signature": "reverseCharacters(characters: list of characters) -> list of characters",
+  "harness": {
+    "kind": "function",
+    "name": "reverseCharacters",
+    "params": [
+      {
+        "name": "characters",
+        "type": "char[]"
+      }
+    ],
+    "returns": "char[]"
+  },
   "constraints": [
     "1 <= characters.length <= 10^5",
     "Each character is a printable ASCII character"

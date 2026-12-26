@@ -3,6 +3,38 @@
   "title": "Stack That Knows Its Minimum",
   "text": "Design a class MinStack. MinStack() creates an empty stack. push(val) adds val on top. pop() removes the top value. top() returns the top value. getMin() returns the smallest value in the stack. Every operation must take O(1) time.",
   "signature": "class MinStack { MinStack(); push(val: integer); pop(); top() -> integer; getMin() -> integer }",
+  "harness": {
+    "kind": "class",
+    "name": "MinStack",
+    "constructor": [],
+    "methods": [
+      {
+        "name": "push",
+        "params": [
+          {
+            "name": "val",
+            "type": "int"
+          }
+        ],
+        "returns": "void"
+      },
+      {
+        "name": "pop",
+        "params": [],
+        "returns": "void"
+      },
+      {
+        "name": "top",
+        "params": [],
+        "returns": "int"
+      },
+      {
+        "name": "getMin",
+        "params": [],
+        "returns": "int"
+      }
+    ]
+  },
   "constraints": [
     "The examples list the calls in order as operations, with each call's arguments in arguments; the first operation creates the object, and the result lists every call's return value, null when it returns nothing",
     "-2^31 <= val <= 2^31 - 1",

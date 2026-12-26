@@ -3,6 +3,21 @@
   "title": "Order to Take Every Course",
   "text": "There are n courses labeled 0 to n - 1. Each pair [a, b] in prerequisites means course b must be taken before course a. Return an order in which all courses can be taken, or an empty list if that's impossible. Any order that respects every prerequisite is accepted.",
   "signature": "findOrder(n: integer, prerequisites: list of pairs of integers [a, b]) -> list of integers",
+  "harness": {
+    "kind": "function",
+    "name": "findOrder",
+    "params": [
+      {
+        "name": "n",
+        "type": "int"
+      },
+      {
+        "name": "prerequisites",
+        "type": "int[][]"
+      }
+    ],
+    "returns": "int[]"
+  },
   "constraints": [
     "1 <= n <= 2000",
     "0 <= prerequisites.length <= n(n - 1)",

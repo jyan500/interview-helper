@@ -3,6 +3,17 @@
   "title": "All Subsets Without Repeats",
   "text": "Given a list nums that may contain repeated values, return every distinct subset (subsets with the same values count as the same), including the empty subset. Return them in any order, with the values inside each in any order.",
   "signature": "subsetsWithDup(nums: list of integers) -> list of lists of integers",
+  "harness": {
+    "kind": "function",
+    "name": "subsetsWithDup",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int[][]"
+  },
   "constraints": [
     "1 <= nums.length <= 10",
     "-10 <= nums[i] <= 10"

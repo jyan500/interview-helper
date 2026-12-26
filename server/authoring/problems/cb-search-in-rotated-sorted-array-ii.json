@@ -3,6 +3,21 @@
   "title": "Search a Rotated List With Repeats",
   "text": "nums was sorted in non-decreasing order (values may repeat), then rotated: some number of elements from its start (possibly none) were moved, in order, to its end. Given a target, return true if it is in nums, and false otherwise, searching as efficiently as you can.",
   "signature": "searchRotatedRepeats(nums: list of integers, target: integer) -> boolean",
+  "harness": {
+    "kind": "function",
+    "name": "searchRotatedRepeats",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      },
+      {
+        "name": "target",
+        "type": "int"
+      }
+    ],
+    "returns": "bool"
+  },
   "constraints": [
     "1 <= nums.length <= 5000",
     "-10^4 <= nums[i], target <= 10^4",

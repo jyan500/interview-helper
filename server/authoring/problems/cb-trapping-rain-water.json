@@ -6,6 +6,17 @@
   "source_name": "Trapping Rain Water",
   "text": "Each value in heights is the height of a wall of width 1, standing side by side. Return the total units of water held after it rains. The water level at each position is the lower of the tallest wall at or to its left and the tallest wall at or to its right. In the pictures, # is wall and ~~ represents one unit of water.",
   "signature": "trappedWater(heights: list of non-negative integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "trappedWater",
+    "params": [
+      {
+        "name": "heights",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= heights.length <= 2 * 10^4",
     "0 <= heights[i] <= 10^5"

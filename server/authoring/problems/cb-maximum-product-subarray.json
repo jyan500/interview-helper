@@ -3,6 +3,17 @@
   "title": "Largest Subarray Product",
   "text": "Given a list of integers nums, return the largest product of any contiguous, non-empty subarray.",
   "signature": "maxProduct(nums: list of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "maxProduct",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= nums.length <= 2 * 10^4",
     "-10 <= nums[i] <= 10",

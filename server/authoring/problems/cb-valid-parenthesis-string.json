@@ -3,6 +3,17 @@
   "title": "Brackets With Wildcards",
   "text": "s contains '(', ')' and '*'. Each '*' can stand for '(', for ')', or for nothing. Return true if some choice for the stars makes s a valid bracket string (every '(' closed by a later ')', and every ')' closing an earlier '('), and false otherwise.",
   "signature": "checkValidString(s: string) -> boolean",
+  "harness": {
+    "kind": "function",
+    "name": "checkValidString",
+    "params": [
+      {
+        "name": "s",
+        "type": "string"
+      }
+    ],
+    "returns": "bool"
+  },
   "constraints": [
     "1 <= s.length <= 100",
     "s contains only '(', ')' and '*'"

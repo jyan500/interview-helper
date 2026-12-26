@@ -3,6 +3,21 @@
   "title": "Critical Edges of a Minimum Spanning Tree",
   "text": "A connected weighted undirected graph has n nodes labeled 0 to n - 1, and edges[i] = [a, b, weight]. A minimum spanning tree connects every node with the smallest total weight. An edge is critical if removing it from the graph makes the minimum total weight larger (or disconnects the graph). An edge is pseudo-critical if it is in at least one minimum spanning tree but is not critical. Return [critical edge indices, pseudo-critical edge indices], each list sorted in increasing order.",
   "signature": "findCriticalAndPseudoCriticalEdges(n: integer, edges: list of triples [a, b, weight]) -> pair of lists of integers",
+  "harness": {
+    "kind": "function",
+    "name": "findCriticalAndPseudoCriticalEdges",
+    "params": [
+      {
+        "name": "n",
+        "type": "int"
+      },
+      {
+        "name": "edges",
+        "type": "int[][]"
+      }
+    ],
+    "returns": "int[][]"
+  },
   "constraints": [
     "2 <= n <= 100",
     "1 <= edges.length <= 200",

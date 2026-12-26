@@ -3,6 +3,21 @@
   "title": "Rearrangement Inside a String",
   "text": "Given strings s1 and s2, return true if some contiguous substring of s2 is a rearrangement of s1 (it has the same letters as s1, each the same number of times), and false otherwise.",
   "signature": "containsRearrangement(s1: string, s2: string) -> boolean",
+  "harness": {
+    "kind": "function",
+    "name": "containsRearrangement",
+    "params": [
+      {
+        "name": "s1",
+        "type": "string"
+      },
+      {
+        "name": "s2",
+        "type": "string"
+      }
+    ],
+    "returns": "bool"
+  },
   "constraints": [
     "1 <= s1.length, s2.length <= 10^4",
     "s1 and s2 contain only lowercase English letters"

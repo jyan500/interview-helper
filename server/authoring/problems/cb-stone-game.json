@@ -3,6 +3,17 @@
   "title": "Taking Piles From Either End",
   "text": "An even number of piles of stones stand in a row, piles[i] stones in pile i, and the total is odd. Alice and Bob take turns, Alice first; on each turn a player takes a whole pile from either end of the row. When no piles remain, the player with more stones wins. Assuming both play as well as possible, return true if Alice wins.",
   "signature": "aliceWins(piles: list of integers) -> boolean",
+  "harness": {
+    "kind": "function",
+    "name": "aliceWins",
+    "params": [
+      {
+        "name": "piles",
+        "type": "int[]"
+      }
+    ],
+    "returns": "bool"
+  },
   "constraints": [
     "2 <= piles.length <= 500, and piles.length is even",
     "1 <= piles[i] <= 500",

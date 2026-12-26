@@ -3,6 +3,17 @@
   "title": "Transpose a Matrix",
   "text": "Given a matrix, return its transpose: the value at row r, column c moves to row c, column r, so rows become columns.",
   "signature": "transpose(matrix: list of lists of integers) -> list of lists of integers",
+  "harness": {
+    "kind": "function",
+    "name": "transpose",
+    "params": [
+      {
+        "name": "matrix",
+        "type": "int[][]"
+      }
+    ],
+    "returns": "int[][]"
+  },
   "constraints": [
     "1 <= rows, columns <= 1000",
     "1 <= rows x columns <= 10^5",

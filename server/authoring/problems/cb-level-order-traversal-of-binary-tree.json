@@ -3,6 +3,17 @@
   "title": "Tree Values by Level",
   "text": "Given the root of a binary tree, return its values level by level: a list per level, from the root's level down, with each level's values from left to right. Return an empty list for an empty tree.",
   "signature": "levelOrder(root: root node of a binary tree) -> list of lists of integers",
+  "harness": {
+    "kind": "function",
+    "name": "levelOrder",
+    "params": [
+      {
+        "name": "root",
+        "type": "TreeNode"
+      }
+    ],
+    "returns": "int[][]"
+  },
   "constraints": [
     "The examples write the tree in level order, with null for a missing child",
     "The tree has between 0 and 2000 nodes",

@@ -3,6 +3,17 @@
   "title": "Largest Path Sum in a Tree",
   "text": "A path in a binary tree is a sequence of at least one node where each pair of neighboring nodes is connected by an edge, and no node appears twice. The path does not have to pass through the root. Given the root of a binary tree, return the largest sum of node values on any path.",
   "signature": "maxPathSum(root: root node of a binary tree) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "maxPathSum",
+    "params": [
+      {
+        "name": "root",
+        "type": "TreeNode"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "The examples write the tree in level order, with null for a missing child",
     "The tree has between 1 and 3 * 10^4 nodes",

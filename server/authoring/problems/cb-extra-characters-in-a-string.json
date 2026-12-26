@@ -3,6 +3,21 @@
   "title": "Fewest Leftover Characters",
   "text": "Given a string s and a list of dictionary words, cover parts of s with non-overlapping substrings that are dictionary words. Characters not covered are left over. Return the smallest possible number of leftover characters.",
   "signature": "fewestLeftover(s: string, words: list of strings) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "fewestLeftover",
+    "params": [
+      {
+        "name": "s",
+        "type": "string"
+      },
+      {
+        "name": "words",
+        "type": "string[]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= s.length <= 50",
     "1 <= words.length <= 50",

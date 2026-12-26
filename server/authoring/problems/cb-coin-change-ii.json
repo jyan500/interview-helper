@@ -3,6 +3,21 @@
   "title": "Ways to Make an Amount",
   "text": "Given coin values and an amount, return the number of different combinations of coins that add up to the amount, using as many coins of each value as you like. Combinations are counted regardless of order (1 + 2 and 2 + 1 are the same). An amount of 0 has exactly one combination: no coins.",
   "signature": "countCombinations(amount: integer, coins: list of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "countCombinations",
+    "params": [
+      {
+        "name": "amount",
+        "type": "int"
+      },
+      {
+        "name": "coins",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "0 <= amount <= 5000",
     "1 <= coins.length <= 300",

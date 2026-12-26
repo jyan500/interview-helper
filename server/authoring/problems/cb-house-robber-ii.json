@@ -3,6 +3,17 @@
   "title": "Non-Adjacent Rewards in a Circle",
   "text": "Tasks are arranged in a circle, so the first and last are next to each other, and task i pays nums[i]. You may take any set of tasks, but never two that are next to each other. Return the largest total.",
   "signature": "maxCircleReward(nums: list of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "maxCircleReward",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= nums.length <= 100",
     "0 <= nums[i] <= 1000"

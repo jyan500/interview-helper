@@ -3,6 +3,17 @@
   "title": "Roman Numeral Value",
   "text": "Given a Roman numeral, return its value. The symbols are I = 1, V = 5, X = 10, L = 50, C = 100, D = 500 and M = 1000. Symbols are written from largest to smallest and added together, except that a smaller symbol written directly before a larger one is subtracted from it. Only six such pairs are used: IV = 4, IX = 9, XL = 40, XC = 90, CD = 400 and CM = 900.",
   "signature": "romanToInteger(numeral: string) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "romanToInteger",
+    "params": [
+      {
+        "name": "numeral",
+        "type": "string"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= numeral.length <= 15",
     "numeral is a valid Roman numeral for a value from 1 to 3999"

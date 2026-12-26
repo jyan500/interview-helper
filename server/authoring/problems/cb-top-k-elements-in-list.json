@@ -3,6 +3,21 @@
   "title": "K Most Frequent Values",
   "text": "Given a list nums and an integer k, return the k values that appear most often, in any order. The input guarantees the answer is unique (no tie decides which values make the cut).",
   "signature": "topKFrequent(nums: list of integers, k: integer) -> list of integers",
+  "harness": {
+    "kind": "function",
+    "name": "topKFrequent",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      },
+      {
+        "name": "k",
+        "type": "int"
+      }
+    ],
+    "returns": "int[]"
+  },
   "constraints": [
     "1 <= nums.length <= 10^5",
     "-10^4 <= nums[i] <= 10^4",

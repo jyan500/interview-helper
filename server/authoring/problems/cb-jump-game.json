@@ -3,6 +3,17 @@
   "title": "Reach the Last Position",
   "text": "You start at index 0 of a list nums. From index i you may jump forward any number of positions from 0 up to nums[i]. Return true if you can reach the last index, and false otherwise.",
   "signature": "canReachEnd(nums: list of integers) -> boolean",
+  "harness": {
+    "kind": "function",
+    "name": "canReachEnd",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returns": "bool"
+  },
   "constraints": [
     "1 <= nums.length <= 10^4",
     "0 <= nums[i] <= 10^5"

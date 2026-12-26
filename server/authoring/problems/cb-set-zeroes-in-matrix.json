@@ -3,6 +3,17 @@
   "title": "Zero Out Rows and Columns",
   "text": "Given a matrix, wherever a value is 0, set its entire row and column to 0. Do it in place using O(1) extra memory, and return the matrix. Only zeros present at the start count: zeros you write don't spread further.",
   "signature": "setZeroes(matrix: list of lists of integers) -> list of lists of integers",
+  "harness": {
+    "kind": "function",
+    "name": "setZeroes",
+    "params": [
+      {
+        "name": "matrix",
+        "type": "int[][]"
+      }
+    ],
+    "returns": "int[][]"
+  },
   "constraints": [
     "1 <= rows, columns <= 200",
     "-2^31 <= matrix[r][c] <= 2^31 - 1"

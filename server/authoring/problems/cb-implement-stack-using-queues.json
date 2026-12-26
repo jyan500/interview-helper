@@ -3,6 +3,38 @@
   "title": "Stack Built From Queues",
   "text": "Design a class QueueStack that behaves like a stack (last in, first out), using only queues internally, and only these queue operations: add to the back, remove from the front, look at the front, size, and is-empty. QueueStack() creates an empty stack. push(x) adds x on top. pop() removes and returns the top value. top() returns the top value without removing it. empty() returns true if the stack has no values.",
   "signature": "class QueueStack { QueueStack(); push(x: integer); pop() -> integer; top() -> integer; empty() -> boolean }",
+  "harness": {
+    "kind": "class",
+    "name": "QueueStack",
+    "constructor": [],
+    "methods": [
+      {
+        "name": "push",
+        "params": [
+          {
+            "name": "x",
+            "type": "int"
+          }
+        ],
+        "returns": "void"
+      },
+      {
+        "name": "pop",
+        "params": [],
+        "returns": "int"
+      },
+      {
+        "name": "top",
+        "params": [],
+        "returns": "int"
+      },
+      {
+        "name": "empty",
+        "params": [],
+        "returns": "bool"
+      }
+    ]
+  },
   "constraints": [
     "The examples list the calls in order as operations, with each call's arguments in arguments; the first operation creates the object, and the result lists every call's return value, null when it returns nothing",
     "1 <= x <= 9",

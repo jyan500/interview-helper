@@ -3,6 +3,42 @@
   "title": "Least Recently Used Cache",
   "text": "Design a class LRUCache with a fixed capacity. LRUCache(capacity) creates an empty cache. get(key) returns the value for key, or -1 if it isn't stored. put(key, value) stores or updates the value; if this makes the cache hold more than capacity keys, it removes the least recently used key. Both get and put count as using a key. Both operations must take O(1) average time.",
   "signature": "class LRUCache { LRUCache(capacity: integer); get(key: integer) -> integer; put(key: integer, value: integer) }",
+  "harness": {
+    "kind": "class",
+    "name": "LRUCache",
+    "constructor": [
+      {
+        "name": "capacity",
+        "type": "int"
+      }
+    ],
+    "methods": [
+      {
+        "name": "get",
+        "params": [
+          {
+            "name": "key",
+            "type": "int"
+          }
+        ],
+        "returns": "int"
+      },
+      {
+        "name": "put",
+        "params": [
+          {
+            "name": "key",
+            "type": "int"
+          },
+          {
+            "name": "value",
+            "type": "int"
+          }
+        ],
+        "returns": "void"
+      }
+    ]
+  },
   "constraints": [
     "The examples list the calls in order as operations, with each call's arguments in arguments; the first operation creates the object, and the result lists every call's return value, null when it returns nothing",
     "1 <= capacity <= 3000",

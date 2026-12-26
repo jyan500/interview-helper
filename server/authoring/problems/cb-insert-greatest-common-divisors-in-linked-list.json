@@ -3,6 +3,17 @@
   "title": "Insert GCDs Between List Nodes",
   "text": "Given the head of a linked list of positive integers, insert between every two neighboring nodes a new node holding their greatest common divisor, and return the head.",
   "signature": "insertGcds(head: head node of a linked list) -> head node of the list",
+  "harness": {
+    "kind": "function",
+    "name": "insertGcds",
+    "params": [
+      {
+        "name": "head",
+        "type": "ListNode"
+      }
+    ],
+    "returns": "ListNode"
+  },
   "constraints": [
     "The examples write a linked list as its values from head to tail",
     "The list has between 1 and 5000 nodes",

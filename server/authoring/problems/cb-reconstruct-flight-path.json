@@ -3,6 +3,17 @@
   "title": "Reconstruct an Itinerary",
   "text": "tickets lists flights as [from, to] airport codes (three capital letters). Starting at \"JFK\", build an itinerary that uses every ticket exactly once. At least one such itinerary exists. If several do, return the one that comes first alphabetically when compared airport by airport. Return the list of airports visited in order.",
   "signature": "findItinerary(tickets: list of pairs of strings) -> list of strings",
+  "harness": {
+    "kind": "function",
+    "name": "findItinerary",
+    "params": [
+      {
+        "name": "tickets",
+        "type": "string[][]"
+      }
+    ],
+    "returns": "string[]"
+  },
   "constraints": [
     "1 <= tickets.length <= 300",
     "Every code is three capital letters",

@@ -3,6 +3,21 @@
   "title": "Reverse a List in Groups of k",
   "text": "Given the head of a linked list and an integer k, reverse the nodes in each consecutive group of k, starting from the head. If fewer than k nodes remain at the end, leave them as they are. Change the links, not the values, and return the head.",
   "signature": "reverseKGroup(head: head node of a linked list, k: integer) -> head node of the list",
+  "harness": {
+    "kind": "function",
+    "name": "reverseKGroup",
+    "params": [
+      {
+        "name": "head",
+        "type": "ListNode"
+      },
+      {
+        "name": "k",
+        "type": "int"
+      }
+    ],
+    "returns": "ListNode"
+  },
   "constraints": [
     "The examples write a linked list as its values from head to tail",
     "1 <= k <= the number of nodes <= 5000",

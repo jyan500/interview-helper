@@ -3,6 +3,17 @@
   "title": "Longest Increasing Subsequence",
   "text": "Given a list of integers nums, return the length of its longest strictly increasing subsequence. A subsequence keeps the original order but may skip values.",
   "signature": "lengthOfLIS(nums: list of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "lengthOfLIS",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= nums.length <= 2500",
     "-10^4 <= nums[i] <= 10^4"

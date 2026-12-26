@@ -3,6 +3,53 @@
   "title": "Design a Circular Queue",
   "text": "Design a fixed-size queue class CircularQueue. CircularQueue(k) creates an empty queue holding at most k values. enQueue(value) adds value at the back and returns true, or returns false if the queue is full. deQueue() removes the front value and returns true, or returns false if the queue is empty. Front() and Rear() return the front and back values, or -1 if the queue is empty. isEmpty() and isFull() return booleans.",
   "signature": "class CircularQueue { CircularQueue(k: integer); enQueue(value: integer) -> boolean; deQueue() -> boolean; Front() -> integer; Rear() -> integer; isEmpty() -> boolean; isFull() -> boolean }",
+  "harness": {
+    "kind": "class",
+    "name": "CircularQueue",
+    "constructor": [
+      {
+        "name": "k",
+        "type": "int"
+      }
+    ],
+    "methods": [
+      {
+        "name": "enQueue",
+        "params": [
+          {
+            "name": "value",
+            "type": "int"
+          }
+        ],
+        "returns": "bool"
+      },
+      {
+        "name": "deQueue",
+        "params": [],
+        "returns": "bool"
+      },
+      {
+        "name": "Front",
+        "params": [],
+        "returns": "int"
+      },
+      {
+        "name": "Rear",
+        "params": [],
+        "returns": "int"
+      },
+      {
+        "name": "isEmpty",
+        "params": [],
+        "returns": "bool"
+      },
+      {
+        "name": "isFull",
+        "params": [],
+        "returns": "bool"
+      }
+    ]
+  },
   "constraints": [
     "The examples list the calls in order as operations, with each call's arguments in arguments; the first operation creates the object, and the result lists every call's return value, null when it returns nothing",
     "1 <= k <= 1000",

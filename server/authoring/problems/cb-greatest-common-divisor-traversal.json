@@ -3,6 +3,17 @@
   "title": "Moving by Common Divisors",
   "text": "Given a list of positive integers nums, you may move between positions i and j when the greatest common divisor of nums[i] and nums[j] is greater than 1. Return true if, for every pair of positions, you can get from one to the other in some number of moves, and false otherwise.",
   "signature": "canTraverseAllPairs(nums: list of integers) -> boolean",
+  "harness": {
+    "kind": "function",
+    "name": "canTraverseAllPairs",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returns": "bool"
+  },
   "constraints": [
     "1 <= nums.length <= 10^5",
     "1 <= nums[i] <= 10^5"

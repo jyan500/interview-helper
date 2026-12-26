@@ -3,6 +3,17 @@
   "title": "Count Palindromic Substrings",
   "text": "Given a string s, return how many of its substrings read the same forward and backward. Substrings at different positions count separately, even if they are equal.",
   "signature": "countPalindromes(s: string) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "countPalindromes",
+    "params": [
+      {
+        "name": "s",
+        "type": "string"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= s.length <= 1000",
     "s contains only lowercase English letters"

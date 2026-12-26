@@ -3,6 +3,17 @@
   "title": "Fewest Jumps to the End",
   "text": "You start at index 0 of a list nums. From index i you may jump forward any number of positions from 1 up to nums[i]. The last index can always be reached. Return the fewest jumps needed to reach it.",
   "signature": "minJumps(nums: list of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "minJumps",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= nums.length <= 10^4",
     "0 <= nums[i] <= 1000",

@@ -3,6 +3,21 @@
   "title": "Multiply Numbers Given as Strings",
   "text": "Given two non-negative integers as decimal strings, return their product as a decimal string, without converting the inputs to built-in integers or using big-number libraries.",
   "signature": "multiply(num1: string, num2: string) -> string",
+  "harness": {
+    "kind": "function",
+    "name": "multiply",
+    "params": [
+      {
+        "name": "num1",
+        "type": "string"
+      },
+      {
+        "name": "num2",
+        "type": "string"
+      }
+    ],
+    "returns": "string"
+  },
   "constraints": [
     "1 <= num1.length, num2.length <= 200",
     "Both contain only digits",

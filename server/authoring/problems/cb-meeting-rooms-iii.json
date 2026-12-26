@@ -3,6 +3,21 @@
   "title": "Which Room Hosts the Most Meetings",
   "text": "There are n rooms numbered 0 to n - 1. meetings[i] = [start, end] is a meeting over the half-open time [start, end); all start times are different. Meetings are handled in order of start time: each takes the lowest-numbered free room. If no room is free, the meeting waits until a room frees up (the one that frees earliest, lowest number on ties) and then runs for its original length. Return the room that hosted the most meetings, the lowest-numbered one on ties.",
   "signature": "mostBooked(n: integer, meetings: list of pairs of integers [start, end]) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "mostBooked",
+    "params": [
+      {
+        "name": "n",
+        "type": "int"
+      },
+      {
+        "name": "meetings",
+        "type": "int[][]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= n <= 100",
     "1 <= meetings.length <= 10^5",

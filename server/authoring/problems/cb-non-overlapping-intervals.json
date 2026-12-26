@@ -3,6 +3,17 @@
   "title": "Fewest Intervals to Remove",
   "text": "Given a list of intervals [start, end], return the fewest intervals to remove so that no two of the remaining intervals overlap. Intervals that only touch, like [1, 2] and [2, 3], do not overlap.",
   "signature": "eraseOverlapIntervals(intervals: list of pairs of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "eraseOverlapIntervals",
+    "params": [
+      {
+        "name": "intervals",
+        "type": "int[][]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= intervals.length <= 10^5",
     "-5 * 10^4 <= start < end <= 5 * 10^4"

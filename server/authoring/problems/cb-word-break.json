@@ -3,6 +3,21 @@
   "title": "Split Into Dictionary Words",
   "text": "Given a string s and a list of dictionary words, return true if s can be split into a sequence of one or more dictionary words with nothing left over. A word may be used more than once.",
   "signature": "canSplit(s: string, words: list of strings) -> boolean",
+  "harness": {
+    "kind": "function",
+    "name": "canSplit",
+    "params": [
+      {
+        "name": "s",
+        "type": "string"
+      },
+      {
+        "name": "words",
+        "type": "string[]"
+      }
+    ],
+    "returns": "bool"
+  },
   "constraints": [
     "1 <= s.length <= 300",
     "1 <= words.length <= 1000",

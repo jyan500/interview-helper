@@ -3,6 +3,65 @@
   "title": "Design a Simple Social Feed",
   "text": "Design a class Twitter. Twitter() starts empty. postTweet(userId, tweetId) posts a new tweet; every tweetId is unique, and later calls post newer tweets. getNewsFeed(userId) returns the ids of the 10 most recent tweets posted by the user or anyone they follow, newest first (fewer if there aren't 10). follow(followerId, followeeId) and unfollow(followerId, followeeId) start and stop following; following yourself or someone you already follow, or unfollowing someone you don't follow, changes nothing.",
   "signature": "class Twitter { Twitter(); postTweet(userId, tweetId: integers); getNewsFeed(userId: integer) -> list of integers; follow(followerId, followeeId: integers); unfollow(followerId, followeeId: integers) }",
+  "harness": {
+    "kind": "class",
+    "name": "Twitter",
+    "constructor": [],
+    "methods": [
+      {
+        "name": "postTweet",
+        "params": [
+          {
+            "name": "userId",
+            "type": "int"
+          },
+          {
+            "name": "tweetId",
+            "type": "int"
+          }
+        ],
+        "returns": "void"
+      },
+      {
+        "name": "getNewsFeed",
+        "params": [
+          {
+            "name": "userId",
+            "type": "int"
+          }
+        ],
+        "returns": "int[]"
+      },
+      {
+        "name": "follow",
+        "params": [
+          {
+            "name": "followerId",
+            "type": "int"
+          },
+          {
+            "name": "followeeId",
+            "type": "int"
+          }
+        ],
+        "returns": "void"
+      },
+      {
+        "name": "unfollow",
+        "params": [
+          {
+            "name": "followerId",
+            "type": "int"
+          },
+          {
+            "name": "followeeId",
+            "type": "int"
+          }
+        ],
+        "returns": "void"
+      }
+    ]
+  },
   "constraints": [
     "The examples list the calls in order as operations, with each call's arguments in arguments; the first operation creates the object, and the result lists every call's return value, null when it returns nothing",
     "1 <= userId, followerId, followeeId <= 500",

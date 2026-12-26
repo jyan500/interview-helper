@@ -3,6 +3,21 @@
   "title": "Remove the Nth Node From the End",
   "text": "Given the head of a singly linked list and an integer n, remove the n-th node counting from the end of the list (n = 1 is the last node), and return the head of the resulting list.",
   "signature": "removeFromEnd(head: head node of a singly linked list, n: integer) -> head node of the resulting list",
+  "harness": {
+    "kind": "function",
+    "name": "removeFromEnd",
+    "params": [
+      {
+        "name": "head",
+        "type": "ListNode"
+      },
+      {
+        "name": "n",
+        "type": "int"
+      }
+    ],
+    "returns": "ListNode"
+  },
   "constraints": [
     "The examples write a linked list as its values from head to tail",
     "The list has between 1 and 30 nodes",

@@ -3,6 +3,17 @@
   "title": "Largest Subarray Sum",
   "text": "Given a list of integers nums, return the largest sum of any contiguous, non-empty subarray.",
   "signature": "maxSubarraySum(nums: list of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "maxSubarraySum",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= nums.length <= 10^5",
     "-10^4 <= nums[i] <= 10^4"

@@ -3,6 +3,17 @@
   "title": "Distance to the Nearest Gate",
   "text": "In grid, -1 is a wall, 0 is a gate, and 2147483647 is an empty room. Fill every empty room with the number of steps to its nearest gate, moving up, down, left or right through rooms and gates but never through walls. A room that can't reach any gate keeps 2147483647. Return the grid. In the pictures, # is a wall, G a gate and . an empty room.",
   "signature": "fillDistances(grid: list of lists of integers) -> list of lists of integers",
+  "harness": {
+    "kind": "function",
+    "name": "fillDistances",
+    "params": [
+      {
+        "name": "grid",
+        "type": "int[][]"
+      }
+    ],
+    "returns": "int[][]"
+  },
   "constraints": [
     "1 <= rows, columns <= 100",
     "grid[r][c] is -1, 0 or 2147483647"

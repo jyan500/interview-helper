@@ -3,6 +3,17 @@
   "title": "Values Appearing Over a Third",
   "text": "Given a list nums of length n, return every value that appears more than n / 3 times, in any order. Try to use O(1) extra memory.",
   "signature": "majorityThird(nums: list of integers) -> list of integers",
+  "harness": {
+    "kind": "function",
+    "name": "majorityThird",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int[]"
+  },
   "constraints": [
     "1 <= nums.length <= 5 * 10^4",
     "-10^9 <= nums[i] <= 10^9"

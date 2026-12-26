@@ -3,6 +3,25 @@
   "title": "Reverse Part of a Linked List",
   "text": "Given the head of a singly linked list and positions left <= right (counting from 1), reverse the nodes from position left to position right, leave the rest in place, and return the head.",
   "signature": "reverseBetween(head: head node of a singly linked list, left: integer, right: integer) -> head node of the list",
+  "harness": {
+    "kind": "function",
+    "name": "reverseBetween",
+    "params": [
+      {
+        "name": "head",
+        "type": "ListNode"
+      },
+      {
+        "name": "left",
+        "type": "int"
+      },
+      {
+        "name": "right",
+        "type": "int"
+      }
+    ],
+    "returns": "ListNode"
+  },
   "constraints": [
     "The examples write a linked list as its values from head to tail",
     "The list has between 1 and 500 nodes",

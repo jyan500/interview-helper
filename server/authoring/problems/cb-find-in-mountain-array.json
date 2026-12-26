@@ -3,6 +3,21 @@
   "title": "Find a Value in a Mountain",
   "text": "A mountain array strictly increases to a single peak and then strictly decreases, with the peak not at either end. You can't read it directly: you may only call length() and get(index), and at most 100 calls to get. Return the smallest index whose value is target, or -1 if target isn't there.",
   "signature": "findInMountainArray(target: integer, mountain: mountain array, read through get(index) and length()) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "findInMountainArray",
+    "params": [
+      {
+        "name": "target",
+        "type": "int"
+      },
+      {
+        "name": "mountain",
+        "type": "MountainArray"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "The examples write the mountain array as a list so the answer can be checked; your function reads it only through get and length",
     "3 <= length <= 10^4",

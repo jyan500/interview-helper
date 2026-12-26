@@ -3,6 +3,17 @@
   "title": "Trading With a Cooldown",
   "text": "prices[i] is a stock's price on day i. You may make as many trades as you like, holding at most one share at a time, but after you sell you must wait one day before buying again (no buying the next day). Return the largest total profit.",
   "signature": "maxProfitCooldown(prices: list of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "maxProfitCooldown",
+    "params": [
+      {
+        "name": "prices",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= prices.length <= 5000",
     "0 <= prices[i] <= 1000"

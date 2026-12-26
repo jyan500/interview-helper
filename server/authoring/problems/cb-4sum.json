@@ -3,6 +3,21 @@
   "title": "Quadruplets Reaching a Target",
   "text": "Given a list nums and a target, return every distinct set of four values, taken from four different positions, that adds up to target. Quadruplets with the same values count as the same, so list each only once. Return them in any order, with the values inside each in any order.",
   "signature": "fourSum(nums: list of integers, target: integer) -> list of lists of four integers",
+  "harness": {
+    "kind": "function",
+    "name": "fourSum",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      },
+      {
+        "name": "target",
+        "type": "int"
+      }
+    ],
+    "returns": "int[][]"
+  },
   "constraints": [
     "1 <= nums.length <= 200",
     "-10^9 <= nums[i], target <= 10^9"

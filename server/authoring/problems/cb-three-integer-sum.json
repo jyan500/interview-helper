@@ -3,6 +3,17 @@
   "title": "Triplets Summing to Zero",
   "text": "Given a list of integers nums, return every distinct triplet of values taken from three different positions that adds up to 0. Triplets with the same values count as the same, so list each only once. Return the triplets in any order, with the values inside each in any order.",
   "signature": "zeroTriplets(nums: list of integers) -> list of lists of three integers",
+  "harness": {
+    "kind": "function",
+    "name": "zeroTriplets",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int[][]"
+  },
   "constraints": [
     "3 <= nums.length <= 3000",
     "-10^5 <= nums[i] <= 10^5"

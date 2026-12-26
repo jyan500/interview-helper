@@ -3,6 +3,21 @@
   "title": "Add Two Numbers Stored as Lists",
   "text": "Two non-negative integers are stored as linked lists with their digits in reverse order (the head is the ones digit). Given the two heads, return the head of a linked list holding their sum, also in reverse order. Neither number has leading zeros, except the number 0 itself.",
   "signature": "addNumbers(l1: head node of a linked list, l2: head node of a linked list) -> head node of the sum's list",
+  "harness": {
+    "kind": "function",
+    "name": "addNumbers",
+    "params": [
+      {
+        "name": "l1",
+        "type": "ListNode"
+      },
+      {
+        "name": "l2",
+        "type": "ListNode"
+      }
+    ],
+    "returns": "ListNode"
+  },
   "constraints": [
     "The examples write a linked list as its values from head to tail",
     "Each list has between 1 and 100 nodes",

@@ -3,6 +3,17 @@
   "title": "Rearrange So No Neighbors Match",
   "text": "Given a string s, rearrange its letters so that no two neighboring letters are the same, and return any such arrangement. Return an empty string if it's impossible.",
   "signature": "reorganizeString(s: string) -> string",
+  "harness": {
+    "kind": "function",
+    "name": "reorganizeString",
+    "params": [
+      {
+        "name": "s",
+        "type": "string"
+      }
+    ],
+    "returns": "string"
+  },
   "constraints": [
     "1 <= s.length <= 500",
     "s contains only lowercase English letters"

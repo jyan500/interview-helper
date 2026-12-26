@@ -3,6 +3,17 @@
   "title": "Tree Seen From the Right",
   "text": "Given the root of a binary tree, imagine standing to its right. Return the values of the nodes you can see, from top to bottom: on each level, the rightmost node.",
   "signature": "rightSideView(root: root node of a binary tree) -> list of integers",
+  "harness": {
+    "kind": "function",
+    "name": "rightSideView",
+    "params": [
+      {
+        "name": "root",
+        "type": "TreeNode"
+      }
+    ],
+    "returns": "int[]"
+  },
   "constraints": [
     "The examples write a tree in level order, with null for a missing child",
     "The tree has between 0 and 100 nodes",

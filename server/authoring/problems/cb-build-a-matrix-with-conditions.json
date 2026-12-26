@@ -3,6 +3,25 @@
   "title": "Build a Matrix From Ordering Rules",
   "text": "Build a k by k matrix that contains each number from 1 to k exactly once, with 0 in every other cell. Each [above, below] in rowConditions requires above to be in a strictly higher row than below, and each [left, right] in colConditions requires left to be in a strictly earlier column than right. Return any matrix that meets every condition, or an empty list if none exists.",
   "signature": "buildMatrix(k: integer, rowConditions: list of pairs, colConditions: list of pairs) -> k by k matrix of integers",
+  "harness": {
+    "kind": "function",
+    "name": "buildMatrix",
+    "params": [
+      {
+        "name": "k",
+        "type": "int"
+      },
+      {
+        "name": "rowConditions",
+        "type": "int[][]"
+      },
+      {
+        "name": "colConditions",
+        "type": "int[][]"
+      }
+    ],
+    "returns": "int[][]"
+  },
   "constraints": [
     "2 <= k <= 400",
     "1 <= rowConditions.length, colConditions.length <= 10^4",

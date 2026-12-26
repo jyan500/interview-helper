@@ -3,6 +3,17 @@
   "title": "Split Into Palindromes",
   "text": "Given a string s, return every way to split it into pieces (in order, covering the whole string) where each piece reads the same forward and backward. Return the splits in any order; each split lists its pieces in order.",
   "signature": "partition(s: string) -> list of lists of strings",
+  "harness": {
+    "kind": "function",
+    "name": "partition",
+    "params": [
+      {
+        "name": "s",
+        "type": "string"
+      }
+    ],
+    "returns": "string[][]"
+  },
   "constraints": [
     "1 <= s.length <= 16",
     "s contains only lowercase English letters"

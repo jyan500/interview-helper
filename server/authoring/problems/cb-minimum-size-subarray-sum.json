@@ -3,6 +3,21 @@
   "title": "Shortest Subarray Reaching a Sum",
   "text": "Given a list of positive integers nums and a target, return the length of the shortest contiguous subarray whose sum is at least target, or 0 if there is none.",
   "signature": "shortestReaching(target: integer, nums: list of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "shortestReaching",
+    "params": [
+      {
+        "name": "target",
+        "type": "int"
+      },
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= target <= 10^9",
     "1 <= nums.length <= 10^5",

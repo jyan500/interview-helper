@@ -3,6 +3,21 @@
   "title": "K Points Closest to the Origin",
   "text": "Given a list of points [x, y] and an integer k, return the k points closest to the origin (0, 0) by straight-line distance, in any order. The input guarantees the answer is unique.",
   "signature": "kClosestPoints(points: list of pairs of integers, k: integer) -> list of pairs of integers",
+  "harness": {
+    "kind": "function",
+    "name": "kClosestPoints",
+    "params": [
+      {
+        "name": "points",
+        "type": "int[][]"
+      },
+      {
+        "name": "k",
+        "type": "int"
+      }
+    ],
+    "returns": "int[][]"
+  },
   "constraints": [
     "1 <= k <= points.length <= 10^4",
     "-10^4 <= x, y <= 10^4",

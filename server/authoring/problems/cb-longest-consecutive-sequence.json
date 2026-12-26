@@ -3,6 +3,17 @@
   "title": "Longest Run of Consecutive Values",
   "text": "Given an unsorted list of integers nums, return the length of the longest run of consecutive integers (like 3, 4, 5) whose values all appear in nums. Your solution must run in O(n) time.",
   "signature": "longestRun(nums: list of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "longestRun",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "0 <= nums.length <= 10^5",
     "-10^9 <= nums[i] <= 10^9"

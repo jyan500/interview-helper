@@ -3,6 +3,17 @@
   "title": "Phone Keypad Letter Combinations",
   "text": "On a phone keypad, 2 is abc, 3 is def, 4 is ghi, 5 is jkl, 6 is mno, 7 is pqrs, 8 is tuv and 9 is wxyz. Given a string of digits from 2 to 9, return every string formed by choosing one letter for each digit, in order. Return them in any order, and return an empty list for an empty input.",
   "signature": "letterCombinations(digits: string) -> list of strings",
+  "harness": {
+    "kind": "function",
+    "name": "letterCombinations",
+    "params": [
+      {
+        "name": "digits",
+        "type": "string"
+      }
+    ],
+    "returns": "string[]"
+  },
   "constraints": [
     "0 <= digits.length <= 4",
     "Each digit is from 2 to 9"

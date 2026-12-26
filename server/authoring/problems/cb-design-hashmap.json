@@ -3,6 +3,47 @@
   "title": "Design a Key-Value Map",
   "text": "Design a class IntegerMap that maps integer keys to integer values without using a built-in hash map. IntegerMap() creates an empty map. put(key, value) stores value for key, replacing any earlier value. get(key) returns the value stored for key, or -1 if there is none. remove(key) deletes the key and its value (no effect if it is missing).",
   "signature": "class IntegerMap { IntegerMap(); put(key: integer, value: integer); get(key: integer) -> integer; remove(key: integer) }",
+  "harness": {
+    "kind": "class",
+    "name": "IntegerMap",
+    "constructor": [],
+    "methods": [
+      {
+        "name": "put",
+        "params": [
+          {
+            "name": "key",
+            "type": "int"
+          },
+          {
+            "name": "value",
+            "type": "int"
+          }
+        ],
+        "returns": "void"
+      },
+      {
+        "name": "get",
+        "params": [
+          {
+            "name": "key",
+            "type": "int"
+          }
+        ],
+        "returns": "int"
+      },
+      {
+        "name": "remove",
+        "params": [
+          {
+            "name": "key",
+            "type": "int"
+          }
+        ],
+        "returns": "void"
+      }
+    ]
+  },
   "constraints": [
     "The examples list the calls in order as operations, with each call's arguments in arguments; the first operation creates the object, and the result lists every call's return value, null when it returns nothing",
     "0 <= key, value <= 10^6",

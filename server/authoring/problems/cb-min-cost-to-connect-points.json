@@ -3,6 +3,17 @@
   "title": "Cheapest Way to Connect Points",
   "text": "points[i] = [x, y] is a point on a grid. Connecting two points costs their Manhattan distance, |x1 - x2| + |y1 - y2|. Return the smallest total cost to connect all points, so that there is exactly one path of connections between any two of them.",
   "signature": "minConnectCost(points: list of pairs of integers [x, y]) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "minConnectCost",
+    "params": [
+      {
+        "name": "points",
+        "type": "int[][]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= points.length <= 1000",
     "-10^6 <= x, y <= 10^6",

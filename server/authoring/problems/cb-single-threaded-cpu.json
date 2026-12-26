@@ -3,6 +3,17 @@
   "title": "Single-Threaded Task Order",
   "text": "tasks[i] = [enqueueTime, processingTime] means task i becomes available at enqueueTime and takes processingTime to run. A single CPU runs one task at a time to completion. Whenever it is idle and tasks are available, it starts the available task with the shortest processing time, breaking ties by the smaller index. If it is idle and nothing is available, it waits for the next task to arrive. A task is available from its enqueueTime on, including a task arriving at the moment another finishes. Return the order in which the tasks run, as indices.",
   "signature": "taskOrder(tasks: list of pairs of integers [enqueueTime, processingTime]) -> list of integers",
+  "harness": {
+    "kind": "function",
+    "name": "taskOrder",
+    "params": [
+      {
+        "name": "tasks",
+        "type": "int[][]"
+      }
+    ],
+    "returns": "int[]"
+  },
   "constraints": [
     "1 <= tasks.length <= 10^5",
     "1 <= enqueueTime, processingTime <= 10^9"

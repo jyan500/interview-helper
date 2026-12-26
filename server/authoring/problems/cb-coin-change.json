@@ -3,6 +3,21 @@
   "title": "Fewest Coins for an Amount",
   "text": "Given a list of coin values and an amount, return the fewest coins that add up to exactly the amount, using as many coins of each value as you like. Return -1 if the amount can't be made, and 0 if the amount is 0.",
   "signature": "fewestCoins(coins: list of integers, amount: integer) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "fewestCoins",
+    "params": [
+      {
+        "name": "coins",
+        "type": "int[]"
+      },
+      {
+        "name": "amount",
+        "type": "int"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= coins.length <= 12",
     "1 <= coins[i] <= 2^31 - 1, all different",

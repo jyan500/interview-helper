@@ -1,12 +1,29 @@
 {
   "slug": "cb-remove-element",
   "title": "Remove a Value in Place",
-  "text": "Given a list nums and a value val, remove every occurrence of val from nums in place: move the values you keep to the front, in their original order, using O(1) extra memory. Return a pair: k, the number of values kept, and the first k values of nums after the removal.",
-  "signature": "removeValue(nums: list of integers, val: integer) -> pair of (integer k, list of the first k values)",
+  "text": "Given a list nums and a value val, remove every occurrence of val from nums in place: move the values you keep to the front, in their original order, using O(1) extra memory. Return k, the number of values kept; the first k values of nums are what is checked.",
+  "signature": "removeValue(nums: list of integers, val: integer) -> integer k (nums is changed in place)",
+  "harness": {
+    "kind": "function",
+    "name": "removeValue",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      },
+      {
+        "name": "val",
+        "type": "int"
+      }
+    ],
+    "returns": "int",
+    "in_place": "nums"
+  },
   "constraints": [
     "0 <= nums.length <= 100",
     "0 <= nums[i] <= 50",
-    "0 <= val <= 100"
+    "0 <= val <= 100",
+    "The examples write the result as [k, the first k values of nums after the call]"
   ],
   "examples": [
     {

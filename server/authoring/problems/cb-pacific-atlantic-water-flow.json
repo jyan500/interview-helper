@@ -3,6 +3,17 @@
   "title": "Cells Draining to Both Oceans",
   "text": "heights is a grid of land heights. The Pacific Ocean touches the top and left edges, and the Atlantic touches the bottom and right edges. Rain on a cell can flow to a neighbor up, down, left or right if that neighbor is no higher, and from an edge cell straight into the ocean it touches. Return the coordinates [row, column] of every cell whose rain can reach both oceans, in any order.",
   "signature": "pacificAtlantic(heights: list of lists of integers) -> list of pairs of integers [row, column]",
+  "harness": {
+    "kind": "function",
+    "name": "pacificAtlantic",
+    "params": [
+      {
+        "name": "heights",
+        "type": "int[][]"
+      }
+    ],
+    "returns": "int[][]"
+  },
   "constraints": [
     "1 <= rows, columns <= 200",
     "0 <= heights[r][c] <= 10^5"

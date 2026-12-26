@@ -411,8 +411,8 @@ get different questions and level-calibrated feedback).
 
 ## CURRENT STATUS (resume point)
 
-*2026-12-23: **Run candidate code against the bank's examples, Phases 0-1 DONE** (branch
-`error-while-evaluating-users-code-solution`, uncommitted). Why: interview 263's LRU code put new keys at the
+*2026-12-26: **Run candidate code against the bank's examples, Phases 0-2 DONE** (Phase 1 merged as PR #91;
+Phase 2 on branch `phase-2-typed-harness-spec-for-remaining-languages`, uncommitted). Why: interview 263's LRU code put new keys at the
 evicting end of its OrderedDict (Example 1 fails on call 8), yet the interviewer closed it as correct and the
 grader gave Code correctness 5/5. Replays showed hand-tracing can't fix it: required `code_trace` fields, and
 then thinking on, still "auto-corrected" near-textbook code to its intent (all runs MATCH). So: run the code.
@@ -426,8 +426,26 @@ the interviewer + grader only (no candidate Run button). Full plan:
   a real runtime error and compile error. ~3-5s per run end to end. Java must be `public class Main`.
 - **Deferred to Phase 7 (user):** per-user daily run cap, random result sentinel, prompt-injection-safe output,
   stdout cap, tighter CPU/wall limits, Judge0 retention note.
-**Next action:** commit Phase 1; then Phase 2, a typed `harness` spec on all 240 `authoring/problems/*.json`,
-proven by running each reference `solve` through the generated Python harness in `check_bank`.*
+- **Phase 2 DONE (2026-12-26, uncommitted):** `server/harness/`:
+  - `spec.py`: type vocabulary + `spec_problems`.
+  - `python.py` + `python_runner.py`: generator + runner. The candidate's code is exec'd as `<candidate>`, so
+    syntax errors are reported and line numbers are theirs. Calls are positional. LeetCode node classes are
+    provided. One sentinel-prefixed JSON record per example.
+  - `judge.py`: compare modes with float tolerance; a class problem's first differing call; `validate` run in a
+    subprocess.
+  - Every `authoring/problems/*.json` has a `"harness"` spec, inferred by a one-off script, checked against
+    examples + 200 random inputs + results; no int needed widening to long.
+  - Remove Element / Remove Duplicates are now LeetCode style (return k, nums in place; user decision), also in
+    batch9.py. `write_batch` keeps an existing file's spec.
+  - `check_bank` check 5: the spec fits, and a candidate-style solution passes THROUGH the Python harness:
+    201 run their reference directly, 25 are wrapped in converters written independently of the harness's, and 14
+    use hand-written `authoring/harness_solutions/python/*.py`. The runner enforces the statements' rules: Mountain
+    <= 100 get calls, guess <= bit_length + 1, deep copies can't reuse nodes.
+  - Verified: all 240 pass check_bank; `--self-test` catches a wrong answer, a crash with its line, a mistyped spec;
+    `python -m harness.python` covers the negative cases; the LRU harness on Judge0 (2 runs): the buggy 263 code
+    FAILS at call 8, the corrected code passes.
+  - NOT yet exported/seeded: the two reworded statements reach the DB via Phase 4's export.
+**Next action:** commit Phase 2; then Phase 3, the JS/TS, Java and C++ generators.*
 
 *2026-12-22: **Coding bank expansion to the rest of the NeetCode 250 DONE; NEXT: user re-runs the seed** (uncommitted). Decisions (user):
 all remaining problems except Bit Manipulation (178 more, 240 total); class-design problems in an OPERATIONS format

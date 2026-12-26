@@ -3,6 +3,17 @@
   "title": "Cheapest Path Through a Grid",
   "text": "grid holds non-negative numbers. Moving only right or down from the top-left cell to the bottom-right cell, return the smallest possible sum of the numbers on the path, including both corners.",
   "signature": "minPathSum(grid: list of lists of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "minPathSum",
+    "params": [
+      {
+        "name": "grid",
+        "type": "int[][]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= rows, columns <= 200",
     "0 <= grid[r][c] <= 200"

@@ -3,6 +3,21 @@
   "title": "Signs That Reach a Target",
   "text": "Given a list of integers nums and a target, put a plus or a minus sign before every value and add them up. Return how many ways of choosing the signs give exactly target. A 0 can take either sign, and the two choices count as different ways.",
   "signature": "findTargetSumWays(nums: list of integers, target: integer) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "findTargetSumWays",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      },
+      {
+        "name": "target",
+        "type": "int"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= nums.length <= 20",
     "0 <= nums[i] <= 1000",

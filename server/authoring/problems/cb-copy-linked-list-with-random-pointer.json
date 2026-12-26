@@ -3,6 +3,17 @@
   "title": "Copy a List With Random Links",
   "text": "Each node of a linked list has a value, a next link, and a random link that points to any node in the list or to nothing. Return a deep copy: a new list of new nodes with the same values, where each new node's next and random links point to the corresponding new nodes, never to the original ones.",
   "signature": "copyRandomList(head: head node of the list) -> head node of the copy",
+  "harness": {
+    "kind": "function",
+    "name": "copyRandomList",
+    "params": [
+      {
+        "name": "head",
+        "type": "RandomNode"
+      }
+    ],
+    "returns": "RandomNode"
+  },
   "constraints": [
     "The examples write the list as [value, random index] pairs from head to tail, where random index is the position of the node the random link points to, or null; the result is written the same way",
     "The list has between 0 and 1000 nodes",

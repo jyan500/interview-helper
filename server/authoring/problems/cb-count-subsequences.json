@@ -3,6 +3,21 @@
   "title": "Count Subsequences Equal to a Word",
   "text": "Given strings s and t, return how many subsequences of s equal t. Subsequences are counted by which positions of s they use, so the same letters taken from different positions count separately.",
   "signature": "numDistinct(s: string, t: string) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "numDistinct",
+    "params": [
+      {
+        "name": "s",
+        "type": "string"
+      },
+      {
+        "name": "t",
+        "type": "string"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= s.length, t.length <= 1000",
     "Both contain only English letters",

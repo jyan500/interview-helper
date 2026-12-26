@@ -3,6 +3,21 @@
   "title": "Longest Same-Letter Run With Changes",
   "text": "Given a string s of uppercase letters and an integer k, you may change at most k characters of s to any other uppercase letter. Return the length of the longest substring that can be made of a single repeated letter.",
   "signature": "longestSameRun(s: string, k: integer) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "longestSameRun",
+    "params": [
+      {
+        "name": "s",
+        "type": "string"
+      },
+      {
+        "name": "k",
+        "type": "int"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= s.length <= 10^5",
     "s contains only uppercase English letters",

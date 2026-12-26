@@ -3,6 +3,17 @@
   "title": "Sort Three Colors in One Pass",
   "text": "nums holds only 0s, 1s and 2s (three colors). Sort it in place in one pass with O(1) extra memory, without a library sort, and return it.",
   "signature": "sortColors(nums: list of integers) -> list of integers",
+  "harness": {
+    "kind": "function",
+    "name": "sortColors",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int[]"
+  },
   "constraints": [
     "1 <= nums.length <= 300",
     "nums[i] is 0, 1 or 2"

@@ -3,6 +3,17 @@
   "title": "Reorder a Linked List",
   "text": "Given the head of a linked list L0, L1, ..., Ln, reorder its nodes in place to L0, Ln, L1, Ln-1, L2, Ln-2, ...: alternately one from the front and one from the back. Change the links, not the values, and return the head.",
   "signature": "reorderList(head: head node of a linked list) -> head node of the list",
+  "harness": {
+    "kind": "function",
+    "name": "reorderList",
+    "params": [
+      {
+        "name": "head",
+        "type": "ListNode"
+      }
+    ],
+    "returns": "ListNode"
+  },
   "constraints": [
     "The examples write a linked list as its values from head to tail",
     "The list has between 1 and 5 * 10^4 nodes",

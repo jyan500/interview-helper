@@ -3,6 +3,18 @@
   "title": "Loop in a Linked List",
   "text": "Given the head of a singly linked list, return true if following next pointers from the head ever reaches a node a second time (the list loops back on itself), and false if the list ends.",
   "signature": "hasLoop(head: head node of a singly linked list) -> boolean",
+  "harness": {
+    "kind": "function",
+    "name": "hasLoop",
+    "params": [
+      {
+        "name": "head",
+        "type": "ListNode",
+        "cycle_from": "pos"
+      }
+    ],
+    "returns": "bool"
+  },
   "constraints": [
     "The examples write the list as its values from head to tail plus pos: the index of the node the last node points back to, or -1 if the last node points to nothing. pos only describes the example; the function receives just the head",
     "The list has between 0 and 10^4 nodes",

@@ -3,6 +3,17 @@
   "title": "Find the Repeated Number",
   "text": "nums has n + 1 integers, each between 1 and n, and exactly one value appears more than once (possibly several times). Return that value without changing nums and using only O(1) extra memory.",
   "signature": "findRepeated(nums: list of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "findRepeated",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= n <= 10^5",
     "nums.length == n + 1",

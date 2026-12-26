@@ -3,6 +3,17 @@
   "title": "Fewest Candies by Rating",
   "text": "Children stand in a row, and ratings[i] is child i's rating. Give each child at least one candy, and give any child with a higher rating than a neighbor more candies than that neighbor. Return the fewest candies needed in total.",
   "signature": "candy(ratings: list of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "candy",
+    "params": [
+      {
+        "name": "ratings",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= ratings.length <= 2 * 10^4",
     "0 <= ratings[i] <= 2 * 10^4"

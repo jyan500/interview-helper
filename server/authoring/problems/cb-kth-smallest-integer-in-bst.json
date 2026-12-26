@@ -3,6 +3,21 @@
   "title": "K-th Smallest in a Search Tree",
   "text": "Given the root of a binary search tree (every node's left subtree holds smaller values and its right subtree larger ones) and an integer k, return the k-th smallest value in the tree, counting from 1.",
   "signature": "kthSmallest(root: root node of a binary search tree, k: integer) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "kthSmallest",
+    "params": [
+      {
+        "name": "root",
+        "type": "TreeNode"
+      },
+      {
+        "name": "k",
+        "type": "int"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "The examples write a tree in level order, with null for a missing child",
     "The tree has between 1 and 10^4 nodes",

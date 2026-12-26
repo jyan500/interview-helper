@@ -3,6 +3,29 @@
   "title": "Encode and Decode a List of Strings",
   "text": "Design two functions: encode(strs) turns a list of strings into a single string, and decode(s) turns that string back into the original list. The strings can contain any characters, including the ones you might want to use as separators. Return decode(encode(strs)), which must equal strs exactly.",
   "signature": "encode(strs: list of strings) -> string; decode(s: string) -> list of strings",
+  "harness": {
+    "kind": "codec",
+    "encode": {
+      "name": "encode",
+      "params": [
+        {
+          "name": "strs",
+          "type": "string[]"
+        }
+      ],
+      "returns": "string"
+    },
+    "decode": {
+      "name": "decode",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        }
+      ],
+      "returns": "string[]"
+    }
+  },
   "constraints": [
     "0 <= strs.length <= 200",
     "0 <= strs[i].length <= 200",

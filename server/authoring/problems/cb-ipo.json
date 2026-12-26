@@ -3,6 +3,29 @@
   "title": "Maximize Capital Over Projects",
   "text": "You start with capital w and can finish at most k projects, each at most once. Project i needs at least capital[i] to start, and finishing it adds profits[i] to your capital (nothing is spent). Choose the projects in any order, and return the largest capital you can end with.",
   "signature": "findMaximizedCapital(k: integer, w: integer, profits: list of integers, capital: list of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "findMaximizedCapital",
+    "params": [
+      {
+        "name": "k",
+        "type": "int"
+      },
+      {
+        "name": "w",
+        "type": "int"
+      },
+      {
+        "name": "profits",
+        "type": "int[]"
+      },
+      {
+        "name": "capital",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= k <= 10^5",
     "0 <= w <= 10^9",

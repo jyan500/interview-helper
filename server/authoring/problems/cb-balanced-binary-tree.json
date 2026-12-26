@@ -6,6 +6,17 @@
   "source_name": "Balanced Binary Tree",
   "text": "Given the root of a binary tree, return true if it is height-balanced: at every node, the heights of the left and right subtrees differ by at most 1. An empty tree is balanced.",
   "signature": "isBalanced(root: root node of a binary tree) -> boolean",
+  "harness": {
+    "kind": "function",
+    "name": "isBalanced",
+    "params": [
+      {
+        "name": "root",
+        "type": "TreeNode"
+      }
+    ],
+    "returns": "bool"
+  },
   "constraints": [
     "The examples write the tree in level order, with null for a missing child",
     "The tree has between 0 and 5000 nodes",

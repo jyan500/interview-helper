@@ -3,6 +3,33 @@
   "title": "Count Squares From Points",
   "text": "Design a class DetectSquares. DetectSquares() starts empty. add(point) stores a point [x, y]; duplicate points are allowed and count separately. count(point) returns the number of ways to choose three stored points that, together with the query point, form an axis-aligned square with positive area.",
   "signature": "class DetectSquares { DetectSquares(); add(point: pair of integers); count(point: pair of integers) -> integer }",
+  "harness": {
+    "kind": "class",
+    "name": "DetectSquares",
+    "constructor": [],
+    "methods": [
+      {
+        "name": "add",
+        "params": [
+          {
+            "name": "point",
+            "type": "int[]"
+          }
+        ],
+        "returns": "void"
+      },
+      {
+        "name": "count",
+        "params": [
+          {
+            "name": "point",
+            "type": "int[]"
+          }
+        ],
+        "returns": "int"
+      }
+    ]
+  },
   "constraints": [
     "The examples list the calls in order as operations, with each call's arguments in arguments; the first operation creates the object, and the result lists every call's return value, null when it returns nothing",
     "0 <= x, y <= 1000",

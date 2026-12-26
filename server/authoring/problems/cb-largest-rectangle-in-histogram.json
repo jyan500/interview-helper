@@ -3,6 +3,17 @@
   "title": "Largest Rectangle Under the Bars",
   "text": "heights[i] is the height of a bar of width 1, and the bars stand side by side. Return the area of the largest rectangle that fits inside the bars: it covers a run of whole bars, and its height is at most the shortest bar in that run. In the pictures, ## is part of a bar and [] marks the cells of the largest rectangle.",
   "signature": "largestRectangle(heights: list of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "largestRectangle",
+    "params": [
+      {
+        "name": "heights",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= heights.length <= 10^5",
     "0 <= heights[i] <= 10^4"

@@ -3,6 +3,25 @@
   "title": "Jumping Along Safe Spots",
   "text": "s is a string of 0s and 1s with s[0] = '0'. From index i you may jump to any index j with i + minJump <= j <= min(i + maxJump, s.length - 1), but only if s[j] = '0'. Starting at index 0, return true if you can reach the last index, and false otherwise.",
   "signature": "canReach(s: string, minJump: integer, maxJump: integer) -> boolean",
+  "harness": {
+    "kind": "function",
+    "name": "canReach",
+    "params": [
+      {
+        "name": "s",
+        "type": "string"
+      },
+      {
+        "name": "minJump",
+        "type": "int"
+      },
+      {
+        "name": "maxJump",
+        "type": "int"
+      }
+    ],
+    "returns": "bool"
+  },
   "constraints": [
     "2 <= s.length <= 10^5",
     "s contains only '0' and '1', and s[0] == '0'",

@@ -3,6 +3,17 @@
   "title": "Alien Alphabet Order",
   "text": "An alien language uses lowercase English letters in an unknown order. words is a list of words sorted in that language's dictionary order: words compare by their first differing letter, and a word comes before any longer word it is a prefix of. Return a string of every letter that appears in words, in an order consistent with the list, or an empty string if no order is consistent. Any consistent order is accepted.",
   "signature": "alienOrder(words: list of strings) -> string",
+  "harness": {
+    "kind": "function",
+    "name": "alienOrder",
+    "params": [
+      {
+        "name": "words",
+        "type": "string[]"
+      }
+    ],
+    "returns": "string"
+  },
   "constraints": [
     "1 <= words.length <= 100",
     "1 <= words[i].length <= 100",

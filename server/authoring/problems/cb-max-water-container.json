@@ -3,6 +3,17 @@
   "title": "Most Water Between Two Lines",
   "text": "heights[i] is the height of a vertical line standing at position i. Pick two lines; together with the ground they form a container that holds water up to the shorter line's height, over the distance between them. Return the largest amount of water a container can hold, which is (j - i) * min(heights[i], heights[j]) for lines i < j. In the pictures, | is a line and ~~ is one unit of water in the best container.",
   "signature": "maxWater(heights: list of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "maxWater",
+    "params": [
+      {
+        "name": "heights",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "2 <= heights.length <= 10^5",
     "0 <= heights[i] <= 10^4"

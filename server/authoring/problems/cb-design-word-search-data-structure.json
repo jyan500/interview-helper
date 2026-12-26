@@ -3,6 +3,33 @@
   "title": "Word Dictionary With Wildcards",
   "text": "Design a class WordDictionary. WordDictionary() starts empty. addWord(word) adds a word. search(word) returns true if some added word matches word, where each '.' in word matches any single letter.",
   "signature": "class WordDictionary { WordDictionary(); addWord(word: string); search(word: string) -> boolean }",
+  "harness": {
+    "kind": "class",
+    "name": "WordDictionary",
+    "constructor": [],
+    "methods": [
+      {
+        "name": "addWord",
+        "params": [
+          {
+            "name": "word",
+            "type": "string"
+          }
+        ],
+        "returns": "void"
+      },
+      {
+        "name": "search",
+        "params": [
+          {
+            "name": "word",
+            "type": "string"
+          }
+        ],
+        "returns": "bool"
+      }
+    ]
+  },
   "constraints": [
     "The examples list the calls in order as operations, with each call's arguments in arguments; the first operation creates the object, and the result lists every call's return value, null when it returns nothing",
     "1 <= word.length <= 25",

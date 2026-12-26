@@ -3,6 +3,17 @@
   "title": "Ways Up the Staircase",
   "text": "You are climbing a staircase with n steps. Each move climbs either 1 or 2 steps. Return the number of distinct sequences of moves that end exactly on the top step.",
   "signature": "countWays(n: integer) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "countWays",
+    "params": [
+      {
+        "name": "n",
+        "type": "int"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= n <= 45"
   ],
