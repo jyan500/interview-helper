@@ -3,6 +3,25 @@
   "title": "Interleave Two Strings",
   "text": "Given strings s1, s2 and s3, return true if s3 can be formed by interleaving s1 and s2: using every character of both exactly once, keeping each string's characters in their original order. Otherwise return false.",
   "signature": "isInterleave(s1: string, s2: string, s3: string) -> boolean",
+  "harness": {
+    "kind": "function",
+    "name": "isInterleave",
+    "params": [
+      {
+        "name": "s1",
+        "type": "string"
+      },
+      {
+        "name": "s2",
+        "type": "string"
+      },
+      {
+        "name": "s3",
+        "type": "string"
+      }
+    ],
+    "returns": "bool"
+  },
   "constraints": [
     "0 <= s1.length, s2.length <= 100",
     "0 <= s3.length <= 200",

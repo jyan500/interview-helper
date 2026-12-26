@@ -3,6 +3,21 @@
   "title": "Interleave Two Words",
   "text": "Given two strings word1 and word2, build a new string by taking letters alternately from each, starting with word1. When one string runs out of letters, append the rest of the other. Return the result.",
   "signature": "interleave(word1: string, word2: string) -> string",
+  "harness": {
+    "kind": "function",
+    "name": "interleave",
+    "params": [
+      {
+        "name": "word1",
+        "type": "string"
+      },
+      {
+        "name": "word2",
+        "type": "string"
+      }
+    ],
+    "returns": "string"
+  },
   "constraints": [
     "1 <= word1.length, word2.length <= 100",
     "Both contain only lowercase English letters"

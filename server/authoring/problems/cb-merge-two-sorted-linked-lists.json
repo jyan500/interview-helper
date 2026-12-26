@@ -3,6 +3,21 @@
   "title": "Merge Two Sorted Linked Lists",
   "text": "Given the heads of two singly linked lists, each sorted in non-decreasing order, merge them into one sorted list by relinking their nodes, and return the head of the merged list.",
   "signature": "mergeLists(list1: head node of a sorted linked list, list2: head node of a sorted linked list) -> head node of the merged list",
+  "harness": {
+    "kind": "function",
+    "name": "mergeLists",
+    "params": [
+      {
+        "name": "list1",
+        "type": "ListNode"
+      },
+      {
+        "name": "list2",
+        "type": "ListNode"
+      }
+    ],
+    "returns": "ListNode"
+  },
   "constraints": [
     "The examples write a linked list as its values from head to tail",
     "Each list has between 0 and 50 nodes",

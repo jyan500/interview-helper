@@ -3,6 +3,21 @@
   "title": "Search a Sorted Matrix",
   "text": "matrix has rows sorted in increasing order, and the first value of each row is greater than the last value of the row before it. Given a target, return true if it is in the matrix, and false otherwise. Your solution must run in O(log(rows x columns)) time.",
   "signature": "searchMatrix(matrix: list of lists of integers, target: integer) -> boolean",
+  "harness": {
+    "kind": "function",
+    "name": "searchMatrix",
+    "params": [
+      {
+        "name": "matrix",
+        "type": "int[][]"
+      },
+      {
+        "name": "target",
+        "type": "int"
+      }
+    ],
+    "returns": "bool"
+  },
   "constraints": [
     "1 <= rows, columns <= 100",
     "-10^4 <= matrix[r][c], target <= 10^4"

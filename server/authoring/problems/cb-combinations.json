@@ -3,6 +3,21 @@
   "title": "All Combinations of k Numbers",
   "text": "Given integers n and k, return every combination of k different numbers chosen from 1 to n. Return the combinations in any order, with the numbers inside each in any order.",
   "signature": "combine(n: integer, k: integer) -> list of lists of integers",
+  "harness": {
+    "kind": "function",
+    "name": "combine",
+    "params": [
+      {
+        "name": "n",
+        "type": "int"
+      },
+      {
+        "name": "k",
+        "type": "int"
+      }
+    ],
+    "returns": "int[][]"
+  },
   "constraints": [
     "1 <= n <= 20",
     "1 <= k <= n"

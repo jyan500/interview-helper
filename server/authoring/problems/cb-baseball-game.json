@@ -3,6 +3,17 @@
   "title": "Score Keeper",
   "text": "You keep a list of scores, starting empty, and apply each operation in operations in order. An integer x records a new score x. \"+\" records a new score equal to the sum of the previous two scores. \"D\" records a new score equal to double the previous score. \"C\" removes the previous score. Return the sum of the scores left at the end.",
   "signature": "totalScore(operations: list of strings) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "totalScore",
+    "params": [
+      {
+        "name": "operations",
+        "type": "string[]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= operations.length <= 1000",
     "Each operation is \"+\", \"D\", \"C\" or an integer between -3 * 10^4 and 3 * 10^4",

@@ -3,6 +3,18 @@
   "title": "Guess the Hidden Number",
   "text": "A number pick is hidden between 1 and n. You may call a provided function guess(num), which returns -1 if pick is lower than num, 1 if pick is higher than num, and 0 if num equals pick. Write guessNumber(n), which uses guess to find and return pick in O(log n) calls.",
   "signature": "guessNumber(n: integer) -> integer, using the provided guess(num: integer) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "guessNumber",
+    "params": [
+      {
+        "name": "n",
+        "type": "int"
+      }
+    ],
+    "guess_from": "pick",
+    "returns": "int"
+  },
   "constraints": [
     "1 <= pick <= n <= 2^31 - 1",
     "The examples also give pick, so you can check the answer; your function receives only n and must find pick through guess"

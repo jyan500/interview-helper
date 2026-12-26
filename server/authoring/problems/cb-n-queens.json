@@ -3,6 +3,17 @@
   "title": "All Peaceful Queen Boards",
   "text": "Return every way to place n queens on an n by n chessboard so that no two share a row, a column or a diagonal. Write each board as n strings, one per row from top to bottom, with 'Q' for a queen and '.' for an empty square. Return the boards in any order.",
   "signature": "solveNQueens(n: integer) -> list of boards, each a list of n strings",
+  "harness": {
+    "kind": "function",
+    "name": "solveNQueens",
+    "params": [
+      {
+        "name": "n",
+        "type": "int"
+      }
+    ],
+    "returns": "string[][]"
+  },
   "constraints": [
     "1 <= n <= 9"
   ],

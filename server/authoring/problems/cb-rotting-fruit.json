@@ -3,6 +3,17 @@
   "title": "Spoiling Fruit",
   "text": "In grid, 0 is an empty cell, 1 is fresh fruit and 2 is spoiled fruit. Every minute, each fresh fruit directly up, down, left or right of a spoiled fruit becomes spoiled. Return the number of minutes until no fresh fruit is left, 0 if there is none at the start, or -1 if some fresh fruit will never spoil.",
   "signature": "minutesToSpoil(grid: list of lists of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "minutesToSpoil",
+    "params": [
+      {
+        "name": "grid",
+        "type": "int[][]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= rows, columns <= 10",
     "grid[r][c] is 0, 1 or 2"

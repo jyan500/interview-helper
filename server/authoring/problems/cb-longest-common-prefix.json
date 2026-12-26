@@ -3,6 +3,17 @@
   "title": "Longest Shared Prefix",
   "text": "Given a list of strings, return the longest string that every one of them starts with, or an empty string if they share no first letter.",
   "signature": "sharedPrefix(words: list of strings) -> string",
+  "harness": {
+    "kind": "function",
+    "name": "sharedPrefix",
+    "params": [
+      {
+        "name": "words",
+        "type": "string[]"
+      }
+    ],
+    "returns": "string"
+  },
   "constraints": [
     "1 <= words.length <= 200",
     "0 <= words[i].length <= 200",

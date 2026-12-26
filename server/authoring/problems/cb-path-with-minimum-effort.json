@@ -3,6 +3,17 @@
   "title": "Least-Effort Route",
   "text": "heights is a grid of cell heights. You travel from the top-left cell to the bottom-right cell, moving up, down, left or right. A route's effort is the largest absolute height difference between two consecutive cells on it. Return the smallest effort of any route.",
   "signature": "minimumEffort(heights: list of lists of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "minimumEffort",
+    "params": [
+      {
+        "name": "heights",
+        "type": "int[][]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= rows, columns <= 100",
     "1 <= heights[r][c] <= 10^6"

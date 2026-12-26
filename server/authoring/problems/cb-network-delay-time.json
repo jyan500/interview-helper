@@ -3,6 +3,25 @@
   "title": "Signal Spread Time",
   "text": "A network has n nodes labeled 1 to n. Each entry [u, v, w] in times is a one-way link: a signal at node u reaches node v w time units later. A signal is sent from node k at time 0 and travels along every link. Return the time at which the last node receives it, or -1 if some node never does.",
   "signature": "signalTime(times: list of triples of integers [u, v, w], n: integer, k: integer) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "signalTime",
+    "params": [
+      {
+        "name": "times",
+        "type": "int[][]"
+      },
+      {
+        "name": "n",
+        "type": "int"
+      },
+      {
+        "name": "k",
+        "type": "int"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= k <= n <= 100",
     "1 <= times.length <= 6000",

@@ -3,6 +3,21 @@
   "title": "Smallest Interval Covering Each Query",
   "text": "intervals[i] = [left, right] is an inclusive interval of size right - left + 1. For each value q in queries, find the size of the smallest interval with left <= q <= right, or -1 if no interval contains q. Return the answers in the order of queries.",
   "signature": "minInterval(intervals: list of pairs of integers, queries: list of integers) -> list of integers",
+  "harness": {
+    "kind": "function",
+    "name": "minInterval",
+    "params": [
+      {
+        "name": "intervals",
+        "type": "int[][]"
+      },
+      {
+        "name": "queries",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int[]"
+  },
   "constraints": [
     "1 <= intervals.length, queries.length <= 10^5",
     "1 <= left <= right <= 10^7",

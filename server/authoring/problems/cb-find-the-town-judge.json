@@ -3,6 +3,21 @@
   "title": "Find the Trusted Person",
   "text": "There are n people labeled 1 to n. Each pair [a, b] in trust means person a trusts person b. A person is the judge if they trust nobody and every other person trusts them. Return the judge's label, or -1 if no one is the judge.",
   "signature": "findJudge(n: integer, trust: list of pairs of integers [a, b]) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "findJudge",
+    "params": [
+      {
+        "name": "n",
+        "type": "int"
+      },
+      {
+        "name": "trust",
+        "type": "int[][]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= n <= 1000",
     "0 <= trust.length <= 10^4",

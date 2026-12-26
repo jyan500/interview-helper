@@ -3,6 +3,17 @@
   "title": "Cheapest Climb Up the Stairs",
   "text": "cost[i] is the cost of stepping on stair i. You start on stair 0 or stair 1, paying its cost, and each move climbs 1 or 2 stairs, paying the cost of the stair you land on. The top is one step past the last stair and costs nothing. Return the smallest total cost to reach the top.",
   "signature": "minClimbCost(cost: list of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "minClimbCost",
+    "params": [
+      {
+        "name": "cost",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "2 <= cost.length <= 1000",
     "0 <= cost[i] <= 999"

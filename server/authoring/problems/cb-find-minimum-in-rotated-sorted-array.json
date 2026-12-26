@@ -3,6 +3,17 @@
   "title": "Smallest Value in a Rotated List",
   "text": "nums was sorted in increasing order with no duplicates, then rotated: some number of elements from its start (possibly none) were moved, in order, to its end. Return the smallest value. Your solution must run in O(log n) time.",
   "signature": "findMin(nums: list of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "findMin",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= nums.length <= 5000",
     "-5000 <= nums[i] <= 5000",

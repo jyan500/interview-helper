@@ -3,6 +3,21 @@
   "title": "Smallest Ship Capacity",
   "text": "weights[i] is the weight of package i. A ship carries packages in the given order: each day it loads the next packages in line, stopping before the total would exceed its capacity. Packages can't be split or reordered. Return the smallest capacity that ships every package within days days.",
   "signature": "shipCapacity(weights: list of integers, days: integer) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "shipCapacity",
+    "params": [
+      {
+        "name": "weights",
+        "type": "int[]"
+      },
+      {
+        "name": "days",
+        "type": "int"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= days <= weights.length <= 5 * 10^4",
     "1 <= weights[i] <= 500"

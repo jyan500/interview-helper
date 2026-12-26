@@ -3,6 +3,21 @@
   "title": "Combinations Using Each Value Once",
   "text": "Given a list candidates (which may contain repeated values) and a target, return every combination of candidates that adds up to target, using each position at most once. Combinations with the same values count as the same, so list each only once. Return them in any order, with the values inside each in any order.",
   "signature": "combinationSum2(candidates: list of integers, target: integer) -> list of lists of integers",
+  "harness": {
+    "kind": "function",
+    "name": "combinationSum2",
+    "params": [
+      {
+        "name": "candidates",
+        "type": "int[]"
+      },
+      {
+        "name": "target",
+        "type": "int"
+      }
+    ],
+    "returns": "int[][]"
+  },
   "constraints": [
     "1 <= candidates.length <= 100",
     "1 <= candidates[i] <= 50",

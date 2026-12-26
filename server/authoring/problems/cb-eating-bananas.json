@@ -3,6 +3,21 @@
   "title": "Slowest Eating Speed",
   "text": "piles[i] is the number of bananas in pile i, and you have h hours. Each hour you pick one pile and eat up to k bananas from it; if the pile has fewer than k left, you finish it and eat nothing more that hour. Return the smallest whole number k that lets you finish every pile within h hours.",
   "signature": "minEatingSpeed(piles: list of integers, h: integer) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "minEatingSpeed",
+    "params": [
+      {
+        "name": "piles",
+        "type": "int[]"
+      },
+      {
+        "name": "h",
+        "type": "int"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= piles.length <= 10^4",
     "piles.length <= h <= 10^9",

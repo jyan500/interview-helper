@@ -3,6 +3,17 @@
   "title": "Fewest Square Numbers",
   "text": "Given a positive integer n, return the smallest number of perfect squares (1, 4, 9, 16, ...) that add up to n. A square may be used more than once.",
   "signature": "numSquares(n: integer) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "numSquares",
+    "params": [
+      {
+        "name": "n",
+        "type": "int"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= n <= 10^4"
   ],

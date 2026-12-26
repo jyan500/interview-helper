@@ -3,6 +3,17 @@
   "title": "Check a Partial Sudoku",
   "text": "board is a 9 by 9 Sudoku grid where each cell holds a digit from \"1\" to \"9\" or \".\" for empty. Return true if the filled cells break no rule: no digit appears twice in any row, in any column, or in any of the nine 3 by 3 boxes. The board does not have to be solvable.",
   "signature": "isValidSudoku(board: list of 9 lists of 9 characters) -> boolean",
+  "harness": {
+    "kind": "function",
+    "name": "isValidSudoku",
+    "params": [
+      {
+        "name": "board",
+        "type": "char[][]"
+      }
+    ],
+    "returns": "bool"
+  },
   "constraints": [
     "board is 9 by 9",
     "Each cell is a digit from \"1\" to \"9\" or \".\""

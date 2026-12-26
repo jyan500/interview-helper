@@ -3,6 +3,17 @@
   "title": "Best Profit With Many Trades",
   "text": "prices[i] is a stock's price on day i. You may buy and sell as many times as you like, but you can hold at most one share at a time; you may sell and buy again on the same day. Return the largest total profit.",
   "signature": "maxProfitManyTrades(prices: list of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "maxProfitManyTrades",
+    "params": [
+      {
+        "name": "prices",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= prices.length <= 3 * 10^4",
     "0 <= prices[i] <= 10^4"

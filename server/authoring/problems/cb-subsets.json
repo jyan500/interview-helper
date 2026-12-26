@@ -3,6 +3,17 @@
   "title": "All Subsets",
   "text": "Given a list of different integers nums, return every subset of it, including the empty subset and nums itself. Return the subsets in any order, with the values inside each in any order.",
   "signature": "subsets(nums: list of integers) -> list of lists of integers",
+  "harness": {
+    "kind": "function",
+    "name": "subsets",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int[][]"
+  },
   "constraints": [
     "1 <= nums.length <= 10",
     "-10 <= nums[i] <= 10, all different"

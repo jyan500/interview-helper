@@ -3,6 +3,21 @@
   "title": "Rebuild a Tree From Two Walks",
   "text": "Given the pre-order walk (node, then left subtree, then right subtree) and the in-order walk (left subtree, then node, then right subtree) of a binary tree with all-different values, rebuild the tree and return its root.",
   "signature": "buildTree(preorder: list of integers, inorder: list of integers) -> root node of the tree",
+  "harness": {
+    "kind": "function",
+    "name": "buildTree",
+    "params": [
+      {
+        "name": "preorder",
+        "type": "int[]"
+      },
+      {
+        "name": "inorder",
+        "type": "int[]"
+      }
+    ],
+    "returns": "TreeNode"
+  },
   "constraints": [
     "The result is written in level order, with null for a missing child and no trailing nulls",
     "1 <= preorder.length <= 3000",

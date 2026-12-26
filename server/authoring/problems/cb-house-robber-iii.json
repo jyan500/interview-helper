@@ -3,6 +3,17 @@
   "title": "Non-Adjacent Rewards in a Tree",
   "text": "Each node of a binary tree holds a reward. You may take any set of nodes, but never a node together with its parent. Given the root, return the largest total reward you can take.",
   "signature": "maxTreeReward(root: root node of a binary tree) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "maxTreeReward",
+    "params": [
+      {
+        "name": "root",
+        "type": "TreeNode"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "The examples write a tree in level order, with null for a missing child",
     "The tree has between 1 and 10^4 nodes",

@@ -3,6 +3,17 @@
   "title": "Taking Piles With a Growing Limit",
   "text": "Piles of stones stand in a row, piles[i] stones in pile i. Alice and Bob take turns, Alice first, with a number M that starts at 1. On a turn, the player takes all the stones in the first X remaining piles, for some X with 1 <= X <= 2M, and then M becomes max(M, X). The game ends when no piles remain. Assuming both play to collect as many stones as possible, return how many stones Alice gets.",
   "signature": "aliceStones(piles: list of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "aliceStones",
+    "params": [
+      {
+        "name": "piles",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= piles.length <= 100",
     "1 <= piles[i] <= 10^4"

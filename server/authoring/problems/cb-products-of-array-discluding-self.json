@@ -3,6 +3,17 @@
   "title": "Product of All Others",
   "text": "Given a list of integers nums, return a list where position i holds the product of every element of nums except nums[i]. Do it in O(n) time without using division.",
   "signature": "productOfOthers(nums: list of integers) -> list of integers",
+  "harness": {
+    "kind": "function",
+    "name": "productOfOthers",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int[]"
+  },
   "constraints": [
     "2 <= nums.length <= 10^5",
     "-30 <= nums[i] <= 30",

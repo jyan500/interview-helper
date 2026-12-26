@@ -3,6 +3,17 @@
   "title": "Longest Path in a Binary Tree",
   "text": "Given the root of a binary tree, return its diameter: the number of edges on the longest path between any two nodes. The path does not have to pass through the root.",
   "signature": "diameter(root: root node of a binary tree) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "diameter",
+    "params": [
+      {
+        "name": "root",
+        "type": "TreeNode"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "The examples write the tree in level order, with null for a missing child",
     "The tree has between 1 and 10^4 nodes",

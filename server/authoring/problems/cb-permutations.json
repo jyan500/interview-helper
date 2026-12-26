@@ -3,6 +3,17 @@
   "title": "All Orderings",
   "text": "Given a list of different integers nums, return every ordering (permutation) of it, in any order.",
   "signature": "permute(nums: list of integers) -> list of lists of integers",
+  "harness": {
+    "kind": "function",
+    "name": "permute",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int[][]"
+  },
   "constraints": [
     "1 <= nums.length <= 6",
     "-10 <= nums[i] <= 10, all different"

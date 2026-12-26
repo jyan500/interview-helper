@@ -3,6 +3,17 @@
   "title": "Rooms Needed for Meetings",
   "text": "Given a list of meetings [start, end], return the smallest number of rooms needed so that every meeting has a room for its whole time. A meeting that ends at time t frees its room for a meeting that starts at time t.",
   "signature": "roomsNeeded(meetings: list of pairs of integers [start, end]) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "roomsNeeded",
+    "params": [
+      {
+        "name": "meetings",
+        "type": "int[][]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= meetings.length <= 10^4",
     "0 <= start < end <= 10^6"

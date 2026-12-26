@@ -3,6 +3,21 @@
   "title": "Count Subarrays With a Given Sum",
   "text": "Given a list of integers nums and an integer k, return how many contiguous, non-empty subarrays of nums add up to exactly k.",
   "signature": "countSubarrays(nums: list of integers, k: integer) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "countSubarrays",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      },
+      {
+        "name": "k",
+        "type": "int"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= nums.length <= 2 * 10^4",
     "-1000 <= nums[i] <= 1000",

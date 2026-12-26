@@ -3,6 +3,25 @@
   "title": "Evaluate Division Queries",
   "text": "Each equations[i] = [a, b] with values[i] = v means a / b = v, where a and b are variable names. For each query [c, d], return the value of c / d if the equations determine it, or -1.0 if they don't (including when c or d never appears in the equations). Return the answers in order, each rounded to 5 decimal places.",
   "signature": "calcEquation(equations: list of pairs of strings, values: list of numbers, queries: list of pairs of strings) -> list of numbers",
+  "harness": {
+    "kind": "function",
+    "name": "calcEquation",
+    "params": [
+      {
+        "name": "equations",
+        "type": "string[][]"
+      },
+      {
+        "name": "values",
+        "type": "double[]"
+      },
+      {
+        "name": "queries",
+        "type": "string[][]"
+      }
+    ],
+    "returns": "double[]"
+  },
   "constraints": [
     "1 <= equations.length <= 20",
     "values.length == equations.length",

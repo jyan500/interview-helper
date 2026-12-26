@@ -13,6 +13,9 @@ Each problem file holds the statement, two example INPUTS and their explanations
     diagram       optional: def diagram(**arguments) -> str, an ASCII picture of an example, drawn from its input by
                   code (drawing.py's helpers are available) so it can't disagree with it. Drawn for the examples
                   listed in "diagram_examples" (0-based) and shown under each one's explanation.
+and one typed description:
+    harness       how a CANDIDATE's code is called and read (harness/spec.py): the entry point's name, typed params and
+                  return type, or a class's constructor and methods. The app runs candidates' code through it.
 
 The checks, per problem:
     1. find_unsafe (evals/run_code.py) on every piece of code
@@ -21,6 +24,13 @@ The checks, per problem:
        and the example inputs) agrees too, and it guessed no rule
     4. explanations: no hedging or rambling (evals/checks.py), and every number they cite appears in the input or
        the result (a warning, since a position or count can be fine)
+    5. the harness: its spec fits the examples, HARNESS_SAMPLES random inputs and the results, and a candidate-style
+       solution run THROUGH the generated Python harness passes every example. That solution is, in order: a
+       hand-written one in harness_solutions/python/<slug>.py (the shapes a reference can't stand in for: a graph,
+       a random-pointer list, a hidden guess, in-place results, ...), the reference class (class problems), solve
+       itself under the entry point's name (plain values), or solve wrapped in converters written independently of
+       the harness's own (linked lists and trees), so a converter wrong in both directions can't pass by agreeing
+       with itself.
 
 Writes authoring/coding_bank_review.md (failures first) and authoring/coding_bank.json (the checked problems with
 computed results and the rendered text, which phase 2 seeds). From server/:
@@ -40,15 +50,24 @@ import sys
 import tempfile
 from pathlib import Path
 
+import inspect
+
 from evals.checks import find_rambling
 from evals.run_code import find_unsafe
+from harness import python as python_harness
+from harness.judge import judge, normalize
+from harness.spec import spec_problems
 from simulation import render_constraints, render_examples, render_statement
 
 HERE = Path(__file__).resolve().parent
 PROBLEMS = HERE / "problems"
 BLIND = HERE / "blind"
+HARNESS_SOLUTIONS = HERE / "harness_solutions" / "python"
 RANDOM_CASES = 300
 TIMEOUT_SECONDS = 120
+HARNESS_TIMEOUT_SECONDS = 60
+# random inputs the harness spec is checked against (types only, no run), besides the examples
+HARNESS_SAMPLES = 50
 EXAMPLE_COUNT = 2
 # draw_tree / draw_grid, available to every problem's diagram function
 DRAWING_HELPERS = (HERE / "drawing.py").read_text(encoding="utf-8")
@@ -57,10 +76,11 @@ DRAWING_HELPERS = (HERE / "drawing.py").read_text(encoding="utf-8")
 # must pass the problem's own validate function).
 COMPARE_MODES = {"exact", "unordered", "unordered_nested", "validate"}
 REQUIRED_KEYS = {"slug", "title", "level", "category", "source_name", "text", "signature", "constraints",
-                 "examples", "solve", "brute", "random_input", "compare"}
+                 "examples", "solve", "brute", "random_input", "compare", "harness"}
 
 # The child process: runs every solution on the examples and the random inputs, and reports results and the first
-# disagreement. Inputs are deep-copied per call, since a solution may change its arguments in place.
+# disagreement. Inputs are deep-copied per call, since a solution may change its arguments in place. Its normalize is
+# harness/judge.py's, pasted in below, so the bank and the app compare answers with one definition.
 _CHILD = """
 import copy, json, random, sys
 job = json.load(sys.stdin)
@@ -70,13 +90,7 @@ def load(code, name):
     exec(code, namespace)
     return namespace[name]
 
-def normalize(value, mode):
-    if mode == "unordered":
-        return sorted(value, key=lambda item: json.dumps(item, sort_keys=True))
-    if mode == "unordered_nested":
-        inner = [sorted(group, key=lambda item: json.dumps(item, sort_keys=True)) for group in value]
-        return sorted(inner, key=lambda item: json.dumps(item, sort_keys=True))
-    return value
+#NORMALIZE#
 
 def call(function, arguments):
     return function(**copy.deepcopy(arguments))
@@ -99,6 +113,7 @@ for i, (label, arguments) in enumerate(cases):
 make_input = load(job["random_input"], "random_input")
 rng = random.Random(job["seed"])
 cases += [("random input", make_input(rng)) for _ in range(job["random_cases"])]
+report["samples"] = [copy.deepcopy(arguments) for _, arguments in cases[len(job["examples"]):][:job["samples"]]]
 
 for label, arguments in cases:
     if check_input:
@@ -126,7 +141,7 @@ for label, arguments in cases:
     if report["mismatch"]:
         break
 sys.stdout.write("\\n" + json.dumps(report))
-"""
+""".replace("#NORMALIZE#", inspect.getsource(normalize))
 
 
 def run_problem(problem: dict, others: dict[str, str]) -> dict:
@@ -148,6 +163,7 @@ def run_problem(problem: dict, others: dict[str, str]) -> dict:
     job = json.dumps({"solve": problem["solve"], "others": others, "random_input": problem["random_input"],
                       "examples": [example["input"] for example in problem["examples"]],
                       "compare": problem["compare"], "seed": problem["slug"], "random_cases": RANDOM_CASES,
+                      "samples": HARNESS_SAMPLES,
                       "diagram": problem.get("diagram", ""), "helpers": DRAWING_HELPERS,
                       "validate": problem.get("validate", ""), "check_input": problem.get("check_input", ""), "diagram_examples": problem.get("diagram_examples", [])})
     # the base interpreter, as in evals/run_code.py, so a timeout stops the process that runs the code
@@ -175,6 +191,155 @@ def unsupported_numbers(explanation: str, example_input: dict, result) -> list[s
     known = numbers_in(example_input) | numbers_in(result)
     cited = re.findall(r"(?<![\w.])-?\d+(?![\w.])", explanation)
     return [number for number in dict.fromkeys(cited) if number not in known]
+
+
+# Converters between the examples' format and real ListNode/TreeNode objects, written separately from the harness's
+# (harness/python_runner.py) on purpose: a wrapped reference solution goes through BOTH, so a converter that's wrong in
+# a way that undoes itself can't pass. ListNode/TreeNode are the harness's classes, already in the namespace.
+_WRAPPER_CONVERTERS = '''
+def _w_values(head):
+    values = []
+    while head is not None:
+        values.append(head.val)
+        head = head.next
+    return values
+
+def _w_chain(values):
+    dummy = tail = ListNode(0)
+    for value in values:
+        tail.next = ListNode(value)
+        tail = tail.next
+    return dummy.next
+
+def _w_level_order(root):
+    values, level = [], [root]
+    while any(node is not None for node in level):
+        next_level = []
+        for node in level:
+            values.append(None if node is None else node.val)
+            if node is not None:
+                next_level += [node.left, node.right]
+        level = next_level
+    while values and values[-1] is None:
+        values.pop()
+    return values
+
+def _w_tree(values):
+    if not values or values[0] is None:
+        return None
+    nodes = [None if value is None else TreeNode(value) for value in values]
+    parents = [node for node in nodes if node is not None]
+    children = iter(nodes[1:])
+    for parent in parents:
+        parent.left = next(children, None)
+        parent.right = next(children, None)
+    return nodes[0]
+
+def _w_to_example(type_name, value):
+    if type_name == "ListNode":
+        return _w_values(value)
+    if type_name == "ListNode[]":
+        return [_w_values(head) for head in value]
+    if type_name == "TreeNode":
+        return _w_level_order(value)
+    return value
+
+def _w_from_example(type_name, value):
+    if type_name == "ListNode":
+        return _w_chain(value)
+    if type_name == "TreeNode":
+        return _w_tree(value)
+    return value
+'''
+# Only these node types can be wrapped; the rest need a hand-written solution.
+_WRAPPABLE = {"ListNode", "ListNode[]", "TreeNode"}
+_PLAIN_ONLY_KEYS = ("guess_from", "in_place")
+
+
+def reference_candidate(problem: dict) -> tuple[str, str] | None:
+    """(how it was made, Python code) for the candidate-style solution check 5 runs through the harness, or None
+    when the problem needs a hand-written one that isn't there yet."""
+    spec = problem["harness"]
+    hand_written = HARNESS_SOLUTIONS / f"{problem['slug']}.py"
+    if hand_written.exists():
+        return "hand-written", hand_written.read_text(encoding="utf-8")
+    if spec["kind"] in ("class", "codec"):
+        # the reference defines the class, or the codec's two functions, under the spec's names
+        return "reference", problem["solve"]
+    types = [param["type"] for param in spec["params"]] + [spec["returns"]]
+    special = any(spec.get(key) for key in _PLAIN_ONLY_KEYS) or any(
+        param.get("from") or param.get("cycle_from") for param in spec["params"])
+    if special or any(t not in _WRAPPABLE and not t[0].islower() for t in types):
+        return None
+    if all(t[0].islower() for t in types):
+        return "reference", f"{problem['solve']}\n\n{spec['name']} = solve\n"
+    # 1. real nodes in -> the examples' format -> solve -> real nodes out, through the independent converters
+    param_types = [param["type"] for param in spec["params"]]
+    wrapper = (f"\n\ndef {spec['name']}(*args):\n"
+               f"    converted = [_w_to_example(t, a) for t, a in zip({param_types!r}, args)]\n"
+               f"    return _w_from_example({spec['returns']!r}, solve(*converted))\n")
+    return "wrapped reference", problem["solve"] + "\n" + _WRAPPER_CONVERTERS + wrapper
+
+
+def run_harness_locally(source: str) -> str:
+    """Run a generated harness program in a restricted local process (our own code only: the reference or a
+    hand-written solution) and return its stdout. Raises RuntimeError on a timeout or a crash outside the
+    harness."""
+    environment = {}
+    if "SYSTEMROOT" in os.environ:
+        environment["SYSTEMROOT"] = os.environ["SYSTEMROOT"]
+    interpreter = getattr(sys, "_base_executable", sys.executable)
+    with tempfile.TemporaryDirectory() as empty_dir:
+        try:
+            done = subprocess.run([interpreter, "-I", "-c", source], capture_output=True, text=True, cwd=empty_dir,
+                                  env=environment, timeout=HARNESS_TIMEOUT_SECONDS)
+        except subprocess.TimeoutExpired as error:
+            raise RuntimeError(f"timed out after {HARNESS_TIMEOUT_SECONDS}s") from error
+    if done.returncode != 0:
+        error_lines = done.stderr.strip().splitlines()
+        raise RuntimeError(error_lines[-1] if error_lines else f"exit code {done.returncode}")
+    return done.stdout
+
+
+def check_harness(problem: dict, results: list, samples: list, candidate: str | None = None) -> list[str]:
+    """Check 5: the spec fits, and a candidate-style solution passes through the Python harness. Returns failures.
+    `candidate` overrides reference_candidate (the self-test plants a wrong one)."""
+    spec = problem["harness"]
+    inputs = [example["input"] for example in problem["examples"]]
+
+    # 1. the spec's types fit the examples, the random samples and the computed results
+    problems = spec_problems(spec, inputs + samples, results)
+    if problems:
+        return [f"harness spec: {problem}" for problem in problems[:3]]
+
+    # 2. a candidate-style solution, through the generated harness
+    if candidate is None:
+        made = reference_candidate(problem)
+        if made is None:
+            return [f"harness: needs a hand-written solution in harness_solutions/python/{problem['slug']}.py"]
+        how, candidate = made
+    else:
+        how = "given"
+    unsafe = find_unsafe(candidate)
+    if unsafe:
+        return [f"harness ({how} solution) refused: {unsafe}"]
+    try:
+        stdout = run_harness_locally(python_harness.build(spec, inputs, candidate))
+    except RuntimeError as error:
+        return [f"harness ({how} solution) didn't run: {error}"]
+    verdict = judge(spec["kind"], problem["compare"], inputs, results, python_harness.parse_output(stdout),
+                    problem.get("validate", ""))
+    if verdict["status"] == "pass":
+        return []
+    if verdict["load_error"]:
+        return [f"harness ({how} solution) didn't load: {verdict['load_error']}"]
+    failures = []
+    for example in verdict["examples"]:
+        if example["status"] != "pass":
+            details = {key: value for key, value in example.items() if key not in ("example", "status")}
+            failures.append(f"harness ({how} solution) example {example['example'] + 1} {example['status']}: "
+                            f"{json.dumps(details)}")
+    return failures
 
 
 def check_problem(problem: dict) -> dict:
@@ -218,6 +383,9 @@ def check_problem(problem: dict) -> dict:
         else:
             failures.append(f"{m['other']} disagrees with solve on {m['case']} {json.dumps(m['input'])}: "
                             f"solve {json.dumps(m['solve'])}, {m['other']} {json.dumps(m['got'])}")
+
+    # 5. the harness a candidate's code runs through
+    failures += check_harness(problem, report["results"], report["samples"])
 
     # 3. the explanations, against the computed results
     for i, (example, result) in enumerate(zip(problem["examples"], report["results"]), start=1):
@@ -315,6 +483,8 @@ def self_test() -> None:
                         "        pairs = [1 for a in range(n) for b in range(a + 1, n) if nums[a] + nums[b] == target]\n"
                         "        if len(pairs) == 1:\n            return {'nums': nums, 'target': target}",
         "compare": "exact",
+        "harness": {"kind": "function", "name": "pairSum", "returns": "int[]",
+                    "params": [{"name": "nums", "type": "int[]"}, {"name": "target", "type": "int"}]},
     }
     outcome = check_problem(good)
     assert outcome["results"] == [[0, 1], [0, 1]], outcome
@@ -343,6 +513,25 @@ def self_test() -> None:
     unsupported = unsupported_numbers("Values 2 and 8 add up to 9.", {"nums": [2, 7], "target": 9}, [0, 1])
     assert unsupported == ["8"], unsupported
     assert "refused" in run_problem(dict(good, solve="import os\ndef solve(nums, target): return 0"), {})["error"]
+
+    # the harness: a wrong candidate fails, a crash names its line, a spec that doesn't fit is caught, and a
+    # shape a reference can't stand in for asks for a hand-written solution
+    results = outcome["results"]
+    wrong = "def pairSum(numbers, goal):\n    return [0, len(numbers) - 1]\n"   # renamed params: called by position
+    wrong_failures = check_harness(good, results, [], candidate=wrong)
+    assert any("example 1 fail" in f for f in wrong_failures), wrong_failures
+    crash = "class Solution:\n    def pairSum(self, nums, target):\n        return nums[99]\n"
+    crash_failures = check_harness(good, results, [], candidate=crash)
+    assert any("IndexError" in f and '"line": 3' in f for f in crash_failures), crash_failures
+    right = "class Solution:\n    def pairSum(self, nums, target):\n        return [0, 1]\n"
+    assert check_harness(good, results, [], candidate=right) == []
+    mistyped = dict(good, harness=dict(good["harness"], params=[{"name": "nums", "type": "int[]"},
+                                                                {"name": "target", "type": "string"}]))
+    assert any("harness spec" in f for f in check_harness(mistyped, results, [])), "spec mismatch not caught"
+    # a param built from a differently named example key (like clone-graph's node <- adjacency)
+    renamed = dict(good, slug="cb-self-test-renamed", harness=dict(good["harness"], params=[
+        {"name": "values", "type": "int[]", "from": "nums"}, {"name": "target", "type": "int"}]))
+    assert any("hand-written" in f for f in check_harness(renamed, results, []))
     print("self-test ok; correct problem:", outcome["failures"] or "no failures", outcome["warnings"])
 
 

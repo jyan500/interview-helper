@@ -3,6 +3,21 @@
   "title": "Pair Sum in a Sorted List",
   "text": "Given a list numbers sorted in non-decreasing order and a target, return the 1-based positions [i, j], with i < j, of the two values that add up to target. Exactly one such pair exists. Use O(1) extra memory.",
   "signature": "pairInSorted(numbers: list of integers, target: integer) -> list of two integers",
+  "harness": {
+    "kind": "function",
+    "name": "pairInSorted",
+    "params": [
+      {
+        "name": "numbers",
+        "type": "int[]"
+      },
+      {
+        "name": "target",
+        "type": "int"
+      }
+    ],
+    "returns": "int[]"
+  },
   "constraints": [
     "2 <= numbers.length <= 3 * 10^4",
     "-1000 <= numbers[i], target <= 1000",

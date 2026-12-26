@@ -3,6 +3,17 @@
   "title": "Count Peaceful Queen Placements",
   "text": "Return the number of ways to place n queens on an n by n chessboard so that no two queens share a row, a column or a diagonal. In the picture, Q is a queen and . is an empty square.",
   "signature": "countPlacements(n: integer) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "countPlacements",
+    "params": [
+      {
+        "name": "n",
+        "type": "int"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= n <= 9"
   ],

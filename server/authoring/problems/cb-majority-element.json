@@ -3,6 +3,17 @@
   "title": "Majority Value",
   "text": "Given a list nums of length n, return the value that appears more than n / 2 times. Such a value always exists.",
   "signature": "majorityValue(nums: list of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "majorityValue",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= nums.length <= 5 * 10^4",
     "-10^9 <= nums[i] <= 10^9",

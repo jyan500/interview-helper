@@ -3,6 +3,17 @@
   "title": "Mirror a Binary Tree",
   "text": "Given the root of a binary tree, swap the left and right children of every node, and return the root of the mirrored tree.",
   "signature": "mirrorTree(root: root node of a binary tree) -> root node of the mirrored tree",
+  "harness": {
+    "kind": "function",
+    "name": "mirrorTree",
+    "params": [
+      {
+        "name": "root",
+        "type": "TreeNode"
+      }
+    ],
+    "returns": "TreeNode"
+  },
   "constraints": [
     "The examples write a tree in level order, with null for a missing child, and the result the same way without trailing nulls",
     "The tree has between 0 and 100 nodes",

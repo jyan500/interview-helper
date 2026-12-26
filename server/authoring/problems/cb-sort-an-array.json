@@ -3,6 +3,17 @@
   "title": "Sort a List Yourself",
   "text": "Given a list of integers nums, return it sorted in non-decreasing order, in O(n log n) time, without using a built-in sort function.",
   "signature": "sortArray(nums: list of integers) -> list of integers",
+  "harness": {
+    "kind": "function",
+    "name": "sortArray",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int[]"
+  },
   "constraints": [
     "1 <= nums.length <= 5 * 10^4",
     "-5 * 10^4 <= nums[i] <= 5 * 10^4"

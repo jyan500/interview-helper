@@ -3,6 +3,25 @@
   "title": "Cars Arriving in Fleets",
   "text": "Cars drive toward a target on a one-lane road where passing is impossible. Car i starts at position[i] and drives at speed[i]. When a car catches up with a slower car ahead, it slows down and drives right behind it, and from then on they form one fleet. A car that catches up exactly at the target joins that fleet. A single car is also a fleet. Return how many fleets arrive at the target.",
   "signature": "countFleets(target: integer, position: list of integers, speed: list of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "countFleets",
+    "params": [
+      {
+        "name": "target",
+        "type": "int"
+      },
+      {
+        "name": "position",
+        "type": "int[]"
+      },
+      {
+        "name": "speed",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= position.length <= 10^5",
     "speed.length == position.length",

@@ -3,6 +3,17 @@
   "title": "Longest Climbing Path in a Grid",
   "text": "Given a grid of integers, return the number of cells on the longest path where each step moves up, down, left or right (not diagonally, and not off the grid) to a strictly larger value.",
   "signature": "longestClimb(matrix: list of lists of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "longestClimb",
+    "params": [
+      {
+        "name": "matrix",
+        "type": "int[][]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= rows, columns <= 200",
     "0 <= matrix[r][c] <= 2^31 - 1"

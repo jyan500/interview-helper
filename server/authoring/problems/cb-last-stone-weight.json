@@ -3,6 +3,17 @@
   "title": "Smash the Heaviest Stones",
   "text": "You are given the weights of some stones. Repeatedly take the two heaviest stones and smash them together. If they weigh the same, both are destroyed; otherwise the lighter one is destroyed and the heavier one's weight drops by the lighter one's weight. Stop when at most one stone is left, and return its weight, or 0 if no stone is left.",
   "signature": "lastStoneWeight(stones: list of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "lastStoneWeight",
+    "params": [
+      {
+        "name": "stones",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= stones.length <= 30",
     "1 <= stones[i] <= 1000"

@@ -3,6 +3,17 @@
   "title": "Taking One to Three Stones",
   "text": "Stones stand in a row with values stoneValue (which may be negative). Alice and Bob take turns, Alice first; on each turn a player takes the first 1, 2 or 3 remaining stones and adds their values to their score. When no stones remain, the higher score wins. Assuming both play as well as possible, return \"Alice\", \"Bob\" or \"Tie\".",
   "signature": "stoneGameIII(stoneValue: list of integers) -> string",
+  "harness": {
+    "kind": "function",
+    "name": "stoneGameIII",
+    "params": [
+      {
+        "name": "stoneValue",
+        "type": "int[]"
+      }
+    ],
+    "returns": "string"
+  },
   "constraints": [
     "1 <= stoneValue.length <= 5 * 10^4",
     "-1000 <= stoneValue[i] <= 1000"

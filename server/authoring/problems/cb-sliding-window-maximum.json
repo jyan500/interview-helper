@@ -3,6 +3,21 @@
   "title": "Maximum of Every Window",
   "text": "Given a list nums and an integer k, return the maximum of every window of k consecutive values, from the leftmost window to the rightmost.",
   "signature": "windowMaximums(nums: list of integers, k: integer) -> list of integers",
+  "harness": {
+    "kind": "function",
+    "name": "windowMaximums",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      },
+      {
+        "name": "k",
+        "type": "int"
+      }
+    ],
+    "returns": "int[]"
+  },
   "constraints": [
     "1 <= nums.length <= 10^5",
     "-10^4 <= nums[i] <= 10^4",

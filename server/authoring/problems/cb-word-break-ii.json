@@ -3,6 +3,21 @@
   "title": "All Sentences From Dictionary Words",
   "text": "Given a string s and a list of dictionary words, return every sentence formed by splitting s into dictionary words (a word may be used more than once), with the words separated by single spaces. Return the sentences in any order.",
   "signature": "wordBreak(s: string, words: list of strings) -> list of strings",
+  "harness": {
+    "kind": "function",
+    "name": "wordBreak",
+    "params": [
+      {
+        "name": "s",
+        "type": "string"
+      },
+      {
+        "name": "words",
+        "type": "string[]"
+      }
+    ],
+    "returns": "string[]"
+  },
   "constraints": [
     "1 <= s.length <= 20",
     "1 <= words.length <= 1000",

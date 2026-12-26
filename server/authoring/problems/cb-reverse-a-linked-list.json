@@ -3,6 +3,17 @@
   "title": "Reverse a Singly Linked List",
   "text": "Given the head of a singly linked list, reverse the list in place and return the new head.",
   "signature": "reverseList(head: head node of a singly linked list) -> head node of the reversed list",
+  "harness": {
+    "kind": "function",
+    "name": "reverseList",
+    "params": [
+      {
+        "name": "head",
+        "type": "ListNode"
+      }
+    ],
+    "returns": "ListNode"
+  },
   "constraints": [
     "The examples write a linked list as its values from head to tail",
     "The list has between 0 and 5000 nodes",

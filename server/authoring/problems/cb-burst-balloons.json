@@ -3,6 +3,17 @@
   "title": "Burst Balloons for the Most Coins",
   "text": "Balloons stand in a row, balloon i painted with nums[i]. Bursting balloon i earns its value times the values of its current left and right neighbors (a missing neighbor counts as 1), and then those neighbors become adjacent. Return the most coins you can earn by bursting all the balloons in the best order.",
   "signature": "maxCoins(nums: list of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "maxCoins",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= nums.length <= 300",
     "0 <= nums[i] <= 100"

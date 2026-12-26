@@ -3,6 +3,38 @@
   "title": "Queue Built From Stacks",
   "text": "Design a class StackQueue that behaves like a queue (first in, first out), using only stacks internally, and only these stack operations: push onto the top, pop from the top, look at the top, size, and is-empty. StackQueue() creates an empty queue. push(x) adds x at the back. pop() removes and returns the front value. peek() returns the front value without removing it. empty() returns true if the queue has no values.",
   "signature": "class StackQueue { StackQueue(); push(x: integer); pop() -> integer; peek() -> integer; empty() -> boolean }",
+  "harness": {
+    "kind": "class",
+    "name": "StackQueue",
+    "constructor": [],
+    "methods": [
+      {
+        "name": "push",
+        "params": [
+          {
+            "name": "x",
+            "type": "int"
+          }
+        ],
+        "returns": "void"
+      },
+      {
+        "name": "pop",
+        "params": [],
+        "returns": "int"
+      },
+      {
+        "name": "peek",
+        "params": [],
+        "returns": "int"
+      },
+      {
+        "name": "empty",
+        "params": [],
+        "returns": "bool"
+      }
+    ]
+  },
   "constraints": [
     "The examples list the calls in order as operations, with each call's arguments in arguments; the first operation creates the object, and the result lists every call's return value, null when it returns nothing",
     "1 <= x <= 9",

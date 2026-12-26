@@ -3,6 +3,17 @@
   "title": "Count Unbeaten Nodes",
   "text": "In a binary tree, a node is good if no node on the path from the root down to it (including the root) has a value greater than its own. Given the root, return the number of good nodes.",
   "signature": "goodNodes(root: root node of a binary tree) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "goodNodes",
+    "params": [
+      {
+        "name": "root",
+        "type": "TreeNode"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "The examples write a tree in level order, with null for a missing child",
     "The tree has between 1 and 10^5 nodes",

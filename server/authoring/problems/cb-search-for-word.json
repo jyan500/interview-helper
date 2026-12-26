@@ -3,6 +3,21 @@
   "title": "Trace a Word in a Letter Grid",
   "text": "Given a grid of letters and a word, return true if the word can be spelled by a path of cells where each next cell is directly up, down, left or right of the previous one. A cell may be used at most once in the path.",
   "signature": "wordInGrid(board: list of lists of characters, word: string) -> boolean",
+  "harness": {
+    "kind": "function",
+    "name": "wordInGrid",
+    "params": [
+      {
+        "name": "board",
+        "type": "char[][]"
+      },
+      {
+        "name": "word",
+        "type": "string"
+      }
+    ],
+    "returns": "bool"
+  },
   "constraints": [
     "1 <= rows, columns <= 6",
     "1 <= word.length <= 15",

@@ -3,6 +3,21 @@
   "title": "Find Every Word in a Letter Grid",
   "text": "Given a grid of letters and a list of words, return every word that can be spelled by a path of cells where each next cell is directly up, down, left or right of the previous one, using each cell at most once per word. Return each found word once, in any order.",
   "signature": "findWords(board: list of lists of characters, words: list of strings) -> list of strings",
+  "harness": {
+    "kind": "function",
+    "name": "findWords",
+    "params": [
+      {
+        "name": "board",
+        "type": "char[][]"
+      },
+      {
+        "name": "words",
+        "type": "string[]"
+      }
+    ],
+    "returns": "string[]"
+  },
   "constraints": [
     "1 <= rows, columns <= 12",
     "1 <= words.length <= 3 * 10^4",

@@ -3,6 +3,21 @@
   "title": "Longest String Dividing Both",
   "text": "A string t divides a string s if s is t repeated one or more times. Given strings s1 and s2, return the longest string that divides both, or an empty string if none does.",
   "signature": "stringGcd(s1: string, s2: string) -> string",
+  "harness": {
+    "kind": "function",
+    "name": "stringGcd",
+    "params": [
+      {
+        "name": "s1",
+        "type": "string"
+      },
+      {
+        "name": "s2",
+        "type": "string"
+      }
+    ],
+    "returns": "string"
+  },
   "constraints": [
     "1 <= s1.length, s2.length <= 1000",
     "s1 and s2 contain only lowercase English letters"

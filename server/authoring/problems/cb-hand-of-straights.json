@@ -3,6 +3,21 @@
   "title": "Split Cards Into Straights",
   "text": "hand lists card values. Return true if the cards can be rearranged into groups of groupSize cards each, where every group is groupSize consecutive values (like 4, 5, 6), using every card exactly once. Otherwise return false.",
   "signature": "isNStraightHand(hand: list of integers, groupSize: integer) -> boolean",
+  "harness": {
+    "kind": "function",
+    "name": "isNStraightHand",
+    "params": [
+      {
+        "name": "hand",
+        "type": "int[]"
+      },
+      {
+        "name": "groupSize",
+        "type": "int"
+      }
+    ],
+    "returns": "bool"
+  },
   "constraints": [
     "1 <= hand.length <= 10^4",
     "0 <= hand[i] <= 10^9",

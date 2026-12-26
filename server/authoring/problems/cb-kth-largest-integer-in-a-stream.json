@@ -3,6 +3,32 @@
   "title": "K-th Largest in a Stream",
   "text": "Design a class KthLargest that tracks the k-th largest value of a growing stream of integers. KthLargest(k, nums) starts with the values in nums. add(val) adds val to the stream and returns the k-th largest value so far (counting repeated values separately, so in 5, 5, 4 the 2nd largest is 5).",
   "signature": "class KthLargest { KthLargest(k: integer, nums: list of integers); add(val: integer) -> integer }",
+  "harness": {
+    "kind": "class",
+    "name": "KthLargest",
+    "constructor": [
+      {
+        "name": "k",
+        "type": "int"
+      },
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "methods": [
+      {
+        "name": "add",
+        "params": [
+          {
+            "name": "val",
+            "type": "int"
+          }
+        ],
+        "returns": "int"
+      }
+    ]
+  },
   "constraints": [
     "The examples list the calls in order as operations, with each call's arguments in arguments; the first operation creates the object, and the result lists every call's return value, null when it returns nothing",
     "1 <= k <= 10^4",

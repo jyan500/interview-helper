@@ -3,6 +3,28 @@
   "title": "Median of a Number Stream",
   "text": "Design a class MedianFinder. MedianFinder() starts empty. addNum(num) adds a number. findMedian() returns the median of all numbers added so far: the middle one, or the average of the two middle ones when the count is even. addNum should take O(log n) time and findMedian O(1).",
   "signature": "class MedianFinder { MedianFinder(); addNum(num: integer); findMedian() -> number }",
+  "harness": {
+    "kind": "class",
+    "name": "MedianFinder",
+    "constructor": [],
+    "methods": [
+      {
+        "name": "addNum",
+        "params": [
+          {
+            "name": "num",
+            "type": "int"
+          }
+        ],
+        "returns": "void"
+      },
+      {
+        "name": "findMedian",
+        "params": [],
+        "returns": "double"
+      }
+    ]
+  },
   "constraints": [
     "The examples list the calls in order as operations, with each call's arguments in arguments; the first operation creates the object, and the result lists every call's return value, null when it returns nothing",
     "-10^5 <= num <= 10^5",

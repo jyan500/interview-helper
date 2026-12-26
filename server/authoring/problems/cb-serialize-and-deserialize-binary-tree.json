@@ -3,6 +3,29 @@
   "title": "Serialize and Deserialize a Binary Tree",
   "text": "Design two functions: serialize(root) turns a binary tree into a string, and deserialize(data) rebuilds exactly the same tree from that string. Any string format is fine as long as the round trip restores the same shape and values. Return the root of deserialize(serialize(root)).",
   "signature": "serialize(root: root node of a binary tree) -> string; deserialize(data: string) -> root node",
+  "harness": {
+    "kind": "codec",
+    "encode": {
+      "name": "serialize",
+      "params": [
+        {
+          "name": "root",
+          "type": "TreeNode"
+        }
+      ],
+      "returns": "string"
+    },
+    "decode": {
+      "name": "deserialize",
+      "params": [
+        {
+          "name": "data",
+          "type": "string"
+        }
+      ],
+      "returns": "TreeNode"
+    }
+  },
   "constraints": [
     "The examples write a tree in level order, with null for a missing child, and the result the same way without trailing nulls",
     "The tree has between 0 and 10^4 nodes",

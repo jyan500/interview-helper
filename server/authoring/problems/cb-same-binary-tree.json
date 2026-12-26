@@ -3,6 +3,21 @@
   "title": "Identical Trees",
   "text": "Given the roots of two binary trees p and q, return true if they are identical: the same shape, with the same value at every position. Otherwise return false.",
   "signature": "sameTree(p: root node of a binary tree, q: root node of a binary tree) -> boolean",
+  "harness": {
+    "kind": "function",
+    "name": "sameTree",
+    "params": [
+      {
+        "name": "p",
+        "type": "TreeNode"
+      },
+      {
+        "name": "q",
+        "type": "TreeNode"
+      }
+    ],
+    "returns": "bool"
+  },
   "constraints": [
     "The examples write a tree in level order, with null for a missing child",
     "Each tree has between 0 and 100 nodes",

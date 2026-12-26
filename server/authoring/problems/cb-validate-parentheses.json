@@ -3,6 +3,17 @@
   "title": "Balanced Brackets",
   "text": "Given a string made only of the characters ( ) [ ] { }, return true if it is valid and false otherwise. It is valid when every opening bracket is closed by a bracket of the same type, the most recently opened bracket is always the first to close, and every closing bracket has a matching opening bracket.",
   "signature": "isValid(s: string) -> boolean",
+  "harness": {
+    "kind": "function",
+    "name": "isValid",
+    "params": [
+      {
+        "name": "s",
+        "type": "string"
+      }
+    ],
+    "returns": "bool"
+  },
   "constraints": [
     "1 <= s.length <= 10^4",
     "s contains only the characters ( ) [ ] { }"

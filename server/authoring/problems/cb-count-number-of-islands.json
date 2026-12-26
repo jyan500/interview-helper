@@ -3,6 +3,17 @@
   "title": "Count the Islands",
   "text": "grid is a rectangle of cells where 1 is land and 0 is water. An island is a group of land cells connected through neighbors directly up, down, left or right (not diagonally). Return the number of islands. In the pictures, # is land and . is water.",
   "signature": "countIslands(grid: list of lists of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "countIslands",
+    "params": [
+      {
+        "name": "grid",
+        "type": "int[][]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= rows, columns <= 300",
     "grid[r][c] is 0 or 1"

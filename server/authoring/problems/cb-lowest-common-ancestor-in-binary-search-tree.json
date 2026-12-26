@@ -3,6 +3,25 @@
   "title": "Lowest Common Ancestor in a Search Tree",
   "text": "Given the root of a binary search tree (every node's left subtree holds smaller values and its right subtree larger ones) and two values p and q that are both in the tree, return the value of their lowest common ancestor: the deepest node that has both p and q in its subtree, where a node counts as being in its own subtree.",
   "signature": "lowestCommonAncestor(root: root node of a binary search tree, p: integer, q: integer) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "lowestCommonAncestor",
+    "params": [
+      {
+        "name": "root",
+        "type": "TreeNode"
+      },
+      {
+        "name": "p",
+        "type": "int"
+      },
+      {
+        "name": "q",
+        "type": "int"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "The examples write a tree in level order, with null for a missing child",
     "The tree has between 2 and 10^5 nodes",

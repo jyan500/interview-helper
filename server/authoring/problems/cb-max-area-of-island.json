@@ -3,6 +3,17 @@
   "title": "Largest Island",
   "text": "grid is a rectangle of cells where 1 is land and 0 is water. An island is a group of land cells connected through neighbors directly up, down, left or right. Return the number of cells in the largest island, or 0 if there is no land. In the pictures, # is land and . is water.",
   "signature": "maxIslandArea(grid: list of lists of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "maxIslandArea",
+    "params": [
+      {
+        "name": "grid",
+        "type": "int[][]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= rows, columns <= 50",
     "grid[r][c] is 0 or 1"

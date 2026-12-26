@@ -3,6 +3,17 @@
   "title": "Rotate a Square Matrix",
   "text": "Given an n by n matrix, rotate it 90 degrees clockwise in place, without allocating another matrix, and return it. After rotating, the first row holds what was the first column, read from bottom to top.",
   "signature": "rotateMatrix(matrix: list of lists of integers) -> list of lists of integers",
+  "harness": {
+    "kind": "function",
+    "name": "rotateMatrix",
+    "params": [
+      {
+        "name": "matrix",
+        "type": "int[][]"
+      }
+    ],
+    "returns": "int[][]"
+  },
   "constraints": [
     "1 <= n <= 20",
     "-1000 <= matrix[r][c] <= 1000",

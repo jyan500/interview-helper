@@ -3,6 +3,21 @@
   "title": "Combinations Reaching a Target",
   "text": "Given a list of different positive integers candidates and a target, return every combination of candidates whose sum is target. A number may be used any number of times. Two combinations are the same if they use the same numbers the same number of times, so list each only once. Return the combinations in any order, with the numbers inside each in any order.",
   "signature": "combinationsForTarget(candidates: list of integers, target: integer) -> list of lists of integers",
+  "harness": {
+    "kind": "function",
+    "name": "combinationsForTarget",
+    "params": [
+      {
+        "name": "candidates",
+        "type": "int[]"
+      },
+      {
+        "name": "target",
+        "type": "int"
+      }
+    ],
+    "returns": "int[][]"
+  },
   "constraints": [
     "1 <= candidates.length <= 30",
     "2 <= candidates[i] <= 40, all different",

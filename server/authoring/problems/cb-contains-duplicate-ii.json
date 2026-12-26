@@ -3,6 +3,21 @@
   "title": "Nearby Duplicate Values",
   "text": "Given a list of integers nums and an integer k, return true if two different positions i and j hold the same value and are at most k apart (|i - j| <= k), and false otherwise.",
   "signature": "hasNearbyDuplicate(nums: list of integers, k: integer) -> boolean",
+  "harness": {
+    "kind": "function",
+    "name": "hasNearbyDuplicate",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      },
+      {
+        "name": "k",
+        "type": "int"
+      }
+    ],
+    "returns": "bool"
+  },
   "constraints": [
     "1 <= nums.length <= 10^5",
     "-10^9 <= nums[i] <= 10^9",

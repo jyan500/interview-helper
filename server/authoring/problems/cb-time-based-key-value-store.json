@@ -3,6 +3,45 @@
   "title": "Time-Versioned Key-Value Store",
   "text": "Design a class TimeMap. TimeMap() creates an empty store. set(key, value, timestamp) stores value for key at that timestamp. get(key, timestamp) returns the value stored for key at the largest timestamp that is at most the given timestamp, or an empty string if there is none. Timestamps passed to set are strictly increasing across all calls.",
   "signature": "class TimeMap { TimeMap(); set(key: string, value: string, timestamp: integer); get(key: string, timestamp: integer) -> string }",
+  "harness": {
+    "kind": "class",
+    "name": "TimeMap",
+    "constructor": [],
+    "methods": [
+      {
+        "name": "set",
+        "params": [
+          {
+            "name": "key",
+            "type": "string"
+          },
+          {
+            "name": "value",
+            "type": "string"
+          },
+          {
+            "name": "timestamp",
+            "type": "int"
+          }
+        ],
+        "returns": "void"
+      },
+      {
+        "name": "get",
+        "params": [
+          {
+            "name": "key",
+            "type": "string"
+          },
+          {
+            "name": "timestamp",
+            "type": "int"
+          }
+        ],
+        "returns": "string"
+      }
+    ]
+  },
   "constraints": [
     "The examples list the calls in order as operations, with each call's arguments in arguments; the first operation creates the object, and the result lists every call's return value, null when it returns nothing",
     "1 <= key.length, value.length <= 100",

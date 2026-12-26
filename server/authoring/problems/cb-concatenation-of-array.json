@@ -3,6 +3,17 @@
   "title": "List Followed by Itself",
   "text": "Given a list nums of length n, return a list of length 2n where position i and position i + n both hold nums[i]: nums followed by a second copy of itself.",
   "signature": "doubleList(nums: list of integers) -> list of integers",
+  "harness": {
+    "kind": "function",
+    "name": "doubleList",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int[]"
+  },
   "constraints": [
     "1 <= nums.length <= 1000",
     "1 <= nums[i] <= 1000"

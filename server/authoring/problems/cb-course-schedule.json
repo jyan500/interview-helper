@@ -3,6 +3,21 @@
   "title": "Finish Every Course",
   "text": "There are n courses labeled 0 to n - 1. Each pair [a, b] in prerequisites means course b must be completed before course a. Return true if it is possible to complete every course, and false otherwise.",
   "signature": "canFinish(n: integer, prerequisites: list of pairs of integers [a, b]) -> boolean",
+  "harness": {
+    "kind": "function",
+    "name": "canFinish",
+    "params": [
+      {
+        "name": "n",
+        "type": "int"
+      },
+      {
+        "name": "prerequisites",
+        "type": "int[][]"
+      }
+    ],
+    "returns": "bool"
+  },
   "constraints": [
     "1 <= n <= 2000",
     "0 <= prerequisites.length <= 5000",

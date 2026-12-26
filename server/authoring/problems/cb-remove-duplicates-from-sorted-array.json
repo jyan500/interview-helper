@@ -1,12 +1,25 @@
 {
   "slug": "cb-remove-duplicates-from-sorted-array",
   "title": "Remove Repeats From a Sorted List",
-  "text": "Given a list nums sorted in non-decreasing order, remove the repeated values in place so each value appears once: move the distinct values to the front, in order, using O(1) extra memory. Return a pair: k, the number of distinct values, and the first k values of nums after the removal.",
-  "signature": "removeRepeats(nums: list of integers) -> pair of (integer k, list of the first k values)",
+  "text": "Given a list nums sorted in non-decreasing order, remove the repeated values in place so each value appears once: move the distinct values to the front, in order, using O(1) extra memory. Return k, the number of distinct values; the first k values of nums are what is checked.",
+  "signature": "removeRepeats(nums: list of integers) -> integer k (nums is changed in place)",
+  "harness": {
+    "kind": "function",
+    "name": "removeRepeats",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int",
+    "in_place": "nums"
+  },
   "constraints": [
     "1 <= nums.length <= 3 * 10^4",
     "-100 <= nums[i] <= 100",
-    "nums is sorted in non-decreasing order"
+    "nums is sorted in non-decreasing order",
+    "The examples write the result as [k, the first k values of nums after the call]"
   ],
   "examples": [
     {

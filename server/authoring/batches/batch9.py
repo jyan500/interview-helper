@@ -1,5 +1,7 @@
-"""Batch 9: the last plain Easy problems, plus four in-place Easy problems reframed to return their result. See
-write_batch.py for the shape."""
+"""Batch 9: the last plain Easy problems, plus four in-place Easy problems reframed to return their result. Two of
+them (Remove Element, Remove Duplicates) were later moved back to LeetCode's form, return k and change nums in place,
+so a typed language can declare them (2026-12-26); their examples still write the result as [k, first k values].
+See write_batch.py for the shape."""
 from authoring.batches.briefs import make_brief
 
 GRID_DIAGRAM = """
@@ -369,11 +371,11 @@ PROBLEMS = [
         "slug": "cb-remove-element",
         "title": "Remove a Value in Place",
         "text": "Given a list nums and a value val, remove every occurrence of val from nums in place: move the values "
-                "you keep to the front, in their original order, using O(1) extra memory. Return a pair: k, the "
-                "number of values kept, and the first k values of nums after the removal.",
-        "signature": "removeValue(nums: list of integers, val: integer) -> pair of (integer k, list of the first k "
-                     "values)",
-        "constraints": ["0 <= nums.length <= 100", "0 <= nums[i] <= 50", "0 <= val <= 100"],
+                "you keep to the front, in their original order, using O(1) extra memory. Return k, the number of "
+                "values kept; the first k values of nums are what is checked.",
+        "signature": "removeValue(nums: list of integers, val: integer) -> integer k (nums is changed in place)",
+        "constraints": ["0 <= nums.length <= 100", "0 <= nums[i] <= 50", "0 <= val <= 100",
+                        "The examples write the result as [k, the first k values of nums after the call]"],
         "examples": [
             {"input": {"nums": [3, 2, 2, 3], "val": 3}, "explanation": "The two 3s go, leaving 2 and 2."},
             {"input": {"nums": [0, 1, 2, 2, 3, 0, 4, 2], "val": 2},
@@ -534,11 +536,12 @@ PROBLEMS = [
         "slug": "cb-remove-duplicates-from-sorted-array",
         "title": "Remove Repeats From a Sorted List",
         "text": "Given a list nums sorted in non-decreasing order, remove the repeated values in place so each value "
-                "appears once: move the distinct values to the front, in order, using O(1) extra memory. Return a "
-                "pair: k, the number of distinct values, and the first k values of nums after the removal.",
-        "signature": "removeRepeats(nums: list of integers) -> pair of (integer k, list of the first k values)",
+                "appears once: move the distinct values to the front, in order, using O(1) extra memory. Return k, "
+                "the number of distinct values; the first k values of nums are what is checked.",
+        "signature": "removeRepeats(nums: list of integers) -> integer k (nums is changed in place)",
         "constraints": ["1 <= nums.length <= 3 * 10^4", "-100 <= nums[i] <= 100",
-                        "nums is sorted in non-decreasing order"],
+                        "nums is sorted in non-decreasing order",
+                        "The examples write the result as [k, the first k values of nums after the call]"],
         "examples": [
             {"input": {"nums": [1, 1, 2]}, "explanation": "The distinct values are 1 and 2."},
             {"input": {"nums": [-1, 0, 0, 0, 3, 3]}, "explanation": "The distinct values are -1, 0 and 3."},

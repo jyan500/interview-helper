@@ -3,6 +3,21 @@
   "title": "Do the Edges Form a Tree",
   "text": "There are n nodes labeled 0 to n - 1 and a list of undirected edges. Return true if the edges make a tree (all nodes connected, with no cycle), and false otherwise.",
   "signature": "isValidTree(n: integer, edges: list of pairs of integers [a, b]) -> boolean",
+  "harness": {
+    "kind": "function",
+    "name": "isValidTree",
+    "params": [
+      {
+        "name": "n",
+        "type": "int"
+      },
+      {
+        "name": "edges",
+        "type": "int[][]"
+      }
+    ],
+    "returns": "bool"
+  },
   "constraints": [
     "1 <= n <= 2000",
     "0 <= edges.length <= 5000",

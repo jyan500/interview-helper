@@ -31,8 +31,19 @@ def main(batch: str) -> None:
             if key in problem:
                 problem[key] = textwrap.dedent(problem[key]).strip() + "\n"
         brief = textwrap.dedent(problem.pop("brief")).strip() + "\n"
-        (HERE / "problems" / f"{problem['slug']}.json").write_text(
-            json.dumps(problem, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        path = HERE / "problems" / f"{problem['slug']}.json"
+        # The harness spec was added to the JSON files after the batches were written (harness/spec.py), so a
+        # batch that doesn't carry one keeps the file's, placed right after the signature as check_bank expects.
+        if "harness" not in problem and path.exists():
+            existing = json.loads(path.read_text(encoding="utf-8")).get("harness")
+            if existing:
+                with_spec = {}
+                for key, value in problem.items():
+                    with_spec[key] = value
+                    if key == "signature":
+                        with_spec["harness"] = existing
+                problem = with_spec
+        path.write_text(json.dumps(problem, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         (HERE / "problems" / f"{problem['slug']}.md").write_text(brief, encoding="utf-8")
         print("wrote", problem["slug"])
 

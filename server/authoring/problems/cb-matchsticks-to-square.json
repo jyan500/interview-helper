@@ -3,6 +3,17 @@
   "title": "Make a Square From Sticks",
   "text": "sticks[i] is the length of a stick. Using every stick exactly once, without breaking any, return true if they can be arranged into the four equal sides of a square, and false otherwise.",
   "signature": "makesSquare(sticks: list of integers) -> boolean",
+  "harness": {
+    "kind": "function",
+    "name": "makesSquare",
+    "params": [
+      {
+        "name": "sticks",
+        "type": "int[]"
+      }
+    ],
+    "returns": "bool"
+  },
   "constraints": [
     "1 <= sticks.length <= 15",
     "1 <= sticks[i] <= 10^8"

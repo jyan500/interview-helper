@@ -3,6 +3,17 @@
   "title": "Decode Repeated Groups",
   "text": "An encoded string uses the rule k[text], meaning text repeated k times; groups can be nested. Given a valid encoded string, return the decoded string. Digits only appear as repeat counts, and k is a positive integer.",
   "signature": "decode(s: string) -> string",
+  "harness": {
+    "kind": "function",
+    "name": "decode",
+    "params": [
+      {
+        "name": "s",
+        "type": "string"
+      }
+    ],
+    "returns": "string"
+  },
   "constraints": [
     "1 <= s.length <= 30",
     "s contains lowercase English letters, digits and square brackets",

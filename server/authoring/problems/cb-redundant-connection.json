@@ -3,6 +3,17 @@
   "title": "Find the Extra Edge",
   "text": "A tree with n nodes labeled 1 to n had one extra undirected edge added, between two different nodes that weren't already connected directly. Given the resulting list of edges, return an edge that can be removed so the rest forms a tree. If several edges would work, return the one that appears last in edges.",
   "signature": "extraEdge(edges: list of pairs of integers [a, b]) -> pair of integers",
+  "harness": {
+    "kind": "function",
+    "name": "extraEdge",
+    "params": [
+      {
+        "name": "edges",
+        "type": "int[][]"
+      }
+    ],
+    "returns": "int[]"
+  },
   "constraints": [
     "3 <= n == edges.length <= 1000",
     "1 <= a < b <= n",

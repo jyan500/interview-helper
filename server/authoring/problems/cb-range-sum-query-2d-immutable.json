@@ -3,6 +3,40 @@
   "title": "Rectangle Sums in a Matrix",
   "text": "Design a class NumMatrix. NumMatrix(matrix) stores a matrix that never changes. sumRegion(row1, col1, row2, col2) returns the sum of the values in the rectangle from (row1, col1) to (row2, col2), including both corners. Each sumRegion call should take O(1) time.",
   "signature": "class NumMatrix { NumMatrix(matrix: list of lists of integers); sumRegion(row1, col1, row2, col2: integers) -> integer }",
+  "harness": {
+    "kind": "class",
+    "name": "NumMatrix",
+    "constructor": [
+      {
+        "name": "matrix",
+        "type": "int[][]"
+      }
+    ],
+    "methods": [
+      {
+        "name": "sumRegion",
+        "params": [
+          {
+            "name": "row1",
+            "type": "int"
+          },
+          {
+            "name": "col1",
+            "type": "int"
+          },
+          {
+            "name": "row2",
+            "type": "int"
+          },
+          {
+            "name": "col2",
+            "type": "int"
+          }
+        ],
+        "returns": "int"
+      }
+    ]
+  },
   "constraints": [
     "The examples list the calls in order as operations, with each call's arguments in arguments; the first operation creates the object, and the result lists every call's return value, null when it returns nothing",
     "1 <= rows, columns <= 200",

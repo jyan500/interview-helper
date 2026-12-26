@@ -3,6 +3,17 @@
   "title": "All Distinct Orderings",
   "text": "Given a list nums that may contain repeated values, return every distinct ordering of it (orderings that look the same count once), in any order.",
   "signature": "permuteUnique(nums: list of integers) -> list of lists of integers",
+  "harness": {
+    "kind": "function",
+    "name": "permuteUnique",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int[][]"
+  },
   "constraints": [
     "1 <= nums.length <= 8",
     "-10 <= nums[i] <= 10"

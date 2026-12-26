@@ -3,6 +3,21 @@
   "title": "Pattern Matching With . and *",
   "text": "Given a string s and a pattern p, return true if p matches all of s. In p, '.' matches any single character, and '*' matches zero or more copies of the element right before it. Every '*' in p follows a letter or '.'.",
   "signature": "isMatch(s: string, p: string) -> boolean",
+  "harness": {
+    "kind": "function",
+    "name": "isMatch",
+    "params": [
+      {
+        "name": "s",
+        "type": "string"
+      },
+      {
+        "name": "p",
+        "type": "string"
+      }
+    ],
+    "returns": "bool"
+  },
   "constraints": [
     "1 <= s.length <= 20",
     "1 <= p.length <= 20",

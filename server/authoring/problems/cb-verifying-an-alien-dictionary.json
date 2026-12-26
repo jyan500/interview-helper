@@ -3,6 +3,21 @@
   "title": "Sorted in an Alien Alphabet",
   "text": "An alien language uses the 26 lowercase English letters in a different order, given as the string order. Return true if words is sorted in this language's dictionary order, and false otherwise. Two words compare by their first differing letter, using order; if one word is a prefix of the other, the shorter word comes first.",
   "signature": "isAlienSorted(words: list of strings, order: string) -> boolean",
+  "harness": {
+    "kind": "function",
+    "name": "isAlienSorted",
+    "params": [
+      {
+        "name": "words",
+        "type": "string[]"
+      },
+      {
+        "name": "order",
+        "type": "string"
+      }
+    ],
+    "returns": "bool"
+  },
   "constraints": [
     "1 <= words.length <= 100",
     "1 <= words[i].length <= 20",

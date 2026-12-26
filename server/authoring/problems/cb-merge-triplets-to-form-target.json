@@ -3,6 +3,21 @@
   "title": "Build a Target Triplet",
   "text": "triplets is a list of [a, b, c] triplets. In one operation you choose two triplets i and j and replace triplet j with [max(a_i, a_j), max(b_i, b_j), max(c_i, c_j)]. Return true if, after any number of operations, target appears as one of the triplets, and false otherwise.",
   "signature": "mergeTriplets(triplets: list of triples of integers, target: triple of integers) -> boolean",
+  "harness": {
+    "kind": "function",
+    "name": "mergeTriplets",
+    "params": [
+      {
+        "name": "triplets",
+        "type": "int[][]"
+      },
+      {
+        "name": "target",
+        "type": "int[]"
+      }
+    ],
+    "returns": "bool"
+  },
   "constraints": [
     "1 <= triplets.length <= 10^5",
     "1 <= every value <= 1000"

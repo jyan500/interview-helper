@@ -3,6 +3,17 @@
   "title": "Ways to Decode Digits",
   "text": "Letters are encoded as numbers: A = 1, B = 2, ..., Z = 26. Given a string of digits, return the number of ways to split it into numbers from 1 to 26, each written without a leading zero (so \"06\" is not allowed), which is the number of ways to decode it. Return 0 if there is none.",
   "signature": "numDecodings(s: string) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "numDecodings",
+    "params": [
+      {
+        "name": "s",
+        "type": "string"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= s.length <= 100",
     "s contains only digits",

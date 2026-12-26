@@ -3,6 +3,33 @@
   "title": "Cheapest Flight With Limited Stops",
   "text": "There are n cities labeled 0 to n - 1. flights[i] = [from, to, price] is a one-way flight. Return the cheapest total price to travel from src to dst using at most k stops (cities visited in between), or -1 if no such route exists.",
   "signature": "cheapestFlight(n: integer, flights: list of triples [from, to, price], src: integer, dst: integer, k: integer) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "cheapestFlight",
+    "params": [
+      {
+        "name": "n",
+        "type": "int"
+      },
+      {
+        "name": "flights",
+        "type": "int[][]"
+      },
+      {
+        "name": "src",
+        "type": "int"
+      },
+      {
+        "name": "dst",
+        "type": "int"
+      },
+      {
+        "name": "k",
+        "type": "int"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= n <= 100",
     "0 <= flights.length <= n(n - 1)",

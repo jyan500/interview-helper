@@ -3,6 +3,21 @@
   "title": "Tasks With a Cooldown",
   "text": "tasks lists jobs by their letter, and every job takes one time unit. Jobs can run in any order, and the processor may also sit idle for a unit. After a job with some letter runs, at least n time units must pass before another job with the same letter runs: if one runs at time t, the next can run at time t + n + 1 at the earliest. Return the fewest time units needed to run every job.",
   "signature": "leastTime(tasks: list of characters, n: integer) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "leastTime",
+    "params": [
+      {
+        "name": "tasks",
+        "type": "char[]"
+      },
+      {
+        "name": "n",
+        "type": "int"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= tasks.length <= 10^4",
     "tasks[i] is an uppercase English letter",

@@ -3,6 +3,17 @@
   "title": "Best Product of a Split Number",
   "text": "Split the integer n into a sum of at least two positive integers, and return the largest possible product of those integers.",
   "signature": "integerBreak(n: integer) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "integerBreak",
+    "params": [
+      {
+        "name": "n",
+        "type": "int"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "2 <= n <= 58"
   ],

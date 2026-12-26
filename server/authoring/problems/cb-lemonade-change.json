@@ -3,6 +3,17 @@
   "title": "Making Change at a Stand",
   "text": "Each lemonade costs 5. Customers arrive in the order of bills, and each pays with one bill of 5, 10 or 20. You start with no money and must give each customer exact change from the bills you have received so far. Return true if you can give every customer correct change, and false otherwise.",
   "signature": "canMakeChange(bills: list of integers) -> boolean",
+  "harness": {
+    "kind": "function",
+    "name": "canMakeChange",
+    "params": [
+      {
+        "name": "bills",
+        "type": "int[]"
+      }
+    ],
+    "returns": "bool"
+  },
   "constraints": [
     "1 <= bills.length <= 10^5",
     "bills[i] is 5, 10 or 20"

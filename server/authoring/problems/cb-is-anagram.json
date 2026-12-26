@@ -3,6 +3,21 @@
   "title": "Same Letters Check",
   "text": "Given two strings s and t, return true if t contains exactly the same letters as s, each the same number of times (t is a rearrangement of s), and false otherwise.",
   "signature": "isRearrangement(s: string, t: string) -> boolean",
+  "harness": {
+    "kind": "function",
+    "name": "isRearrangement",
+    "params": [
+      {
+        "name": "s",
+        "type": "string"
+      },
+      {
+        "name": "t",
+        "type": "string"
+      }
+    ],
+    "returns": "bool"
+  },
   "constraints": [
     "1 <= s.length, t.length <= 5 * 10^4",
     "s and t contain only lowercase English letters"

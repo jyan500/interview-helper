@@ -3,6 +3,21 @@
   "title": "Roots of Minimum Height",
   "text": "A tree has n nodes labeled 0 to n - 1 and the given undirected edges. Choosing a node as the root gives the tree a height: the number of edges on the longest path from the root down to a leaf. Return every node whose choice as root gives the smallest height, in any order.",
   "signature": "findMinHeightTrees(n: integer, edges: list of pairs of integers [a, b]) -> list of integers",
+  "harness": {
+    "kind": "function",
+    "name": "findMinHeightTrees",
+    "params": [
+      {
+        "name": "n",
+        "type": "int"
+      },
+      {
+        "name": "edges",
+        "type": "int[][]"
+      }
+    ],
+    "returns": "int[]"
+  },
   "constraints": [
     "1 <= n <= 2 * 10^4",
     "edges.length == n - 1",

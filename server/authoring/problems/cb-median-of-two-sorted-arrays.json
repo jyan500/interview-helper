@@ -3,6 +3,21 @@
   "title": "Median of Two Sorted Lists",
   "text": "Given two lists nums1 and nums2, each sorted in non-decreasing order, return the median of all their values combined: the middle value, or the average of the two middle values when the total count is even. Your solution must run in O(log(m + n)) time.",
   "signature": "findMedianSortedArrays(nums1: list of integers, nums2: list of integers) -> number",
+  "harness": {
+    "kind": "function",
+    "name": "findMedianSortedArrays",
+    "params": [
+      {
+        "name": "nums1",
+        "type": "int[]"
+      },
+      {
+        "name": "nums2",
+        "type": "int[]"
+      }
+    ],
+    "returns": "double"
+  },
   "constraints": [
     "0 <= m, n <= 1000",
     "1 <= m + n <= 2000",

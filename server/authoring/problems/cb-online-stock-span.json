@@ -3,6 +3,23 @@
   "title": "Stock Price Span",
   "text": "Design a class StockSpanner that receives a stock's daily prices one at a time. StockSpanner() starts with no prices. next(price) records today's price and returns its span: the number of consecutive days, counting back from today and including today, on which the price was at most today's price.",
   "signature": "class StockSpanner { StockSpanner(); next(price: integer) -> integer }",
+  "harness": {
+    "kind": "class",
+    "name": "StockSpanner",
+    "constructor": [],
+    "methods": [
+      {
+        "name": "next",
+        "params": [
+          {
+            "name": "price",
+            "type": "int"
+          }
+        ],
+        "returns": "int"
+      }
+    ]
+  },
   "constraints": [
     "The examples list the calls in order as operations, with each call's arguments in arguments; the first operation creates the object, and the result lists every call's return value, null when it returns nothing",
     "1 <= price <= 10^5",

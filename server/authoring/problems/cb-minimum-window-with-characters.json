@@ -3,6 +3,21 @@
   "title": "Smallest Window Containing All Letters",
   "text": "Given strings s and t, return the shortest substring of s that contains every character of t, including repeats (each character at least as many times as it appears in t). If several are equally short, return the one that starts first. Return an empty string if there is none. Uppercase and lowercase letters are different characters.",
   "signature": "smallestWindow(s: string, t: string) -> string",
+  "harness": {
+    "kind": "function",
+    "name": "smallestWindow",
+    "params": [
+      {
+        "name": "s",
+        "type": "string"
+      },
+      {
+        "name": "t",
+        "type": "string"
+      }
+    ],
+    "returns": "string"
+  },
   "constraints": [
     "1 <= s.length, t.length <= 10^5",
     "s and t contain only English letters"

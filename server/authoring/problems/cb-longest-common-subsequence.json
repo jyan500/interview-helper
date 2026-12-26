@@ -3,6 +3,21 @@
   "title": "Longest Shared Subsequence",
   "text": "Given two strings a and b, return the length of their longest common subsequence. A subsequence is what remains after deleting any number of characters (possibly none) without changing the order of the rest. Return 0 if they share no character.",
   "signature": "longestCommonSubsequence(a: string, b: string) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "longestCommonSubsequence",
+    "params": [
+      {
+        "name": "a",
+        "type": "string"
+      },
+      {
+        "name": "b",
+        "type": "string"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= a.length, b.length <= 1000",
     "a and b contain only lowercase English letters"

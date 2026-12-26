@@ -3,6 +3,17 @@
   "title": "Capture Surrounded Regions",
   "text": "board is a grid of \"X\" and \"O\". A region is a group of \"O\" cells connected up, down, left or right. Flip every region that does not touch the board's edge to \"X\"; regions with a cell on the edge stay. Return the board.",
   "signature": "captureRegions(board: list of lists of characters) -> list of lists of characters",
+  "harness": {
+    "kind": "function",
+    "name": "captureRegions",
+    "params": [
+      {
+        "name": "board",
+        "type": "char[][]"
+      }
+    ],
+    "returns": "char[][]"
+  },
   "constraints": [
     "1 <= rows, columns <= 200",
     "Each cell is \"X\" or \"O\""

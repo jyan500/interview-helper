@@ -3,6 +3,25 @@
   "title": "Prerequisite Queries",
   "text": "There are n courses labeled 0 to n - 1. Each pair [a, b] in prerequisites means course a must be taken before course b. A course u is a prerequisite of v if u must come before v directly or through a chain of prerequisites. For each query [u, v], answer whether u is a prerequisite of v. Return the answers in order.",
   "signature": "checkPrerequisites(n: integer, prerequisites: list of pairs of integers [a, b], queries: list of pairs of integers [u, v]) -> list of booleans",
+  "harness": {
+    "kind": "function",
+    "name": "checkPrerequisites",
+    "params": [
+      {
+        "name": "n",
+        "type": "int"
+      },
+      {
+        "name": "prerequisites",
+        "type": "int[][]"
+      },
+      {
+        "name": "queries",
+        "type": "int[][]"
+      }
+    ],
+    "returns": "bool[]"
+  },
   "constraints": [
     "2 <= n <= 100",
     "0 <= prerequisites.length <= n(n - 1)/2",

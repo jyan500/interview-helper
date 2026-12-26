@@ -3,6 +3,17 @@
   "title": "Senate Voting Rounds",
   "text": "senate is a string of 'R' (Radiant) and 'D' (Dire) senators, who act in order, round after round. On their turn, a senator who still has voting rights takes away the rights of the next opposing senator who would act after them (wrapping around to the start); a senator without rights is skipped. Voting ends when only one party has senators with rights, and that party wins. Return \"Radiant\" or \"Dire\".",
   "signature": "predictPartyVictory(senate: string) -> string",
+  "harness": {
+    "kind": "function",
+    "name": "predictPartyVictory",
+    "params": [
+      {
+        "name": "senate",
+        "type": "string"
+      }
+    ],
+    "returns": "string"
+  },
   "constraints": [
     "1 <= senate.length <= 10^4",
     "senate contains only 'R' and 'D'"

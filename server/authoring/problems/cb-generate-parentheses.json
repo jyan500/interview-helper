@@ -3,6 +3,17 @@
   "title": "All Balanced Bracket Strings",
   "text": "Given n, return every string made of n '(' and n ')' that is balanced (every '(' closed by a later ')', and no ')' without an earlier '(' to close). Return them in any order.",
   "signature": "generateParenthesis(n: integer) -> list of strings",
+  "harness": {
+    "kind": "function",
+    "name": "generateParenthesis",
+    "params": [
+      {
+        "name": "n",
+        "type": "int"
+      }
+    ],
+    "returns": "string[]"
+  },
   "constraints": [
     "1 <= n <= 8"
   ],

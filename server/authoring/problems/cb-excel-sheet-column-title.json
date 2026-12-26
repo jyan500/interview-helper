@@ -3,6 +3,17 @@
   "title": "Spreadsheet Column Name",
   "text": "Spreadsheet columns are named A, B, ..., Z, then AA, AB, ..., AZ, BA, ..., ZZ, then AAA, and so on. Given a column number (1 is A, 26 is Z, 27 is AA), return its name.",
   "signature": "columnName(columnNumber: integer) -> string",
+  "harness": {
+    "kind": "function",
+    "name": "columnName",
+    "params": [
+      {
+        "name": "columnNumber",
+        "type": "int"
+      }
+    ],
+    "returns": "string"
+  },
   "constraints": [
     "1 <= columnNumber <= 2^31 - 1"
   ],

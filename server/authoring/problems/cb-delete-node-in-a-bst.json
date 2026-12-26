@@ -3,6 +3,21 @@
   "title": "Delete From a Search Tree",
   "text": "Given the root of a binary search tree (every node's left subtree holds smaller values and its right subtree larger ones) and a key, delete the node holding key if there is one, and return the root of the result. Any binary search tree holding exactly the remaining values is accepted. If key isn't in the tree, return it unchanged.",
   "signature": "deleteNode(root: root node of a binary search tree, key: integer) -> root node of the tree",
+  "harness": {
+    "kind": "function",
+    "name": "deleteNode",
+    "params": [
+      {
+        "name": "root",
+        "type": "TreeNode"
+      },
+      {
+        "name": "key",
+        "type": "int"
+      }
+    ],
+    "returns": "TreeNode"
+  },
   "constraints": [
     "The examples write a tree in level order, with null for a missing child, and the result the same way without trailing nulls",
     "The tree has between 0 and 10^4 nodes",

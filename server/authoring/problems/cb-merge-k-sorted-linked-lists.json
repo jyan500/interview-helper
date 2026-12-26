@@ -3,6 +3,17 @@
   "title": "Merge k Sorted Linked Lists",
   "text": "Given a list of k singly linked lists, each sorted in non-decreasing order, merge them all into one sorted linked list and return its head.",
   "signature": "mergeKLists(lists: list of head nodes of sorted linked lists) -> head node of the merged list",
+  "harness": {
+    "kind": "function",
+    "name": "mergeKLists",
+    "params": [
+      {
+        "name": "lists",
+        "type": "ListNode[]"
+      }
+    ],
+    "returns": "ListNode"
+  },
   "constraints": [
     "The examples write each linked list as its values from head to tail",
     "0 <= k <= 10^4",

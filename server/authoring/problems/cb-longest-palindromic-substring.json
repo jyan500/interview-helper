@@ -3,6 +3,17 @@
   "title": "Longest Palindrome Inside a String",
   "text": "Given a string s, return its longest substring that reads the same forward and backward. If several are equally long, return the one that starts first.",
   "signature": "longestPalindrome(s: string) -> string",
+  "harness": {
+    "kind": "function",
+    "name": "longestPalindrome",
+    "params": [
+      {
+        "name": "s",
+        "type": "string"
+      }
+    ],
+    "returns": "string"
+  },
   "constraints": [
     "1 <= s.length <= 1000",
     "s contains only English letters and digits"

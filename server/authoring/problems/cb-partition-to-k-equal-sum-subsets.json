@@ -3,6 +3,21 @@
   "title": "Split Into K Equal-Sum Groups",
   "text": "Given a list nums and an integer k, return true if nums can be divided into k non-empty groups with equal sums, using every value in exactly one group, and false otherwise.",
   "signature": "canSplitEqually(nums: list of integers, k: integer) -> boolean",
+  "harness": {
+    "kind": "function",
+    "name": "canSplitEqually",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      },
+      {
+        "name": "k",
+        "type": "int"
+      }
+    ],
+    "returns": "bool"
+  },
   "constraints": [
     "1 <= k <= nums.length <= 16",
     "1 <= nums[i] <= 10^4"

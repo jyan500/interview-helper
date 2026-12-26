@@ -3,6 +3,21 @@
   "title": "Open a Combination Lock",
   "text": "A lock has four wheels, each showing a digit from 0 to 9, and starts at \"0000\". One move turns one wheel one step up or down, wrapping between 9 and 0. If the lock ever shows a combination in deadends, it jams. Return the fewest moves to reach target without jamming, or -1 if it's impossible (including when \"0000\" itself is a dead end).",
   "signature": "openLock(deadends: list of strings, target: string) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "openLock",
+    "params": [
+      {
+        "name": "deadends",
+        "type": "string[]"
+      },
+      {
+        "name": "target",
+        "type": "string"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= deadends.length <= 500",
     "Every combination has exactly 4 digits",

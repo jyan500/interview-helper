@@ -3,6 +3,17 @@
   "title": "Merge Accounts by Shared Email",
   "text": "Each account is a list whose first item is a name and whose other items are email addresses. Two accounts belong to the same person if they share an email address (directly, or through other accounts); accounts with the same name but no shared email may be different people. Merge each person's accounts into one: the name followed by all their emails, sorted (by character codes) and without repeats. Return the merged accounts in any order.",
   "signature": "accountsMerge(accounts: list of lists of strings) -> list of lists of strings",
+  "harness": {
+    "kind": "function",
+    "name": "accountsMerge",
+    "params": [
+      {
+        "name": "accounts",
+        "type": "string[][]"
+      }
+    ],
+    "returns": "string[][]"
+  },
   "constraints": [
     "1 <= accounts.length <= 1000",
     "2 <= accounts[i].length <= 10",

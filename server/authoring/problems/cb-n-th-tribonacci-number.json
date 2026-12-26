@@ -3,6 +3,17 @@
   "title": "Tribonacci Number",
   "text": "The tribonacci sequence starts T0 = 0, T1 = 1, T2 = 1, and every later term is the sum of the three terms before it. Given n, return Tn.",
   "signature": "tribonacci(n: integer) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "tribonacci",
+    "params": [
+      {
+        "name": "n",
+        "type": "int"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "0 <= n <= 37",
     "The answer fits in a 32-bit integer"

@@ -3,6 +3,17 @@
   "title": "Paths Around Obstacles",
   "text": "grid has 0 for an open cell and 1 for an obstacle. A robot starts at the top-left cell and moves only right or down, never onto an obstacle. Return the number of different paths to the bottom-right cell, or 0 if there is none. In the pictures, # is an obstacle and . an open cell.",
   "signature": "pathsWithObstacles(grid: list of lists of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "pathsWithObstacles",
+    "params": [
+      {
+        "name": "grid",
+        "type": "int[][]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= rows, columns <= 100",
     "grid[r][c] is 0 or 1",

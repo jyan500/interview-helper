@@ -3,6 +3,18 @@
   "title": "Clone a Graph",
   "text": "Given a node of a connected undirected graph, return a deep copy of the whole graph: new nodes with the same values and the same connections, never reusing original nodes. Node values are 1 to n and each node's value is its label.",
   "signature": "cloneGraph(node: a node of the graph) -> the copy of that node",
+  "harness": {
+    "kind": "function",
+    "name": "cloneGraph",
+    "params": [
+      {
+        "name": "node",
+        "type": "GraphNode",
+        "from": "adjacency"
+      }
+    ],
+    "returns": "GraphNode"
+  },
   "constraints": [
     "The examples write the graph as an adjacency list: position i lists the neighbors of node i + 1, and the given node is node 1 (an empty list means no graph); the result is written the same way",
     "0 <= n <= 100",

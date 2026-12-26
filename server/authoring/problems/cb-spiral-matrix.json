@@ -3,6 +3,17 @@
   "title": "Spiral Order of a Matrix",
   "text": "Given a matrix, return all of its values in spiral order: start at the top-left value, go right along the top row, down the right column, left along the bottom row and up the left column, then repeat the same on the remaining inner rectangle until every value has been taken.",
   "signature": "spiralOrder(matrix: list of lists of integers) -> list of integers",
+  "harness": {
+    "kind": "function",
+    "name": "spiralOrder",
+    "params": [
+      {
+        "name": "matrix",
+        "type": "int[][]"
+      }
+    ],
+    "returns": "int[]"
+  },
   "constraints": [
     "1 <= rows, columns <= 10",
     "-100 <= matrix[r][c] <= 100"

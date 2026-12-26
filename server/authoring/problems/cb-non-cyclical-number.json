@@ -3,6 +3,17 @@
   "title": "Digit-Square Chain",
   "text": "Starting from a positive integer n, repeatedly replace the number with the sum of the squares of its digits. Return true if this eventually reaches 1, and false if it loops forever without reaching 1.",
   "signature": "reachesOne(n: integer) -> boolean",
+  "harness": {
+    "kind": "function",
+    "name": "reachesOne",
+    "params": [
+      {
+        "name": "n",
+        "type": "int"
+      }
+    ],
+    "returns": "bool"
+  },
   "constraints": [
     "1 <= n <= 2^31 - 1"
   ],

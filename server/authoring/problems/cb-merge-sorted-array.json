@@ -3,6 +3,29 @@
   "title": "Merge Into the First List",
   "text": "nums1 has length m + n: its first m values are sorted in non-decreasing order, followed by n zeros as empty slots. nums2 holds n values, also sorted. Merge nums2 into nums1 in place so that nums1 holds all m + n values in sorted order, and return nums1.",
   "signature": "mergeInto(nums1: list of integers, m: integer, nums2: list of integers, n: integer) -> list of integers",
+  "harness": {
+    "kind": "function",
+    "name": "mergeInto",
+    "params": [
+      {
+        "name": "nums1",
+        "type": "int[]"
+      },
+      {
+        "name": "m",
+        "type": "int"
+      },
+      {
+        "name": "nums2",
+        "type": "int[]"
+      },
+      {
+        "name": "n",
+        "type": "int"
+      }
+    ],
+    "returns": "int[]"
+  },
   "constraints": [
     "nums1.length == m + n and nums2.length == n",
     "0 <= m, n <= 200",

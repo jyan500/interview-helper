@@ -3,6 +3,43 @@
   "title": "Implement a Trie",
   "text": "Design a class Trie that stores words. Trie() creates an empty trie. insert(word) adds word. search(word) returns true if word was inserted exactly. startsWith(prefix) returns true if any inserted word starts with prefix.",
   "signature": "class Trie { Trie(); insert(word: string); search(word: string) -> boolean; startsWith(prefix: string) -> boolean }",
+  "harness": {
+    "kind": "class",
+    "name": "Trie",
+    "constructor": [],
+    "methods": [
+      {
+        "name": "insert",
+        "params": [
+          {
+            "name": "word",
+            "type": "string"
+          }
+        ],
+        "returns": "void"
+      },
+      {
+        "name": "search",
+        "params": [
+          {
+            "name": "word",
+            "type": "string"
+          }
+        ],
+        "returns": "bool"
+      },
+      {
+        "name": "startsWith",
+        "params": [
+          {
+            "name": "prefix",
+            "type": "string"
+          }
+        ],
+        "returns": "bool"
+      }
+    ]
+  },
   "constraints": [
     "The examples list the calls in order as operations, with each call's arguments in arguments; the first operation creates the object, and the result lists every call's return value, null when it returns nothing",
     "1 <= word.length, prefix.length <= 2000",

@@ -3,6 +3,21 @@
   "title": "Tree Inside Another Tree",
   "text": "Given the roots of two binary trees root and subRoot, return true if some node of root, together with all of its descendants, is identical to subRoot (the same shape and the same values). Otherwise return false.",
   "signature": "containsSubtree(root: root node of a binary tree, subRoot: root node of a binary tree) -> boolean",
+  "harness": {
+    "kind": "function",
+    "name": "containsSubtree",
+    "params": [
+      {
+        "name": "root",
+        "type": "TreeNode"
+      },
+      {
+        "name": "subRoot",
+        "type": "TreeNode"
+      }
+    ],
+    "returns": "bool"
+  },
   "constraints": [
     "The examples write a tree in level order, with null for a missing child",
     "root has between 1 and 2000 nodes",

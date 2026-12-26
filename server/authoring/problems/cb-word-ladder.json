@@ -3,6 +3,25 @@
   "title": "Shortest Word Ladder",
   "text": "A ladder from begin to end is a sequence of words that starts with begin, ends with end, and where each word after the first is in words and differs from the word before it in exactly one letter position. Return the number of words in the shortest ladder, counting both begin and end, or 0 if no ladder exists. begin itself does not need to be in words.",
   "signature": "ladderLength(begin: string, end: string, words: list of strings) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "ladderLength",
+    "params": [
+      {
+        "name": "begin",
+        "type": "string"
+      },
+      {
+        "name": "end",
+        "type": "string"
+      },
+      {
+        "name": "words",
+        "type": "string[]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= begin.length <= 10",
     "end and every word have the same length as begin",

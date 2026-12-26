@@ -3,6 +3,17 @@
   "title": "Post-Order Tree Walk",
   "text": "Given the root of a binary tree, return its values in post-order: for every node, all of its left subtree's values, then all of its right subtree's values, then the node's own value.",
   "signature": "postorder(root: root node of a binary tree) -> list of integers",
+  "harness": {
+    "kind": "function",
+    "name": "postorder",
+    "params": [
+      {
+        "name": "root",
+        "type": "TreeNode"
+      }
+    ],
+    "returns": "int[]"
+  },
   "constraints": [
     "The examples write a tree in level order, with null for a missing child",
     "The tree has between 0 and 100 nodes",

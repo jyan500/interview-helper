@@ -3,6 +3,17 @@
   "title": "Longest Zigzag Subarray",
   "text": "A subarray is turbulent if the comparison between each pair of neighbors alternates: up, down, up, ... or down, up, down, ..., with no two neighbors equal. A single element is turbulent. Given nums, return the length of its longest turbulent subarray.",
   "signature": "maxTurbulence(nums: list of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "maxTurbulence",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= nums.length <= 4 * 10^4",
     "0 <= nums[i] <= 10^9"

@@ -3,6 +3,28 @@
   "title": "Most Frequent Element Stack",
   "text": "Design a class FreqStack. FreqStack() starts empty. push(val) pushes val on top. pop() removes and returns the value that occurs most often in the stack; if several values are tied, it removes the one whose most recent copy is closest to the top.",
   "signature": "class FreqStack { FreqStack(); push(val: integer); pop() -> integer }",
+  "harness": {
+    "kind": "class",
+    "name": "FreqStack",
+    "constructor": [],
+    "methods": [
+      {
+        "name": "push",
+        "params": [
+          {
+            "name": "val",
+            "type": "int"
+          }
+        ],
+        "returns": "void"
+      },
+      {
+        "name": "pop",
+        "params": [],
+        "returns": "int"
+      }
+    ]
+  },
   "constraints": [
     "The examples list the calls in order as operations, with each call's arguments in arguments; the first operation creates the object, and the result lists every call's return value, null when it returns nothing",
     "0 <= val <= 10^9",

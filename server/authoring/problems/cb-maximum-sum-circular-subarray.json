@@ -3,6 +3,17 @@
   "title": "Largest Sum in a Circular List",
   "text": "nums is circular: the last element is followed by the first. Return the largest sum of a non-empty contiguous subarray, which may wrap around the end, but may use each element at most once.",
   "signature": "maxCircularSum(nums: list of integers) -> integer",
+  "harness": {
+    "kind": "function",
+    "name": "maxCircularSum",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int"
+  },
   "constraints": [
     "1 <= nums.length <= 3 * 10^4",
     "-3 * 10^4 <= nums[i] <= 3 * 10^4"

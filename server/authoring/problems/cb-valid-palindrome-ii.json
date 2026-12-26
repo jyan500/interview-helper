@@ -3,6 +3,17 @@
   "title": "Palindrome With One Deletion",
   "text": "Given a string s, return true if s can become a palindrome by deleting at most one character, and false otherwise.",
   "signature": "almostPalindrome(s: string) -> boolean",
+  "harness": {
+    "kind": "function",
+    "name": "almostPalindrome",
+    "params": [
+      {
+        "name": "s",
+        "type": "string"
+      }
+    ],
+    "returns": "bool"
+  },
   "constraints": [
     "1 <= s.length <= 10^5",
     "s contains only lowercase English letters"
