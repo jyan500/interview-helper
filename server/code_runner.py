@@ -46,9 +46,21 @@ import httpx
 LANGUAGE_IDS = {
     "python": 113,       # Python 3.14.0 (matches the server's own 3.14)
     "javascript": 102,   # Node.js 22.08.0
-    "typescript": 101,   # TypeScript 5.6.2
+    # TypeScript 5.0.3. Not 101 ("TypeScript 5.6.2"): its environment doesn't activate, and it compiles with the
+    # system's tsc 3.7.4 (checked with --version on 2026-12-28).
+    "typescript": 94,
     "java": 91,          # JDK 17.0.6
     "cpp": 105,          # GCC 14.1.0
+}
+
+# Judge0's compile command takes these in place of its %s (it's "tsc %s script.ts", "g++ %s main.cpp").
+#   typescript: es2022, so Map/Set iterate (the default ES5 target silently breaks `for (... of map)`); its lib
+#               only, without the DOM's, whose global `Node` clashes with LeetCode's Node class; and a source map,
+#               so the harness can name the candidate's TypeScript line for a runtime error
+#   cpp:        C++20 and -O2, as LeetCode compiles
+COMPILER_OPTIONS = {
+    "typescript": "--target es2022 --lib es2022 --sourceMap",
+    "cpp": "-std=gnu++20 -O2",
 }
 
 # Judge0 status id -> our outcome. 1/2 (In Queue / Processing) mean "keep polling". 4 (Wrong Answer) only
@@ -141,6 +153,8 @@ async def run_program(language: str, source: str) -> RunOutcome:
     url, headers = _config()
     body = {"language_id": LANGUAGE_IDS[language],
             "source_code": base64.b64encode(source.encode("utf-8")).decode("ascii")}
+    if language in COMPILER_OPTIONS:
+        body["compiler_options"] = COMPILER_OPTIONS[language]
 
     async with httpx.AsyncClient(base_url=url, headers=headers, timeout=15) as client:
         try:

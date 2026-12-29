@@ -14,6 +14,7 @@ The node classes (ListNode, TreeNode, Node, MountainArray) are put in the candid
 LeetCode field names candidates expect. If the candidate defines its own ListNode/TreeNode, theirs is used.
 
 OUTPUT. One line per example, each starting with the sentinel so the candidate's own prints never count:
+    <sentinel>{"started": 0}                                              (before each example; see judge.py)
     <sentinel>{"example": 0, "result": [0, 1]}
     <sentinel>{"example": 1, "error": "IndexError: list index out of range", "line": 7}
     <sentinel>{"example": 2, "error": "...", "line": 12, "call": 8}      (a class problem: which call failed)
@@ -441,6 +442,7 @@ def main(spec, inputs, candidate, sentinel):
     # 3. each example on its own, so one crash doesn't hide the others
     sys.setrecursionlimit(10_000)
     for i, example in enumerate(inputs):
+        emit({"started": i})   # if the program dies in this example, the judge knows which one
         record = {"example": i}
         try:
             if spec["kind"] == "function":

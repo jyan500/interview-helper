@@ -60,7 +60,7 @@ if __name__ == "__main__":
     def run(spec, inputs, code):
         done = subprocess.run([sys.executable, "-I", "-c", build(spec, inputs, code)], capture_output=True,
                               text=True, timeout=30)
-        return parse_output(done.stdout)
+        return [record for record in parse_output(done.stdout) if "started" not in record]
 
     def errors(records):
         return [record.get("error") or record.get("load_error") for record in records]
