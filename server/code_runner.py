@@ -74,6 +74,9 @@ _STATUS_OUTCOMES = {
     13: "internal_error", 14: "internal_error",
 }
 _PENDING = {1, 2}
+# The error text for a run Judge0 stopped at its time limit (stderr has nothing useful then). judge() puts it on the
+# example that was running, so the interviewer can say which one timed out.
+TIME_LIMIT_ERROR = "time limit exceeded"
 
 POLL_SECONDS = 0.5
 # Covers queueing plus the 10s wall limit plus compiling (Java/C++), with room to spare.
@@ -94,7 +97,7 @@ class RunOutcome:
                     "internal_error" (Judge0's own failure)
     stdout          everything the program printed
     error           the useful line: the compiler's message for a compile error, the last stderr line for a
-                    runtime error, else ""
+                    runtime error, "time limit exceeded" for a time limit, else ""
     seconds         CPU time Judge0 reports, or None
     """
     outcome: str
@@ -137,6 +140,8 @@ def _to_outcome(result: dict) -> RunOutcome:
         error = _decode(result.get("compile_output")).strip()
     elif outcome == "runtime_error":
         error = _last_line(_decode(result.get("stderr")))
+    elif outcome == "time_limit":
+        error = TIME_LIMIT_ERROR
     seconds = float(result["time"]) if result.get("time") else None
     return RunOutcome(outcome, stdout, error, seconds)
 
@@ -200,6 +205,7 @@ if __name__ == "__main__":
         "ZeroDivisionError: x"
     assert _to_outcome({"status": {"id": 6}, "compile_output": _b64("main.cpp:1: error\n")}) == \
         RunOutcome("compile_error", "", "main.cpp:1: error", None)
+    assert _to_outcome({"status": {"id": 5}}) == RunOutcome("time_limit", "", "time limit exceeded", None)
     assert _to_outcome({"status": {"id": 99}}).outcome == "internal_error"
 
     # Then the paid part: one hello-world per language (5 submissions).
