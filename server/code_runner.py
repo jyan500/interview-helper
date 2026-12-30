@@ -46,9 +46,21 @@ import httpx
 LANGUAGE_IDS = {
     "python": 113,       # Python 3.14.0 (matches the server's own 3.14)
     "javascript": 102,   # Node.js 22.08.0
-    "typescript": 101,   # TypeScript 5.6.2
+    # TypeScript 5.0.3. Not 101 ("TypeScript 5.6.2"): its environment doesn't activate, and it compiles with the
+    # system's tsc 3.7.4 (checked with --version on 2026-12-28).
+    "typescript": 94,
     "java": 91,          # JDK 17.0.6
     "cpp": 105,          # GCC 14.1.0
+}
+
+# Judge0's compile command takes these in place of its %s (it's "tsc %s script.ts", "g++ %s main.cpp").
+#   typescript: es2022, so Map/Set iterate (the default ES5 target silently breaks `for (... of map)`); its lib
+#               only, without the DOM's, whose global `Node` clashes with LeetCode's Node class; and a source map,
+#               so the harness can name the candidate's TypeScript line for a runtime error
+#   cpp:        C++20 and -O2, as LeetCode compiles
+COMPILER_OPTIONS = {
+    "typescript": "--target es2022 --lib es2022 --sourceMap",
+    "cpp": "-std=gnu++20 -O2",
 }
 
 # Judge0 status id -> our outcome. 1/2 (In Queue / Processing) mean "keep polling". 4 (Wrong Answer) only
@@ -62,6 +74,9 @@ _STATUS_OUTCOMES = {
     13: "internal_error", 14: "internal_error",
 }
 _PENDING = {1, 2}
+# The error text for a run Judge0 stopped at its time limit (stderr has nothing useful then). judge() puts it on the
+# example that was running, so the interviewer can say which one timed out.
+TIME_LIMIT_ERROR = "time limit exceeded"
 
 POLL_SECONDS = 0.5
 # Covers queueing plus the 10s wall limit plus compiling (Java/C++), with room to spare.
@@ -82,7 +97,7 @@ class RunOutcome:
                     "internal_error" (Judge0's own failure)
     stdout          everything the program printed
     error           the useful line: the compiler's message for a compile error, the last stderr line for a
-                    runtime error, else ""
+                    runtime error, "time limit exceeded" for a time limit, else ""
     seconds         CPU time Judge0 reports, or None
     """
     outcome: str
@@ -125,6 +140,8 @@ def _to_outcome(result: dict) -> RunOutcome:
         error = _decode(result.get("compile_output")).strip()
     elif outcome == "runtime_error":
         error = _last_line(_decode(result.get("stderr")))
+    elif outcome == "time_limit":
+        error = TIME_LIMIT_ERROR
     seconds = float(result["time"]) if result.get("time") else None
     return RunOutcome(outcome, stdout, error, seconds)
 
@@ -141,6 +158,8 @@ async def run_program(language: str, source: str) -> RunOutcome:
     url, headers = _config()
     body = {"language_id": LANGUAGE_IDS[language],
             "source_code": base64.b64encode(source.encode("utf-8")).decode("ascii")}
+    if language in COMPILER_OPTIONS:
+        body["compiler_options"] = COMPILER_OPTIONS[language]
 
     async with httpx.AsyncClient(base_url=url, headers=headers, timeout=15) as client:
         try:
@@ -186,6 +205,7 @@ if __name__ == "__main__":
         "ZeroDivisionError: x"
     assert _to_outcome({"status": {"id": 6}, "compile_output": _b64("main.cpp:1: error\n")}) == \
         RunOutcome("compile_error", "", "main.cpp:1: error", None)
+    assert _to_outcome({"status": {"id": 5}}) == RunOutcome("time_limit", "", "time limit exceeded", None)
     assert _to_outcome({"status": {"id": 99}}).outcome == "internal_error"
 
     # Then the paid part: one hello-world per language (5 submissions).

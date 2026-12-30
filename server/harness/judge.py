@@ -118,14 +118,18 @@ def run_validate(validate_code: str, cases: list[tuple]) -> list[str]:
 
 
 def judge(kind: str, compare: str, example_inputs: list[dict], expected: list, records: list[dict],
-          validate_code: str = "") -> dict:
+          validate_code: str = "", program_error: str = "") -> dict:
     """The verdict on one run. `records` is harness.python.parse_output's list (any language's harness prints the
     same records); `expected` lines up with `example_inputs`.
 
     Returns {"status": "pass" | "fail" | "error", "load_error": {...} or None, "examples": [...]}, one entry per
     example: {"example": i, "status": "pass" | "fail" | "error" | "not_run", ...} with "got"/"expected" (and
     "call" for a class problem) on a fail, "error"/"line" (and "call") on an error. "not_run" means the program
-    stopped before reaching it (a timeout, a crash outside the harness).
+    stopped before reaching it.
+
+    Every harness prints {"started": i} before example i. So when the program dies inside an example (a C++
+    segfault, an infinite loop hitting the time limit), that example is the "error", with `program_error` (the
+    sandbox's message, e.g. "time limit") as its text, and only the ones after it are "not_run".
 
         judge("function", "exact", [{"n": 2}], [2], [{"example": 0, "result": 3}])
         -> {"status": "fail", "load_error": None,
@@ -139,10 +143,14 @@ def judge(kind: str, compare: str, example_inputs: list[dict], expected: list, r
 
     # 2. one verdict per example
     by_example = {record["example"]: record for record in records if "example" in record}
+    started = {record["started"] for record in records if "started" in record}
     verdicts, to_validate = [], []
     for i, wanted in enumerate(expected):
         record = by_example.get(i)
-        if record is None:
+        if record is None and i in started:
+            verdicts.append({"example": i, "status": "error", "line": None,
+                             "error": program_error or "the program stopped during this example"})
+        elif record is None:
             verdicts.append({"example": i, "status": "not_run"})
         elif "error" in record:
             verdict = {"example": i, "status": "error", "error": record["error"], "line": record.get("line")}

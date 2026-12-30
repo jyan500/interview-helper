@@ -411,6 +411,43 @@ get different questions and level-calibrated feedback).
 
 ## CURRENT STATUS (resume point)
 
+*2026-12-28: **Run candidate code, Phase 3 (JS/TS, Java, C++ harnesses) DONE and checked, locally and in Judge0;
+awaiting commit** (Phase 2 merged as PR #92; Phase 3 on its own branch, uncommitted).
+- `server/harness/`: `javascript.py` + `javascript_runner.js` (one runner for both: JS runs the code in a `vm`
+  context as `<candidate>`, so syntax errors come back as load errors with a line; TS pastes the code under
+  `// @ts-nocheck` for tsc and maps runtime lines back through tsc's source map), `java.py` + `java_runner.java`
+  (reflection: finds Solution's method by name, any class's, or Solution's only method; converts each argument to
+  the declared type, so `int[]` and `List<Integer>` both work; imports go on the candidate's line 1, so line numbers
+  are theirs), `cpp.py` + `cpp_runner.cpp` (templates read the argument types off their method's signature; `#line`
+  makes compile errors name `solution.cpp:<their line>`; C++ can't look names up, so it needs LeetCode's exact
+  `class Solution` + method name, or `Codec`/`Solution` for a codec, picked by a SFINAE trait), `languages.py`
+  (one `build(language, ...)` / `stub(language, spec)` door for Phase 6), `code_text.py`.
+- Every runner now prints `{"started": i}` before each example; `judge(..., program_error=)` blames a crash or time
+  limit on that example instead of "not run" (C++ segfaults end the program).
+- `stub(spec)` per language (LeetCode's shapes; Phase 5 shows them). `runnable=True` returns defaults, for the sweep.
+- `code_runner`: TypeScript is Judge0 id **94** (5.0.3), not 101: 101's environment doesn't activate and compiles
+  with tsc 3.7.4 (checked with `--version`). `COMPILER_OPTIONS`: TS `--target es2022 --lib es2022 --sourceMap` (ES5
+  silently breaks `for..of` on a Map; the DOM lib's global `Node` clashes with LeetCode's), C++ `-std=gnu++20 -O2`.
+- `authoring/check_harnesses.py`: hand-written solutions in `authoring/harness_solutions/<language>/` (20 shapes per
+  language + `cb-lru-cache.wrong.*`, interview 263's bug, which must fail example 1 at call 8), and `--sweep`
+  (every problem's runnable stub must compile and answer every example). Local when the toolchain is here (node,
+  client's tsc, javac 8), Judge0 for C++ (one stub per distinct shape: 113, not 240).
+- Verified, free: all 63 JS/TS/Java solution runs pass (the wrong LRU fails at call 8 in each); the local sweep is
+  720/720 (JS, TS, Java x 240); `harness.python`, `harness.spec`, `check_bank --self-test` and full `check_bank`
+  still pass. Paid so far this phase: 8 Judge0 runs (5 compiler probes + the C++ LRU fixed/buggy and two-sum, as expected).
+- For Phase 6: a TS compile error's line is theirs + 1 (the `@ts-nocheck` line); Java's `Main.java:N` and C++'s
+  `solution.cpp:N` are theirs.
+- JS/TS get LeetCode's built-in heaps (`PriorityQueue`, `MinPriorityQueue`, `MaxPriorityQueue`, from
+  @datastructures-js/priority-queue) as globals: `makePriorityQueue` in `javascript_runner.js`, taking both API
+  styles, since LeetCode's version isn't documented: v6 (key function / comparator, `dequeue()` -> element) and
+  v4/v5 (`{priority}` option or `enqueue(x, priority)`, `dequeue()` -> `{priority, element}`). Known gap: v5 code
+  with neither (`new MinPriorityQueue(); enqueue(5); dequeue().element`) gets v6's bare element. Four JS + two TS
+  heap solutions (find-median, last-stone-weight, k-closest, task-scheduling) cover each style.
+- Verified in Judge0 (205 paid runs, ~$0.35, plus the 8 above): C++ solutions 21/21, C++ sweep 113/113, JS/TS/Java
+  solutions 71/71 (TS also runs the JS files); the wrong LRU fails at example 1 call 8 in every language. Local again
+  after the heaps: JS/TS solutions 50/50, JS/TS sweep 480/480.
+**Next action:** commit Phase 3 (user's call); then Phase 4 (schema + seed).*
+
 *2026-12-26: **Run candidate code against the bank's examples, Phases 0-2 DONE** (Phase 1 merged as PR #91;
 Phase 2 on branch `phase-2-typed-harness-spec-for-remaining-languages`, uncommitted). Why: interview 263's LRU code put new keys at the
 evicting end of its OrderedDict (Example 1 fails on call 8), yet the interviewer closed it as correct and the
