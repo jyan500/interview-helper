@@ -597,6 +597,15 @@ class Question(Base, TimestampMixin):
     type: Mapped[QuestionType] = relationship(lazy="raise")
     level: Mapped[Level | None] = relationship(lazy="raise")
     tags: Mapped[list[Tag]] = relationship(secondary=question_tags, lazy="raise")
+    # A bank coding problem's examples as data and its harness (see QuestionExample, CodingHarness); empty / None
+    # for every other question.
+    examples: Mapped[list[QuestionExample]] = relationship(
+        back_populates="question", lazy="raise", order_by="QuestionExample.position",
+        cascade="all, delete-orphan",
+    )
+    harness: Mapped[CodingHarness | None] = relationship(
+        back_populates="question", lazy="raise", uselist=False, cascade="all, delete-orphan",
+    )
 
 
 class ReferenceBrief(Base, TimestampMixin):
@@ -615,6 +624,85 @@ class ReferenceBrief(Base, TimestampMixin):
         ForeignKey("questions.id", ondelete="CASCADE"), unique=True, index=True
     )
     brief: Mapped[str] = mapped_column(Text)
+
+
+class QuestionExample(Base, TimestampMixin):
+    """One worked example of a bank coding problem: its input and the result the reference solution computed.
+
+    WHAT RUNS A CANDIDATE'S CODE READS. Phase 6 builds a program from the question's harness plus these inputs, runs
+    it in Judge0 (code_runner.py) and compares each answer with `expected` (harness/judge.py). The examples are also
+    in the question's text, but as prose: these are the same examples as data.
+
+    Written only by db/seed.py from data/coding_bank.json (exported by authoring/export_bank.py, which refuses
+    unless every problem passes authoring/check_bank.py), so `expected` is the checked reference's answer, never
+    typed by hand. `position` is the example's 0-based order in the statement ("Example 1" is 0), unique per
+    question.
+
+    JSONB FOR `input` AND `expected`: an example's arguments are whatever the problem takes (an int, a grid, a class
+    problem's `operations` / `arguments` lists), always read whole and handed to the harness as JSON, never queried
+    inside. The harness spec, not the database, is what knows their types.
+    """
+    __tablename__ = "question_examples"
+    __table_args__ = (
+        UniqueConstraint("question_id", "position", name="uq_question_example_position"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    question_id: Mapped[int] = mapped_column(
+        ForeignKey("questions.id", ondelete="CASCADE"), index=True
+    )
+    position: Mapped[int] = mapped_column(Integer)   # 0-based, the statement's order
+    # {param name: value}. jsonb doesn't keep key order, and needn't: each harness looks an argument up by the spec's
+    # param name, then calls in the spec's order.
+    input: Mapped[dict] = mapped_column(JSONB)
+    # Any JSON value. Nullable because some answers ARE null (reversing an empty list returns None): whether that's
+    # stored as JSON null or SQL NULL, it reads back as None, which is the right expected value either way.
+    expected: Mapped[dict | list | int | float | bool | str | None] = mapped_column(JSONB, nullable=True)
+
+    question: Mapped[Question] = relationship(back_populates="examples", lazy="raise")
+
+
+# How a run's answers are compared with `expected` (harness/judge.py). The check constraint below keeps this list.
+COMPARE_MODES = ("exact", "unordered", "unordered_nested", "validate")
+
+
+class CodingHarness(Base, TimestampMixin):
+    """How to call a bank coding problem's entry point from a candidate's code: one row per problem that has one.
+
+    `spec` is the harness spec (harness/spec.py: kind function / class / codec, the entry name, typed params and
+    returns, and the special cases such as in_place or guess_from). Every language's harness generator reads it.
+    JSONB BY DECISION, like `turns.diagram`: the shape is ours and spec.py validates it, but it's always read whole
+    and never queried by field.
+
+    `compare_mode` is a fixed list the judge's code implements (COMPARE_MODES), not a vocabulary anyone rewords, so a
+    check constraint rather than a table. `validate_code` is the problem's own `validate(answer, **arguments)`, set
+    exactly when compare_mode is "validate" (several answers are correct, e.g. any topological order). It's OUR
+    authored Python, run server-side by judge.run_validate, never the candidate's.
+
+    A question without a row (user-written, generated) is simply not run, and the models read the code as before.
+    """
+    __tablename__ = "coding_harnesses"
+    __table_args__ = (
+        CheckConstraint(
+            "compare_mode IN (" + ", ".join(f"'{mode}'" for mode in COMPARE_MODES) + ")",
+            name="ck_coding_harness_compare_mode",
+        ),
+        CheckConstraint(
+            "(compare_mode = 'validate') = (validate_code IS NOT NULL)",
+            name="ck_coding_harness_validate_code",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    # unique: at most one harness per question, like reference_briefs
+    question_id: Mapped[int] = mapped_column(
+        ForeignKey("questions.id", ondelete="CASCADE"), unique=True, index=True
+    )
+    spec: Mapped[dict] = mapped_column(JSONB)
+    compare_mode: Mapped[str] = mapped_column(String(32))
+    validate_code: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    question: Mapped[Question] = relationship(back_populates="harness", lazy="raise")
 
 
 # ===========================================================================
@@ -849,6 +937,11 @@ class Turn(Base, TimestampMixin):
     # JSONB BY DECISION (2026-10-06), an exception to the blob-vs-table rule: the shape is ours, but
     # it's always taken and left whole and never queried by node. Pydantic validates it on the way in.
     diagram: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    # Running the candidate's code on the question's examples (Phase 6): what the turn's code did, as
+    # {"language", "status", "examples": [...]} (harness/judge.py's verdict plus the sandbox outcome). NULL = no code
+    # run this turn (no code sent, or a question without a harness). It's what the grader reads at the end, so the
+    # scorecard agrees with what actually ran. JSONB like `diagram`: our shape, always read and written whole.
+    code_run: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
 
     interview: Mapped[Interview] = relationship(back_populates="turns", lazy="raise")
     question: Mapped[Question] = relationship(lazy="raise")
