@@ -411,6 +411,28 @@ get different questions and level-calibrated feedback).
 
 ## CURRENT STATUS (resume point)
 
+*2026-12-29: **Run candidate code, Phase 4 (schema + export + seed) DONE and applied; awaiting commit** (Phase 3
+merged as PR #93; Phase 4 on branch `phase-4-database-migration`, uncommitted).
+- Migration `b218feea6dd3` (revises `d8f0b2c4e6a9`): `question_examples` (question_id FK cascade, position, input
+  JSONB, expected JSONB nullable since some answers are null; unique (question_id, position)), `coding_harnesses`
+  (question_id unique FK cascade, spec JSONB, compare_mode with a check constraint over `models.COMPARE_MODES`,
+  validate_code set exactly when compare_mode is validate, by a second check), `turns.code_run` JSONB nullable.
+  RLS on with NO policies for the two new tables (deny-all like `reference_briefs`, not public-read as the plan
+  said: no browser reader, and validate code / specs are grading internals). `Question.examples` / `.harness`
+  relationships (lazy="raise", delete-orphan).
+- `authoring/export_bank.py` now writes each entry's `examples` ([{input, expected}], expected = the checked
+  reference's results) and `harness` ({spec, compare, validate?}). Re-exported: 240 problems, 480 examples, 6
+  validate-mode. Only other change in data/coding_bank.json: Remove Element / Remove Duplicates text, the Phase 2
+  LeetCode-style wording (return k) that hadn't been exported yet.
+- `db/seed.py` syncs examples (by position: update, add, drop extras) and the harness on every coding bank question,
+  in place like the text. `_sync_examples` / `_sync_harness` checked offline on unsaved objects.
+- Free checks: models configure; `alembic upgrade --sql` renders the expected DDL; single head `b218feea6dd3`.
+- Applied 2026-12-29: `alembic upgrade head` -> `b218feea6dd3`; first seed added examples=480, harnesses=240, the
+  second added 0. In the DB: 480 examples, 240 harnesses (exact 212, unordered 14, unordered_nested 8, validate 6,
+  validate code on exactly those 6), no `cb-` question without a harness, RLS on for both tables, `turns.code_run`
+  jsonb; LRU example 1's expected is `[null, null, null, 1, null, -1, null, -1, 3, 4]`.
+**Next action:** commit Phase 4 (user's call); then Phase 5 (editor stubs).*
+
 *2026-12-28: **Run candidate code, Phase 3 (JS/TS, Java, C++ harnesses) DONE and checked, locally and in Judge0;
 awaiting commit** (Phase 2 merged as PR #92; Phase 3 on its own branch, uncommitted).
 - `server/harness/`: `javascript.py` + `javascript_runner.js` (one runner for both: JS runs the code in a `vm`

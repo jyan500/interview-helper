@@ -19,6 +19,8 @@ statement of how the old shape maps to the new one:
     data/skills.json[]                  -> a skills row each (the Profile page's skill picker)
     data/coding_bank.json[]             -> a coding question each (level + category tag, NO role pairing),
                                           the bank Job coding rounds pick from; exported from authoring/
+      .examples[]                       -> question_examples rows (input + expected, by position)
+      .harness                          -> a coding_harnesses row (spec, compare mode, validate code)
 
 Two things about LEVELS and SLUGS the raw bank doesn't spell out:
   - The LEVEL ROWS (entry/mid/senior) are authored HERE, not in the bank — they're a fixed
@@ -50,8 +52,10 @@ from sqlalchemy.orm import selectinload
 
 from db.engine import get_session
 from db.models import (
+    CodingHarness,
     Level,
     Question,
+    QuestionExample,
     QuestionRole,
     QuestionType,
     ReferenceBrief,
@@ -139,11 +143,47 @@ async def _seed_dimensions(db: AsyncSession, rubric: Rubric, names: list[str]) -
     return new
 
 
+def _sync_examples(question: Question, examples: list[dict]) -> int:
+    """Make a coding question's example rows match the bank entry's, by position: update the ones that exist, add
+    the missing, drop the extra (delete-orphan). Returns how many rows were added. `question.examples` must be loaded.
+
+        examples = [{"input": {"n": 2}, "expected": 2}]  ->  one QuestionExample(position=0, input={"n": 2}, expected=2)
+    """
+    added = 0
+    existing = {example.position: example for example in question.examples}
+    kept = []
+    for position, entry in enumerate(examples):
+        row = existing.get(position)
+        if row is None:
+            row = QuestionExample(position=position)
+            added += 1
+        row.input = entry["input"]
+        row.expected = entry["expected"]
+        kept.append(row)
+    question.examples = kept
+    return added
+
+
+def _sync_harness(question: Question, harness: dict) -> int:
+    """Make a coding question's harness row match the bank entry's harness ({"spec", "compare", "validate"?}).
+    Returns 1 when the row was added. `question.harness` must be loaded."""
+    row = question.harness
+    added = 0
+    if row is None:
+        row = CodingHarness()
+        question.harness = row
+        added = 1
+    row.spec = harness["spec"]
+    row.compare_mode = harness["compare"]
+    row.validate_code = harness.get("validate")
+    return added
+
+
 async def seed() -> None:
     bank = json.loads(_BANK.read_text(encoding="utf-8"))
     created = {"levels": 0, "roles": 0, "types": 0, "tags": 0, "dimensions": 0,
-               "questions": 0, "question_roles": 0, "coding_bank": 0, "briefs": 0, "rounds": 0,
-               "skills": 0}
+               "questions": 0, "question_roles": 0, "coding_bank": 0, "examples": 0, "harnesses": 0,
+               "briefs": 0, "rounds": 0, "skills": 0}
 
     async with get_session() as db:
         # --- levels: authored, not from the bank ---------------------------------------
@@ -298,7 +338,8 @@ async def seed() -> None:
         # deliberately added there.
         # UPDATED IN PLACE, unlike the role questions above: the authoring folder is their source of truth,
         # and a corrected problem must reach the DB on re-seed. Past interviews are safe, since each turn
-        # stores the exact prompt it showed.
+        # stores the exact prompt it showed (and its code run, the results it got).
+        # The examples and the harness (what running a candidate's code reads) are synced the same way.
         coding_type = types_by_slug["coding"]
         for entry in json.loads(_CODING_BANK.read_text(encoding="utf-8")):
             level_row = levels_by_slug[entry["level"]]
@@ -309,18 +350,23 @@ async def seed() -> None:
             question = (
                 await db.execute(
                     select(Question).where(Question.slug == entry["id"])
-                    .options(selectinload(Question.tags))
+                    .options(selectinload(Question.tags), selectinload(Question.examples),
+                             selectinload(Question.harness))
                 )
             ).scalar_one_or_none()
             if question is None:
-                db.add(Question(slug=entry["id"], type_id=coding_type.id, title=entry["title"],
-                                text=entry["text"], level_id=level_row.id, tags=[tag]))
+                question = Question(slug=entry["id"], type_id=coding_type.id, title=entry["title"],
+                                    text=entry["text"], level_id=level_row.id, tags=[tag], examples=[],
+                                    harness=None)
+                db.add(question)
                 created["coding_bank"] += 1
             else:
                 question.title = entry["title"]
                 question.text = entry["text"]
                 question.level_id = level_row.id
                 question.tags = [tag]
+            created["examples"] += _sync_examples(question, entry["examples"])
+            created["harnesses"] += _sync_harness(question, entry["harness"])
         await db.flush()
 
         # --- reference briefs (Phase E): authored markdown, one file per question ---------
