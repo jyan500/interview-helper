@@ -16,7 +16,7 @@
  */
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import type { BaseQueryFn, FetchArgs, FetchBaseQueryError } from "@reduxjs/toolkit/query/react";
-import { API_BASE_URL } from "./constants";
+import { API_BASE_URL, type CodeLanguage } from "./constants";
 import { supabase } from "./supabase";
 
 // These types mirror the FastAPI response/request bodies in server/api.py. There's no
@@ -43,6 +43,9 @@ export interface PlanQuestion {
     text: string;
     has_diagram_canvas: boolean;
     has_code_editor: boolean;
+    // A bank coding problem's starter code per editor language (LeetCode's signature, empty body), which the
+    // editor opens with: Java and C++ only run when the signature matches the harness's. null for any other question.
+    starter_code: Partial<Record<CodeLanguage, string>> | null;
 }
 
 // The system-design canvas's wire/storage shape, mirroring DiagramDoc in server/diagram.py (our slim

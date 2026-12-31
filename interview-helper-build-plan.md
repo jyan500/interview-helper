@@ -411,6 +411,29 @@ get different questions and level-calibrated feedback).
 
 ## CURRENT STATUS (resume point)
 
+*2026-12-30: **Run candidate code, Phase 5 (starter code in the editor) CODED; awaiting a browser pass** (Phase 4
+merged; Phase 5 on branch `phase-5-prefill-editor-starter-code`, uncommitted).
+- Server: `tools/interview.plan_question(..., harness_spec)` adds `starter_code` ({language: stub} for all five,
+  from `harness.languages.stub`; None without a harness) to every PlanQuestion: start (`first_question`, one extra
+  scalar query), each advance (`load_interview_state`'s plan query outer-joins `coding_harnesses.spec`) and resume
+  (`selectinload(current_question.harness)`). Checked read-only against the DB: a `cb-` question carries all five,
+  a behavioral one None, the next planned coding question True.
+- Python stubs now have LeetCode's type hints (`harness.languages.python_type`: `List[int]`, `Optional[TreeNode]`,
+  `'Node'`), so the Python harness now provides LeetCode's no-import names (`python_runner.leetcode_names`: typing,
+  collections, heapq, bisect, functools, itertools names, plus math/re/string/... modules and `inf`; not
+  `from math import *`, which would shadow pow). They're in `before`, so the "only class" fallbacks never pick one;
+  `find_codec` now skips `before` names too. `dump_quad(None)` -> None (was a harness crash; JS already did this).
+  Runnable Python stubs return typed defaults (`python_default`), like the other languages.
+- `check_harnesses` runs Python locally now (`--languages python`; in the defaults): sweep 240/240, the 14 Python
+  solutions pass. `harness.python`, `check_bank --self-test` and the full `check_bank` (240) pass.
+- Client: `PlanQuestion.starter_code`; helpers `starterCode` / `hasOwnCode`. SessionPage puts the starter in the
+  editor on a fresh start, an advance, a resume with nothing sent yet, and a language switch to a language with no
+  draft; never over typed code. An untouched starter isn't "changed" code, so it's never sent with an answer.
+  `npx tsc` clean.
+**Next action:** browser pass (a coding question opens on the stub in each language; switching keeps typed drafts;
+a clarification with an untouched stub sends no code; resume); commit; then Phase 6 (run the code in the turn and
+the grade; the panel's "It isn't run" line changes there).*
+
 *2026-12-29: **Run candidate code, Phase 4 (schema + export + seed) DONE and applied; awaiting commit** (Phase 3
 merged as PR #93; Phase 4 on branch `phase-4-database-migration`, uncommitted).
 - Migration `b218feea6dd3` (revises `d8f0b2c4e6a9`): `question_examples` (question_id FK cascade, position, input

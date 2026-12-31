@@ -11,7 +11,8 @@ filename "<candidate>". That gives three things a pasted-together script wouldn'
     * our helpers live here, so a candidate defining `dump` or `json` can't break the harness
 
 The node classes (ListNode, TreeNode, Node, MountainArray) are put in the candidate's namespace first, with the
-LeetCode field names candidates expect. If the candidate defines its own ListNode/TreeNode, theirs is used.
+LeetCode field names candidates expect. If the candidate defines its own ListNode/TreeNode, theirs is used. So are the
+names LeetCode's Python has without an import (List, Optional, deque, Counter, heappush, ...; see leetcode_names).
 
 OUTPUT. One line per example, each starting with the sentinel so the candidate's own prints never count:
     <sentinel>{"started": 0}                                              (before each example; see judge.py)
@@ -220,6 +221,8 @@ def dump_graph(start):
 
 
 def dump_quad(node):
+    if node is None:
+        return None   # a missing node is a wrong answer, not a harness crash (as javascript_runner's dumpQuad)
     if isinstance(node, (int, list)):
         return node if isinstance(node, int) else [dump_quad(quarter) for quarter in node]
     if node.isLeaf:
@@ -303,7 +306,9 @@ def find_codec(ns, before, encode_name, decode_name):
     encode, decode = ns.get(encode_name), ns.get(decode_name)
     if callable(encode) and callable(decode) and not isinstance(encode, type):
         return lambda: (encode, decode)
-    for item in ns.values():
+    for key, item in ns.items():
+        if key in before:
+            continue   # ours (node classes, LeetCode's imports), not theirs
         if isinstance(item, type) and hasattr(item, encode_name) and hasattr(item, decode_name):
             def pair(cls=item):
                 instance = cls()
@@ -406,13 +411,48 @@ def run_codec(spec, codec, example, ns):
     return dump(decode_spec["returns"], decode(encoded))
 
 
+def leetcode_names():
+    """The names LeetCode's Python has without an import, so code written there runs here: the typing names
+    (`List[int]`, `Optional[ListNode]`, as its starter code uses), the collections, heapq, bisect, functools and
+    itertools names (deque, Counter, heappush, bisect_left, lru_cache, accumulate, ...), and the modules themselves
+    (math, heapq, collections, ...). Not `from math import *`: math.pow would shadow the built-in pow(a, b, mod).
+
+        leetcode_names()["deque"] -> collections.deque;  leetcode_names()["inf"] -> math.inf
+
+    They're all in the namespace before the candidate's code runs, so the entry point lookups (the "only class"
+    fallback) never mistake one of them for the candidate's own.
+    """
+    import bisect
+    import collections
+    import functools
+    import heapq
+    import itertools
+    import math
+    import operator
+    import random
+    import re
+    import string
+    import typing
+
+    names = {}
+    for module in (typing, collections, heapq, bisect, functools, itertools):
+        public = getattr(module, "__all__", None) or [key for key in vars(module) if not key.startswith("_")]
+        for key in public:
+            names[key] = getattr(module, key)
+    for module in (bisect, collections, functools, heapq, itertools, math, operator, random, re, string, typing):
+        names[module.__name__] = module
+    names["inf"] = math.inf
+    return names
+
+
 def main(spec, inputs, candidate, sentinel):
     def emit(record):
         sys.stdout.write("\n" + sentinel + json.dumps(record) + "\n")
         sys.stdout.flush()
 
-    # 1. the candidate's namespace, with the node classes the spec uses under their LeetCode names
-    ns = {"__name__": "__main__"}
+    # 1. the candidate's namespace: LeetCode's usual imports, then the node classes the spec uses under their
+    #    LeetCode names
+    ns = {"__name__": "__main__", **leetcode_names()}
     types = set()
     functions = ([spec] if spec["kind"] == "function" else
                  [spec["encode"], spec["decode"]] if spec["kind"] == "codec" else

@@ -58,6 +58,7 @@ from db.engine import get_session
 # turn that changed the design from one that only moved nodes around.
 from diagram import DiagramDoc, serialize_diagram, serialize_stored
 from db.models import (
+    CodingHarness,
     Interview,
     InterviewQuestion,
     Job,
@@ -78,6 +79,8 @@ from db.models import (
 # into the ordered question plan we freeze onto the interview at kickoff. It lives in the questions
 # data-layer module, so importing it here keeps this module's data-layer-only posture (no MCP/LLM).
 from tools.questions import build_interview_plan
+# The editor's starter code per language, from a coding question's harness spec (pure string building, no I/O).
+from harness.languages import LANGUAGES, stub
 
 # The shared score arithmetic (Phase C) — a pure leaf module, NOT grading.py. Importing from
 # grading here would pull the LLM stack (pydantic_agent, the model) into the data layer just to
@@ -85,15 +88,29 @@ from tools.questions import build_interview_plan
 from tools.scoring import aggregate_by_kind, aggregate_scores
 
 
-def plan_question(slug: str, text: str, qtype: QuestionType) -> dict:
+def plan_question(slug: str, text: str, qtype: QuestionType, harness_spec: dict | None = None) -> dict:
     """The PlanQuestion wire shape the start / answer / resume responses carry: a plan question (never
     a probe) plus its TYPE's flags, so the SPA picks the workspace (code editor, diagram canvas) per
-    question without ever checking a type slug."""
+    question without ever checking a type slug.
+
+    `starter_code` is the editor's starting point per language, LeetCode's signature with an empty body, for a
+    question with a harness (the bank's coding problems; `harness_spec` is its coding_harnesses.spec). The signature
+    has to match the harness's for Java and C++ to compile (`int[]`, not `List<Integer>`), so the candidate starts
+    from it. None for every other question (the editor opens blank, as before).
+
+        plan_question("cb-two-integer-sum", "...", coding_type, {"kind": "function", "name": "pairWithSum", ...})
+        -> {"slug": "cb-two-integer-sum", ..., "has_code_editor": True,
+            "starter_code": {"python": "class Solution:\\n    def pairWithSum(self, nums: List[int], ...", ...}}
+    """
+    starter_code = None
+    if harness_spec is not None:
+        starter_code = {language: stub(language, harness_spec) for language in LANGUAGES}
     return {
         "slug": slug,
         "text": text,
         "has_diagram_canvas": qtype.has_diagram_canvas,
         "has_code_editor": qtype.has_code_editor,
+        "starter_code": starter_code,
     }
 
 
@@ -419,6 +436,11 @@ async def create_interview(
         # exactly as api.py used to take it from next_question. Safe to read after commit: the
         # session is expire_on_commit=False (see db/engine.py).
         first = plan[0] if plan else None
+        first_spec = None
+        if first is not None:
+            first_spec = (await db.execute(
+                select(CodingHarness.spec).where(CodingHarness.question_id == first.id)
+            )).scalar_one_or_none()
         return {
             "ok": True,
             "interview_id": slug,
@@ -427,7 +449,7 @@ async def create_interview(
             # candidate a default set was chosen because they'd saved nothing.
             "from_saved": from_saved,
             # the PlanQuestion the SPA presents first (its type's flags pick the workspace + voice mode)
-            "first_question": (plan_question(first.slug, first.text, types_by_id[first.type_id])
+            "first_question": (plan_question(first.slug, first.text, types_by_id[first.type_id], first_spec)
                                if first is not None else None),
         }
 
@@ -555,17 +577,19 @@ async def load_interview_state(interview_id: str) -> dict:
         # THE FROZEN PLAN drives advancing now (not next_question walking the whole bank): the next
         # question is the first one in the plan, by position, that hasn't been asked yet. None means
         # the plan is exhausted, which is the ADVANCE branch's cue to END the interview.
+        # (the harness spec rides along for the editor's starter code; NULL for a question without one)
         plan = (await db.execute(
-            select(Question.slug, Question.text, QuestionType)
+            select(Question.slug, Question.text, QuestionType, CodingHarness.spec)
             .join(InterviewQuestion, InterviewQuestion.question_id == Question.id)
             .join(QuestionType, Question.type_id == QuestionType.id)
+            .outerjoin(CodingHarness, CodingHarness.question_id == Question.id)
             .where(InterviewQuestion.interview_id == pk)
             .order_by(InterviewQuestion.position)
         )).all()
         next_planned_question = None
-        for slug, text, qtype in plan:
+        for slug, text, qtype, harness_spec in plan:
             if slug not in asked_ids:
-                next_planned_question = plan_question(slug, text, qtype)
+                next_planned_question = plan_question(slug, text, qtype, harness_spec)
                 break
 
         # THE CURRENT DIAGRAM — the question's newest non-NULL turns.diagram, the baseline /api/answer
@@ -1720,6 +1744,7 @@ async def load_resume_payload(interview_id: str) -> dict:
                 select(Interview).where(Interview.slug == interview_id)
                 .options(selectinload(Interview.role), selectinload(Interview.level),
                          selectinload(Interview.current_question).selectinload(Question.type),
+                         selectinload(Interview.current_question).selectinload(Question.harness),
                          *SIMULATION_LOADS, *TURN_LOADS)
             )
         ).scalar_one_or_none()
@@ -1772,7 +1797,9 @@ async def load_resume_payload(interview_id: str) -> dict:
             # diagram canvas shows, and whether smart voice is offered.
             **_simulation_fields(interview),
             "question": (plan_question(interview.current_question.slug, interview.current_question.text,
-                                       interview.current_question.type)
+                                       interview.current_question.type,
+                                       interview.current_question.harness.spec
+                                       if interview.current_question.harness is not None else None)
                          if interview.current_question is not None else None),
             "diagram": diagram,
             # a timed interview resumes with the time it has left
