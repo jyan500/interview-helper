@@ -13,14 +13,17 @@ other languages have no reference solution, so two checks stand in:
        returns a default) must compile and give every example a result. That proves the harness and the starter code
        for all 240 specs, though not the answers.
 
-Where a program runs: on this machine when the toolchain is here (node; tsc from client/node_modules; javac and
-java), else in Judge0. C++ always runs in Judge0 (no local compiler), and --sandbox sends every language there. A
+Python runs here too (`--languages python`): its stubs are the editor's typed starter code, and its solutions are the
+hand-written stand-ins check_bank also uses, both run through the Python harness.
+
+Where a program runs: on this machine when the toolchain is here (this Python; node; tsc from client/node_modules;
+javac and java), else in Judge0. C++ always runs in Judge0 (no local compiler), and --sandbox sends every language there. A
 Judge0 run is a paid submission ($0.0017): the count is printed before any is sent, and a C++ sweep runs one stub
 per distinct SHAPE (the spec without its names), not all 240. From server/:
 
-    .venv/Scripts/python.exe -m authoring.check_harnesses                            # solutions, js ts java
+    .venv/Scripts/python.exe -m authoring.check_harnesses                            # solutions, python js ts java
     .venv/Scripts/python.exe -m authoring.check_harnesses --languages cpp            # solutions in C++ (paid)
-    .venv/Scripts/python.exe -m authoring.check_harnesses --sweep                    # stubs, js ts java, all 240
+    .venv/Scripts/python.exe -m authoring.check_harnesses --sweep                    # stubs, python js ts java, all 240
     .venv/Scripts/python.exe -m authoring.check_harnesses --sweep --languages cpp    # stubs, C++, one per shape (paid)
     .venv/Scripts/python.exe -m authoring.check_harnesses --sweep cb-lru-cache --languages java   # slugs go first
 """
@@ -46,8 +49,8 @@ from harness.languages import build, parse_output, stub
 HERE = Path(__file__).resolve().parent
 SOLUTIONS = HERE / "harness_solutions"
 TSC = HERE.parent.parent / "client" / "node_modules" / "typescript" / "bin" / "tsc"
-EXTENSIONS = {"javascript": "js", "typescript": "ts", "java": "java", "cpp": "cpp"}
-LOCAL_LANGUAGES = ["javascript", "typescript", "java"]
+EXTENSIONS = {"python": "py", "javascript": "js", "typescript": "ts", "java": "java", "cpp": "cpp"}
+LOCAL_LANGUAGES = ["python", "javascript", "typescript", "java"]
 LOCAL_TIMEOUT_SECONDS = 60
 # Judge0 runs at a time
 SANDBOX_CONCURRENCY = 5
@@ -67,7 +70,10 @@ def run_locally(language: str, source: str) -> tuple[str, str, str]:
             return subprocess.run(command, cwd=folder, capture_output=True, text=True, encoding="utf-8",
                                   timeout=LOCAL_TIMEOUT_SECONDS)
         try:
-            if language == "javascript":
+            if language == "python":
+                Path(folder, "script.py").write_text(source, encoding="utf-8")
+                done = step([sys.executable, "-I", "script.py"])
+            elif language == "javascript":
                 Path(folder, "script.js").write_text(source, encoding="utf-8")
                 done = step(["node", "script.js"])
             elif language == "typescript":

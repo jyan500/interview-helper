@@ -14,6 +14,7 @@ import type {
     Experience,
     ImportedExperience,
     ImportedProject,
+    PlanQuestion,
     Project,
     SkillItem,
 } from "./api";
@@ -293,6 +294,22 @@ export function withCodeFence(text: string, code: string | undefined, language: 
     if (!code?.trim()) return text;
     const fence = "```" + language + "\n" + code.trimEnd() + "\n```";
     return text.trim() ? `${text.trimEnd()}\n\n${fence}` : fence;
+}
+
+/**
+ * The editor's starting text for a problem in a language: its starter code (LeetCode's signature with an empty
+ * body, for a bank coding problem), or "" when it has none.
+ */
+export function starterCode(question: PlanQuestion | null | undefined, language: CodeLanguage): string {
+    return question?.starter_code?.[language] ?? "";
+}
+
+/**
+ * Whether the editor holds code of the candidate's own: not empty, and not just the untouched starter code (an
+ * unedited stub isn't an answer, so it isn't sent).
+ */
+export function hasOwnCode(code: string, question: PlanQuestion | null | undefined, language: CodeLanguage): boolean {
+    return code.trim() !== "" && code.trim() !== starterCode(question, language).trim();
 }
 
 /** One run of a message: plain prose, or a fenced code block (its info string + body). */

@@ -55,12 +55,14 @@ import {
     diagramsEqual,
     diagramSignature,
     emptyDiagram,
+    hasOwnCode,
     heardTextFromError,
     interviewTitle,
     loadStoredCodeLanguage,
     saveStoredCodeLanguage,
     sentCodeByLanguage,
     splitReply,
+    starterCode,
     withCodeFence,
 } from "../helpers";
 import { CODING_PROBLEM_CUE, DIAGRAM_ONLY_ANSWER, type CodeLanguage, type TranscriptLine } from "../constants";
@@ -121,23 +123,27 @@ export default function SessionPage() {
     // and each advance learn it from their payloads. `problem` is the PLAN question on the table (never a
     // probe), swapped when a turn advances. `code` rides along with the next answer whenever it differs
     // from `lastSentCode`, so an unchanged editor isn't re-sent (and re-read) every turn.
+    // A bank coding problem opens on its STARTER CODE (`problem.starter_code`, LeetCode's signature with an empty
+    // body, per language), so Java and C++ signatures match what runs the code. A starter is only ever put in an
+    // editor the candidate hasn't typed in: a new problem, or a language not written in yet on this one.
     const [hasCodeEditor, setHasCodeEditor] = useState(nav.question?.has_code_editor ?? false);
     const [problem, setProblem] = useState<PlanQuestion | null>(nav.question ?? null);
-    const [code, setCode] = useState("");
-    const [lastSentCode, setLastSentCode] = useState("");
     const [language, setLanguage] = useState<CodeLanguage>(loadStoredCodeLanguage);
+    const [code, setCode] = useState(() => starterCode(nav.question, language));
+    const [lastSentCode, setLastSentCode] = useState("");
     // What was written in the OTHER languages for this problem: switching languages parks the editor's
-    // contents under the old one and opens the new one blank (or with what was written in it before).
-    // `code` is always the current language's draft. Cleared along with `code` on a new problem.
+    // contents under the old one and opens the new one with what was written in it before (or its starter code,
+    // the first time). `code` is always the current language's draft. Cleared along with `code` on a new problem.
     const [codeDrafts, setCodeDrafts] = useState<Partial<Record<CodeLanguage, string>>>({});
     function handleChangeLanguage(next: CodeLanguage) {
         if (next === language) return;
         setCodeDrafts((drafts) => ({ ...drafts, [language]: code }));
-        setCode(codeDrafts[next] ?? "");
+        setCode(codeDrafts[next] ?? starterCode(problem, next));
         setLanguage(next);
         saveStoredCodeLanguage(next); // the next coding round opens in it too
     }
-    const codeChanged = hasCodeEditor && code.trim() !== "" && code !== lastSentCode;
+    // an untouched starter isn't the candidate's code, so it never goes with an answer
+    const codeChanged = hasCodeEditor && hasOwnCode(code, problem, language) && code !== lastSentCode;
 
     // SYSTEM-DESIGN CANVAS: the diagram panel beside the conversation, while the question on the
     // table has one (its TYPE decides, so a mixed Practice interview shows it per question). A fresh
@@ -315,6 +321,9 @@ export default function SessionPage() {
                         setLanguage(sent.last.language);
                         setCode(sent.last.code);
                         setLastSentCode(sent.last.code);
+                    } else {
+                        // nothing sent for it yet: the problem's starter code, as on a fresh start
+                        setCode(starterCode(payload.question, language));
                     }
                 }
                 const lines: TranscriptLine[] = [];
@@ -509,8 +518,8 @@ export default function SessionPage() {
                 setHasCodeEditor(res.question.has_code_editor);
                 setDiagram(emptyDiagram());
                 setLastSentDiagram(emptyDiagram());
-                // every language starts blank on the new problem
-                setCode("");
+                // every language starts over on the new problem: its starter code, or blank without one
+                setCode(starterCode(res.question, language));
                 setCodeDrafts({});
                 setLastSentCode("");
             }
