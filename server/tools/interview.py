@@ -863,6 +863,47 @@ async def save_open_turn_diagram(interview_id: str, question_id: str, diagram: d
 
     Returns {"ok": True, "interview_id": ...} or {"ok": False, "error": ...} (nothing written).
     """
+    return await _save_on_open_turn(interview_id, question_id, {"diagram": diagram}, "the diagram")
+
+
+async def save_open_turn_code_run(interview_id: str, question_id: str, code_run: dict) -> dict:
+    """Store what running the candidate's code did (code_execution.run_candidate_code's dict) on the OPEN turn,
+    replacing any earlier run from that turn. Same timing and guard as save_open_turn_diagram: written before the
+    model decides, so it lands on every path, and the grader later reads the question's last one.
+
+    Returns {"ok": True, "interview_id": ...} or {"ok": False, "error": ...} (nothing written).
+    """
+    return await _save_on_open_turn(interview_id, question_id, {"code_run": code_run}, "the code run")
+
+
+async def load_last_code_runs(interview_id: str) -> dict[str, dict]:
+    """Each question's LAST code run among its answered turns, keyed by question slug, for the grader.
+
+    The last run is the run of the last code sent, which is the code the candidate is graded on: every code send
+    writes a run (a "not_run" one when nothing could run), so an older run never stands in for newer code. The open
+    turn's run is skipped, like its answer, since the grade doesn't see that code either.
+
+    Kept OUT of get_interview's turns on purpose: those reach the browser (History, the MCP resource), and the run
+    results are for the interviewer and the grader only.
+
+        load_last_code_runs("94891ab9") -> {"cb-clone-graph": {"language": "python", "status": "pass", ...}}
+    """
+    async with get_session() as db:
+        rows = (await db.execute(
+            select(Question.slug, Turn.code_run)
+            .join(Turn, Turn.question_id == Question.id)
+            .join(Interview, Turn.interview_id == Interview.id)
+            .where(Interview.slug == interview_id, Turn.answer.is_not(None), Turn.code_run.is_not(None))
+            .order_by(Turn.id)
+        )).all()
+    last: dict[str, dict] = {}
+    for slug, code_run in rows:
+        last[slug] = code_run     # in turn order, so the last write wins
+    return last
+
+
+async def _save_on_open_turn(interview_id: str, question_id: str, values: dict, what: str) -> dict:
+    """UPDATE the open turn's `values` columns, after checking the open turn exists and is for `question_id`."""
     async with get_session() as db:
         interview_pk = await _interview_pk(db, interview_id)
         if interview_pk is None:
@@ -872,10 +913,10 @@ async def save_open_turn_diagram(interview_id: str, question_id: str, diagram: d
             select(Turn.id, Turn.question_id).where(Turn.interview_id == interview_pk, Turn.answer.is_(None))
         )).one_or_none()
         if open_row is None:
-            return {"ok": False, "error": "no open turn to attach the diagram to"}
+            return {"ok": False, "error": f"no open turn to attach {what} to"}
         if open_row.question_id != question_pk:
             return {"ok": False, "error": "open turn does not match the given question"}
-        await db.execute(update(Turn).where(Turn.id == open_row.id).values(diagram=diagram))
+        await db.execute(update(Turn).where(Turn.id == open_row.id).values(**values))
         await db.commit()
         return {"ok": True, "interview_id": interview_id}
 
