@@ -5,7 +5,8 @@
  *
  * Purely presentational: SessionPage owns `code` / `language` because it attaches them to the next
  * answer (text AND voice turns), and it swaps `problem` when a turn advances to the next plan question.
- * Nothing here is executed — the code is read by the interviewer and the grader, like a whiteboard.
+ * Nothing runs in the browser. On a bank coding problem the server runs the sent code on the problem's examples
+ * (server/code_execution.py) and gives the result to the interviewer and the grader; the candidate isn't shown it.
  */
 import { useMemo, useState } from "react";
 import Select from "react-select";
@@ -165,7 +166,11 @@ export default function CodingPanel({
                     />
                 </div>
                 <p className="m-0 text-[12.5px] text-neutral-400">
-                    Your code goes with your next answer, typed or spoken, whenever it has changed. It isn't run.
+                    Your code goes with your next answer, typed or spoken, whenever it has changed.{" "}
+                    {/* a problem with starter code has a harness, so the server runs what's sent */}
+                    {problem?.starter_code
+                        ? "It's run on the problem's examples, and the interviewer sees the results."
+                        : "It isn't run."}
                 </p>
             </div>
 

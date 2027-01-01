@@ -42,6 +42,7 @@ from db.engine import get_session
 # QuestionRole is the question<->role join carrying per-role bank order (next_question orders on it).
 # ProfileQuestion is the candidate's saved "My questions" set (the interview-plan source).
 from db.models import (
+    CodingHarness,
     Level,
     ProfileQuestion,
     Question,
@@ -588,6 +589,31 @@ async def get_level_by_slug(slug: str) -> Level | None:
         return (
             await db.execute(select(Level).where(Level.slug == slug))
         ).scalar_one_or_none()
+
+
+async def load_code_harness(question_id: str) -> dict | None:
+    """What running a candidate's code on a question needs: its harness and its examples, or None when the question
+    has no harness (anything but a bank coding problem). Read only when a turn brings code, not every turn.
+
+        load_code_harness("cb-two-integer-sum")
+        -> {"spec": {"kind": "function", "name": "pairWithSum", ...}, "compare": "exact", "validate_code": None,
+            "examples": [{"input": {"nums": [2, 7, 11, 15], "target": 9}, "expected": [0, 1]}, ...]}
+    """
+    async with get_session() as db:
+        question = (await db.execute(
+            select(Question).where(Question.slug == question_id)
+            .options(selectinload(Question.harness), selectinload(Question.examples))
+        )).scalar_one_or_none()
+        if question is None or question.harness is None:
+            return None
+        harness: CodingHarness = question.harness
+        return {
+            "spec": harness.spec,
+            "compare": harness.compare_mode,
+            "validate_code": harness.validate_code,
+            # already in position order (the relationship's order_by)
+            "examples": [{"input": example.input, "expected": example.expected} for example in question.examples],
+        }
 
 
 async def get_question(question_id: str, public_only: bool = False) -> dict:

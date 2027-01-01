@@ -411,6 +411,55 @@ get different questions and level-calibrated feedback).
 
 ## CURRENT STATUS (resume point)
 
+*2026-12-31: **Run candidate code, Phase 6 (run it in the turn and the grade) CODED; awaiting re-seed + the
+interview-263 regression replay** (Phase 5 merged; Phase 6 on branch `phase-6-add-judge0-calls-to-backend`).
+- `server/code_execution.py`: `run_candidate_code(language, code, harness)` builds (harness.languages.build), runs
+  (code_runner, one paid submission), judges (in a thread: validate mode's subprocess blocks) and returns the
+  `code_run` dict (status pass/fail/error/compile_error/not_run, examples, load/compile/program errors, seconds,
+  `summary`). `summarize` writes the models' text ("Example 1: FAIL at call 8, get(1): returned 1, expected -1.");
+  `compile_errors` maps compiler lines to the candidate's (TS -1); `program_error_text` strips Judge0's run.sh
+  wrapper. Values/messages truncated. not_run (no harness for the language, sandbox failure, our validate failing)
+  has an empty summary, so the models read the code as before.
+- `tools.questions.load_code_harness(slug)` (spec, compare, validate_code, examples; None without a harness), read
+  only when a turn brings code. `tools.interview.save_open_turn_code_run` (shares `_save_on_open_turn` with the
+  diagram) and `load_last_code_runs(interview_id)` (each question's last run among answered turns). NOT added to
+  get_interview's turns: those reach the browser (History detail, MCP resource); results are models-only.
+- `routers/interviews._run_sent_code` (called from `_prepare_answer`, so /answer, /answer/voice and /final-answer):
+  code sent + harness -> run, store on the open turn before the model decides, PERF_LOG line `code run: ...`. The
+  summary goes into the MODEL's message only, labelled as a system note the candidate can't see, error text as
+  program output. The scorecard passes each question's last run summary to `grade_one(code_run=)`;
+  `prompts.evaluate_answer` then states it as fact (correctness must agree, a failure can't score 5, no hand
+  trace) and keeps the old trace instruction only when there's no run.
+- `data/questions.json` coding `interviewer_guidance`: treat the run as fact; on a failure don't call it correct or
+  move on; ask them to walk the failing example, name it (and the call) only if stuck, never the fix. NEEDS a
+  re-seed; personas are frozen at kickoff, so only new interviews get it.
+- CodingPanel footer: "It's run on the problem's examples, and the interviewer sees the results." when the problem
+  has starter code (= a harness), else "It isn't run."
+- Checked, free: `code_execution` self-checks; a local end-to-end (real DB harnesses, programs run on this machine)
+  over a buggy/fixed Python LRU, a JS syntax error, an IndexError, an infinite loop, a validate-mode fail (Course
+  Schedule II: "course 0 comes before its prerequisite 1"), Java and TS compile errors, Ruby (not_run); grader
+  prompt with/without a run; imports; `npx tsc`. Paid: 4 Judge0 runs (Python TLE -> Example 1 "time limit
+  exceeded", C++ segfault, the Java wrong LRU -> "Example 1: FAIL at call 8, get(1): returned 1, expected -1", a
+  TS runtime error at the candidate's line 3).
+- Re-seeded 2026-12-31 (guidance row only). Regression replay (scratchpad `replay_phase6.py`; 263's stored persona
+  with the new guidance, its last LRU turn, the real run in the prompt as _run_turn builds it; 6 interviewer + 4
+  grader calls, 2 Judge0 runs):
+  - BUGGY: run "Example 1: FAIL at call 8, get(1): returned 1, expected -1". Interviewer 3/3 ask_followup, none
+    gives the fix, but 2/3 name the failing call right away rather than "only if stuck" (one says key 1 "remained
+    in the cache"). Grader 2/2 Code correctness 3 with call 8 in the gap (its explanation of WHY blames capacity
+    tracking, not the real cause: new keys go to the evicted end).
+  - FIXED (new key moved to the front): run passes. Interviewer 3/3 closes. Grader correctness 4 and 5 (the 4
+    docks the earlier bugs fixed under probing).
+- Guidance tightened (first probe walks the example without saying it failed) + the grader told to state the run's
+  facts and not guess a cause; re-seeded; buggy rerun (3+2 calls, 1 Judge0): still no close and no fix, but 2/3
+  still name the failing call at once. User: leave disclosure as is.
+- Interview 266 (user's browser test, matchsticks, a dfs() argument-count error): the run caught it, but the reply
+  said it twice: `reaction` announced the cause, then `followup` asked about it. Fixed in the run note itself
+  (`_run_turn`): keep the run out of `reaction`; act on it once, in `followup`. Replayed 266's turn (3 calls): 3/3
+  reactions assess only the approach, the run appears only in the follow-up. The note is code, so it applies to
+  in-flight interviews too (after a server restart), unlike the persona's guidance.
+**Next action:** commit Phase 6 (user's call); Phase 7 (hardening) after.*
+
 *2026-12-30: **Run candidate code, Phase 5 (starter code in the editor) CODED; awaiting a browser pass** (Phase 4
 merged; Phase 5 on branch `phase-5-prefill-editor-starter-code`, uncommitted).
 - Server: `tools/interview.plan_question(..., harness_spec)` adds `starter_code` ({language: stub} for all five,

@@ -277,6 +277,7 @@ async def grade_one(
     followups: list[tuple[str, str]] | None = None,
     diagram: str = "",
     diagram_revisions: int = 0,
+    code_run: str = "",
 ) -> AnswerGrade:
     """Grade a single (question, answer) against the rubric -> a typed AnswerGrade.
 
@@ -298,7 +299,8 @@ async def grade_one(
     (probe text, candidate's answer) pairs in order, so the grader reads each follow-up answer
     against the question it was actually answering. `diagram` is a system-design question's final
     canvas diagram as serialize_diagram text ("" if none), and `diagram_revisions` how many distinct
-    versions were sent.
+    versions were sent. `code_run` is what running the candidate's last code on the question's examples
+    showed (code_execution.summarize; "" when it wasn't run), which the grader takes as fact.
     """
     brief_env = await get_reference(question_id)
     reference_brief = brief_env["brief"] if brief_env["status"] == "ok" else ""
@@ -313,6 +315,7 @@ async def grade_one(
         followups=followups,
         diagram=diagram,
         diagram_revisions=diagram_revisions,
+        code_run=code_run,
     )
     result = await grader_agent.run(
         filled,
